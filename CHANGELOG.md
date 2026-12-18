@@ -7,6 +7,20 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.4.2 — 2026-12-18
+
+### Added
+
+- **The installer puts Sholto in your app menu.**
+
+### Changed
+
+- **The website, README and install guide say how to run Sholto after installing.**
+
+### Fixed
+
+- **The one-line installer no longer fails when run without a terminal.**
+
 ## v1.4.1 — 2026-12-18
 
 ### Fixed
