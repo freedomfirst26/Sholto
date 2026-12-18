@@ -7,6 +7,12 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+## v1.4.1 — 2026-12-18
+
+### Fixed
+
+- **The window could stay blank on start with some NVIDIA drivers.** Sholto no longer uses Vulkan by default. Set SHOLTO_RENDERER=vulkan to opt back in.
+
 ## v1.4.0 — 2026-12-18
 
 ### Licence

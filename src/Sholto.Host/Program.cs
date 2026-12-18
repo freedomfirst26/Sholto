@@ -21,12 +21,17 @@ sealed class Program
             new CrashLogWriter(crashLogs, new CrashAppVersion(Assembly.GetEntryAssembly()), TimeProvider.System),
             Console.Error).Install();
 
-        BuildAvaloniaApp()
+        var renderingModes = new RenderingModeOrderFactory().Create(Environment.GetEnvironmentVariable("SHOLTO_RENDERER"));
+        BuildAvaloniaApp(renderingModes)
             .AfterPlatformServicesSetup(_ => crashSources.AttachUiThread(Dispatcher.UIThread))
             .StartWithClassicDesktopLifetime(args);
     }
 
-    public static AppBuilder BuildAvaloniaApp()
+    // Framework-forced entry point (the Avalonia designer calls it): default rendering order.
+    public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(new RenderingModeOrderFactory().Create(null));
+
+    // Static only because Main (forced) is static.
+    private static AppBuilder BuildAvaloniaApp(X11RenderingMode[] renderingModes)
         // The entry point picks the world: LiveEntities = real FLX4, real window,
         // real view model. Avalonia's Configure<TApp>(Func<TApp>) overload is what
         // lets App take constructor dependencies at all — see ISholtoEntities.
@@ -38,20 +43,13 @@ sealed class Program
         // leaf SholtoStack builds was checked against that rule — see its class doc.
         => AppBuilder.Configure(() => new Sholto.Interface.MainUI.App(new SholtoStartup(new AppStackFactory().Create())))
             .UsePlatformDetect()
-            // Avalonia's X11 default is { Glx, Software } which often silently
-            // falls back to Software on NVIDIA proprietary + Cinnamon. That kills
-            // our render thread to ~1 fps doing CPU rasterisation of the waveforms.
-            // Try Vulkan first (best on modern NVIDIA), then Egl (works around
-            // NVIDIA's GLX quirks), then Glx, and Software only as absolute fallback.
+            // No Vulkan by default: a Vulkan driver hang never throws, so Avalonia never falls back and the
+            // window stays blank (seen on v1.4.0, NVIDIA RTX 3070, GPU memory nearly full). Opt in with
+            // SHOLTO_RENDERER=vulkan. Egl first because Avalonia's default { Glx, Software } often silently
+            // falls back to Software on NVIDIA proprietary.
             .With(new X11PlatformOptions
             {
-                RenderingMode = new[]
-                {
-                    X11RenderingMode.Vulkan,
-                    X11RenderingMode.Egl,
-                    X11RenderingMode.Glx,
-                    X11RenderingMode.Software,
-                },
+                RenderingMode = renderingModes,
             })
             // Skia's GPU resource cache defaults to 28 MB; a deck's baked waveform bitmap
             // larger than half of that is drawn tiled and re-uploaded every frame. The
