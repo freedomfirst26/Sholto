@@ -21,7 +21,8 @@ sealed class Program
             new CrashLogWriter(crashLogs, new CrashAppVersion(Assembly.GetEntryAssembly()), TimeProvider.System),
             Console.Error).Install();
 
-        var renderingModes = new RenderingModeOrderFactory().Create(Environment.GetEnvironmentVariable("SHOLTO_RENDERER"));
+        IRenderingModeOrderFactory orderFactory = new RenderingModeOrderFactory();
+        var renderingModes = orderFactory.Create(Environment.GetEnvironmentVariable("SHOLTO_RENDERER"));
         BuildAvaloniaApp(renderingModes)
             .AfterPlatformServicesSetup(_ => crashSources.AttachUiThread(Dispatcher.UIThread))
             .StartWithClassicDesktopLifetime(args);

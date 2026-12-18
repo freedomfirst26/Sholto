@@ -11,7 +11,7 @@ namespace Sholto.Host;
 /// full); Vulkan is therefore opt-in only, via SHOLTO_RENDERER=vulkan. Egl stays first because Avalonia's own
 /// default { Glx, Software } often silently falls back to Software on NVIDIA proprietary.
 /// </summary>
-sealed class RenderingModeOrderFactory
+sealed class RenderingModeOrderFactory : IRenderingModeOrderFactory
 {
     private readonly X11RenderingMode[] DefaultOrder =
     {
