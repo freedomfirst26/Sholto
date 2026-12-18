@@ -1,12 +1,14 @@
 # Installing Sholto
 
 Sholto runs on **64-bit Linux**. The
-installers support **Ubuntu, Mint, Pop!_OS and Debian**. Windows: untested. macOS and more controllers
-are on the way.
+installers support **Ubuntu, Mint, Pop!_OS and Debian**. Windows is on the way, along with more controllers.
 
 - [Linux](#linux) — three ways to get it. Pick one.
+- [Run it](#run-it) — how to start Sholto after it is installed.
 
 ## Linux
+
+Install first (pick one option), then see [Run it](#run-it).
 
 ### Option 1 — one command (easiest)
 
@@ -16,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-shol
 
 That downloads the latest release into `~/sholto`, installs the runtime tools it
 needs (ffmpeg and a couple of system libraries — it will ask for your
-password once), and launches Sholto. Run the same command again later to update.
+password once), adds Sholto to your app menu, and launches it. Run the same command again later to update.
 Set `SHOLTO_DIR=/somewhere` to install elsewhere, or add `--no-run` to install
 without launching:
 
@@ -64,7 +66,7 @@ command and never runs sudo. `bash install-deps.sh --verify` reports it too, and
 Sholto's system report (the status dot) has a **Real-time audio** line with the exact command.
 
 The archive holds the `Sholto` program, `README.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`, `THIRD-PARTY-NOTICES.md`, `docs/license.md`, `install-deps.sh`,
-`sholto-deps.sh` (the tool versions and checks `install-deps.sh` uses) and
+`sholto.png` (the app-menu icon), `sholto-deps.sh` (the tool versions and checks `install-deps.sh` uses) and
 `get-sholto.sh`.
 
 ### Option 3 — build from source
@@ -79,6 +81,16 @@ dotnet run -c Release --project src/Sholto.Host
 `install.sh` sets up everything Sholto needs — including .NET and all the tools
 below — and is safe to re-run. It works on modern Ubuntu, Mint, Pop!_OS, and
 Debian.
+
+## Run it
+
+Open **Sholto** from your app menu (added by the one-command install), or run this in a terminal:
+
+```bash
+~/sholto/Sholto
+```
+
+If you installed elsewhere, use that folder instead (`$SHOLTO_DIR/Sholto`).
 
 ## First run
 

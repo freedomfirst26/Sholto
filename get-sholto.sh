@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Sholto — download the latest release, install its runtime tools, and run it.
+# Sholto — download the latest release, install its runtime tools, add an
+# app-menu entry, and run it.
 #
 #   curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
 #
@@ -36,10 +37,35 @@ else
   echo "  installing runtime tools (ffmpeg, libraries) — may ask for your password"
   # When run as `curl ... | bash`, stdin is the script itself, so sudo could not
   # read a password. Hand the installer the real terminal when there is one.
-  if [ -r /dev/tty ]; then bash "$DIR/install-deps.sh" < /dev/tty; else bash "$DIR/install-deps.sh"; fi
+  # [ -r /dev/tty ] can be true with no controlling terminal, so test by opening it.
+  if (exec </dev/tty) 2>/dev/null; then
+    bash "$DIR/install-deps.sh" < /dev/tty
+  else
+    bash "$DIR/install-deps.sh" --yes
+  fi
+fi
+
+# App-menu launcher. Rewritten on every run so an update keeps it right.
+APPS="$HOME/.local/share/applications"
+mkdir -p "$APPS"
+ICON="$DIR/sholto.png"
+{
+  echo "[Desktop Entry]"
+  echo "Type=Application"
+  echo "Name=Sholto"
+  echo "Comment=DJ software for the Pioneer DDJ-FLX4"
+  echo "Exec=$DIR/Sholto"
+  echo "Path=$DIR"
+  [ -f "$ICON" ] && echo "Icon=$ICON"
+  echo "Terminal=false"
+  echo "Categories=AudioVideo;Audio;Music;"
+} > "$APPS/sholto.desktop"
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$APPS" >/dev/null 2>&1 || true
 fi
 
 echo "  done: $DIR/Sholto"
+echo "  Next time, open Sholto from your app menu, or run: $DIR/Sholto"
 if [ "$RUN" = 1 ]; then
   echo "  launching..."
   cd "$DIR"

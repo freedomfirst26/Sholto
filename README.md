@@ -17,8 +17,11 @@ The Pioneer DDJ-FLX4 is the only controller supported today, and it is optional;
 
 ### Linux
 
+#### Step 1: Install
+
 **One command** — downloads the latest release into `~/sholto`, installs the tools it
-needs (asks for your password once) and starts Sholto. Run it again to update.
+needs (asks for your password once), adds Sholto to your app menu and starts it.
+Run it again to update.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-sholto.sh | bash
@@ -34,6 +37,16 @@ cd ~/sholto
 bash install-deps.sh
 ./Sholto
 ```
+
+#### Step 2: Run it
+
+Open **Sholto** from your app menu, or run it in a terminal:
+
+```bash
+~/sholto/Sholto
+```
+
+(Installed by hand? The app-menu entry is only added by the one-command install.)
 
 No .NET needed — the download is self-contained. If the music drops out when your
 computer is busy, the installer will offer to add you to the PipeWire real-time group
@@ -94,7 +107,7 @@ Beat, tempo and key detection · stem separation, built in (drop the vocal, keep
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; macOS and more controllers are planned.
+Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; Windows and more controllers are planned.
 
 ## Documentation
 

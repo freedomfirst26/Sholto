@@ -82,6 +82,7 @@ jobs:
         run: |
           cp README.md LICENSE NOTICE TRADEMARKS.md THIRD-PARTY-NOTICES.md ${{ matrix.scripts }} dist/
           mkdir -p dist/docs && cp docs/license.md dist/docs/
+          cp pictures/sholto-icon-256.png dist/sholto.png
           rm -f dist/*.pdb
           if [ "${{ matrix.ext }}" = "zip" ]; then
             (cd dist && zip -qr "../$ARCHIVE" .)
