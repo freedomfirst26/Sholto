@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Output picker cues, 16x16, filled. Tick: the recommended row. Triangle with "!": master and headphones on two sound cards. -->
+    <x:String x:Key="OutputRecommendedReason">Master and headphones share one sound card clock, so no crackle or clipping.</x:String>
+    <StreamGeometry x:Key="OutputRecommendedGlyph">M2.5,8.2L3.7,7L6.3,9.6L12.3,3.6L13.5,4.8L6.3,12Z</StreamGeometry>
+    <StreamGeometry x:Key="OutputSplitWarnGlyph">M8,1.5L15,14.5H1Z M7.25,6H8.75V10H7.25Z M7.25,11.25H8.75V12.75H7.25Z</StreamGeometry>
+</ResourceDictionary>

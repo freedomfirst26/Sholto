@@ -1,0 +1,29 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+
+# Published binaries from install.sh
+/dist/
+
+# dotnet test artifacts
+TestResults/
+[Tt]est[Rr]esults/
+
+# Editor leftovers
+*.swp
+*~
+
+# Per-job working files (cloud job briefs and reports)
+.job/
+
+# Graphify output (generated, rebuilt locally; never commit)
+graphify-out/
+
+# Converted Beat This! weights (81 MB) are never committed; see docs/developers.md "Beat model file"
+*.sbm
+
+# htdemucs weights are Meta's, never committed or shipped: the generated fp32 file and the downloaded checkpoint
+*.weights
+*.th

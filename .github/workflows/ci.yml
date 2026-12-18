@@ -1,0 +1,80 @@
+name: CI
+
+# Build and test on every push and pull request, on Linux and Windows, and prove
+# a Windows self-contained publish still succeeds. No branch or tag filter here:
+# release.yml keeps its own v* tag trigger for releases.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
+        os: [ubuntu-24.04, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # The beat-tracker golden tests need the converted weights. The same file and checksum as `just beat-model`,
+      # saved where the locator looks (LocalApplicationData/sholto/models) on both runners.
+      - name: Fetch the beat model
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then dir="$LOCALAPPDATA/sholto/models"; else dir="$HOME/.local/share/sholto/models"; fi
+          mkdir -p "$dir"
+          curl -fL --retry 3 -o "$dir/beat-this-final0.sbm" https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
+          echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  $dir/beat-this-final0.sbm" | sha256sum -c -
+
+      - name: Build
+        run: dotnet build Sholto.slnx -nologo
+
+      - name: Test
+        run: dotnet test Sholto.slnx --no-build --nologo
+
+  publish-smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # Plain self-contained publish (not single-file): this only proves the
+      # win-x64 publish succeeds. Output goes to a throwaway dir in the runner temp.
+      - name: Publish win-x64 self-contained
+        run: |
+          dotnet publish src/Sholto.Host/Sholto.Host.csproj \
+            -c Release -r win-x64 --self-contained true \
+            -o "$RUNNER_TEMP/publish-smoke"
+
+      - name: Check Sholto.exe was produced
+        run: |
+          test -f "$RUNNER_TEMP/publish-smoke/Sholto.exe" \
+            || { echo "::error::Sholto.exe missing from the win-x64 publish"; exit 1; }

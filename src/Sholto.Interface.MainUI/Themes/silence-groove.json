@@ -1,0 +1,40 @@
+{
+  "name": "Silence Groove",
+  "bgDeep":        "#0F172A",
+  "surface":       "#1A2238",
+  "surfaceRaised": "#222C46",
+  "border":        "#2F3B57",
+  "primary":       "#5B8CFF",
+  "accent":        "#FFC247",
+  "accentBg":      "#33FFC247",
+  "mint":          "#35E6D0",
+  "textBright":    "#E2E7F5",
+  "textMuted":     "#8D9AC6",
+  "playedFadeColor": "#0F172A",
+  "waveformPalette": "Plasma",
+  "camelotPalette": {
+    "hueOffset":        0,
+    "saturation":       0.80,
+    "majorLightness":   0.58,
+    "minorLightness":   0.44,
+    "onChipForeground": "#0F172A"
+  },
+  "waveform": {
+    "low": "#5BB8FF",
+    "mid": "#FFC247",
+    "high": "#EAF4FF",
+    "downbeat": "#D0FFFFFF",
+    "playhead": "#00FF00"
+  },
+  "minimap": {
+    "playhead": "#00FF00",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  }
+}

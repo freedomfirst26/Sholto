@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:naming="using:Sholto.Interface.MainUI.ViewModels.Naming"
+             x:Class="Sholto.Interface.MainUI.Views.NewNameField"
+             x:DataType="naming:INewNameEntry"
+             Focusable="False">
+
+    <!-- The inline name field for a new crate or tag: a heading, the box, the reason a name was refused, the two keys.
+         Enter and Esc are handled here, so the host only shows it. -->
+    <Border Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoAccent}" BorderThickness="1"
+            CornerRadius="6" Padding="10,8" Margin="8,4">
+        <StackPanel Spacing="5">
+            <TextBlock Text="{Binding Heading}" FontSize="10" FontWeight="Bold" LetterSpacing="1.3"
+                       Foreground="{DynamicResource SholtoAccent}"/>
+            <TextBox x:Name="NameBox" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="{Binding Watermark}" FontSize="14" Padding="8,5"
+                     Foreground="{DynamicResource SholtoTextBright}"
+                     AutomationProperties.Name="Name"/>
+            <TextBlock Text="{Binding Error}" FontSize="11.5" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SholtoStatusError}"
+                       IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <TextBlock Text="Enter create  ·  Esc cancel" FontSize="11" Foreground="{DynamicResource SholtoTextMuted}"/>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,40 @@
+{
+  "name": "Aphex Twin",
+  "bgDeep":        "#0B0F0E",
+  "surface":       "#131A18",
+  "surfaceRaised": "#1B2523",
+  "border":        "#2E3D39",
+  "primary":       "#E08A2A",
+  "accent":        "#FF5A2A",
+  "accentBg":      "#33FF5A2A",
+  "mint":          "#B7F04A",
+  "textBright":    "#F2EBDD",
+  "textMuted":     "#8A9A8E",
+  "playedFadeColor": "#0B0F0E",
+  "waveformPalette": "Bands",
+  "camelotPalette": {
+    "hueOffset":        30,
+    "saturation":       0.70,
+    "majorLightness":   0.52,
+    "minorLightness":   0.40,
+    "onChipForeground": "#0B0F0E"
+  },
+  "waveform": {
+    "low": "#0097A7",
+    "mid": "#C6FF1A",
+    "high": "#E7ECF2",
+    "downbeat": "#D8FFFFFF",
+    "playhead": "#FF66FF"
+  },
+  "minimap": {
+    "playhead": "#FF66FF",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  }
+}

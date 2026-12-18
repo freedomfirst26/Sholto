@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Sholto.App</AssemblyName>
+    <RootNamespace>Sholto.App</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- The headless core: no Avalonia and no Sholto.Interface.* (enforced by tests/Sholto.Architecture.Tests). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sholto.Data\Sholto.Data.csproj" />
+    <ProjectReference Include="..\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
+    <ProjectReference Include="..\Sholto.App.Audio\Sholto.App.Audio.csproj" />
+    <ProjectReference Include="..\Sholto.App.Dsp\Sholto.App.Dsp.csproj" />
+    <ProjectReference Include="..\Sholto.App.ExternalTools\Sholto.App.ExternalTools.csproj" />
+    <ProjectReference Include="..\Sholto.App.Library\Sholto.App.Library.csproj" />
+    <ProjectReference Include="..\Sholto.App.Settings\Sholto.App.Settings.csproj" />
+    <ProjectReference Include="..\Sholto.App.Storage\Sholto.App.Storage.csproj" />
+  </ItemGroup>
+</Project>

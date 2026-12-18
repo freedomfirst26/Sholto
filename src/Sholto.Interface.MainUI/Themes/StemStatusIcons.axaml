@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Stem status chip on a deck, 16x16, filled. Each state has its own shape. -->
+    <!-- Queued: a clock face. -->
+    <StreamGeometry x:Key="StemsQueuedGlyph">F0 M8,1.5 A6.5,6.5 0 1 0 8,14.5 A6.5,6.5 0 1 0 8,1.5Z M8,3 A5,5 0 1 0 8,13 A5,5 0 1 0 8,3Z M7.25,4.75 H8.75 V7.7 H11 V9 H7.25Z</StreamGeometry>
+    <!-- Separating: a ring with a half-filled disc. -->
+    <StreamGeometry x:Key="StemsSeparatingGlyph">F0 M8,1.5A6.5,6.5 0 1 0 8,14.5A6.5,6.5 0 1 0 8,1.5Z M8,3A5,5 0 0 1 8,13Z</StreamGeometry>
+    <!-- Loading: an arrow dropping into a tray. -->
+    <StreamGeometry x:Key="StemsLoadingGlyph">M7.25,2 H8.75 V8 H11.5 L8,11.5 L4.5,8 H7.25Z M2.5,12.5 H13.5 V14 H2.5Z</StreamGeometry>
+    <!-- Failed: a cross. -->
+    <StreamGeometry x:Key="StemsFailedGlyph">M3.9,2.8 L8,6.9 L12.1,2.8 L13.2,3.9 L9.1,8 L13.2,12.1 L12.1,13.2 L8,9.1 L3.9,13.2 L2.8,12.1 L6.9,8 L2.8,3.9Z</StreamGeometry>
+    <!-- Not installed: a ring with a dash. -->
+    <StreamGeometry x:Key="StemsNotInstalledGlyph">F0 M8,1.5 A6.5,6.5 0 1 0 8,14.5 A6.5,6.5 0 1 0 8,1.5Z M8,3 A5,5 0 1 0 8,13 A5,5 0 1 0 8,3Z M4.5,7.25 H11.5 V8.75 H4.5Z</StreamGeometry>
+</ResourceDictionary>

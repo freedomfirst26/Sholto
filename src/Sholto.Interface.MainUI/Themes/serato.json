@@ -1,0 +1,43 @@
+{
+  "name": "Serato",
+  "bgDeep":        "#0F0F0F",
+  "surface":       "#161616",
+  "surfaceRaised": "#1E1E1E",
+  "border":        "#3D3D3D",
+  "primary":       "#FF3D3D",
+  "accent":        "#3D8BFF",
+  "accentBg":      "#333D8BFF",
+  "mint":          "#3DFF7A",
+  "textBright":    "#F2F2F2",
+  "textMuted":     "#909090",
+  "playedFadeColor": "#0F0F0F",
+  "waveformPalette": "Hot",
+  "camelotPalette": {
+    "hueOffset":        0,
+    "saturation":       0.82,
+    "majorLightness":   0.55,
+    "minorLightness":   0.42,
+    "onChipForeground": "#0F0F0F"
+  },
+  "minimap": {
+    "backdrop": "#0A0A0A",
+    "playhead": "#FFCC00",
+    "label": "#F2F2F2",
+    "divider": "#B0000000",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  },
+  "waveform": {
+    "low": "#FF3D3D",
+    "mid": "#3DFF7A",
+    "downbeat": "#C8FFD63D",
+    "playhead": "#FFCC00",
+    "high": "#ABCCFF"
+  }
+}

@@ -1,0 +1,805 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Sholto.Interface.MainUI.Controls"
+        xmlns:pm="using:Sholto.Interface.MainUI.Controls.PhaseMeter"
+        xmlns:v="using:Sholto.Interface.MainUI.Views"
+        xmlns:fp="using:Sholto.Interface.Faceplate.Views"
+        xmlns:cti="using:Sholto.Interface.MainUI.Controls.CollapseToIcon"
+        xmlns:modal="using:Sholto.Interface.MainUI.Controls.Modal"
+        xmlns:media="using:Avalonia.Media"
+        x:Class="Sholto.Interface.MainUI.Views.MainWindow"
+        Title="Sholto"
+        Width="1200" Height="900"
+        Background="{DynamicResource SholtoBgDeep}">
+
+    <Grid>
+    <DockPanel>
+        <!-- Top bar: Menu on the left, optional CPU/RAM readout on the right (visible
+             only when SHOLTO_DEBUG_STATS=1 has been set on launch). Both share the
+             SurfaceRaised background so the bar reads as a single strip. -->
+        <DockPanel DockPanel.Dock="Top"
+                   Background="{DynamicResource SholtoSurfaceRaised}">
+            <DockPanel.Resources>
+                <!-- Top-bar glyphs, 16x16, filled. Setup: three sliders. Resources: a chip. -->
+                <StreamGeometry x:Key="TopBarSetupGlyph">M2,3.5H14V4.5H2Z M2,7.5H14V8.5H2Z M2,11.5H14V12.5H2Z M4.5,2H6.5V6H4.5Z M9.5,6H11.5V10H9.5Z M6,10H8V14H6Z</StreamGeometry>
+                <!-- Dropout: a lightning bolt, the tear in the audio. -->
+                <StreamGeometry x:Key="TopBarTearGlyph">F0 M9.5,1 L3,9 H7 L6,15 L13,6.5 H9 Z</StreamGeometry>
+                <StreamGeometry x:Key="TopBarChipGlyph">F0 M4,4H12V12H4Z M6,6V10H10V6Z M6,1.5H7V4H6Z M9,1.5H10V4H9Z M6,12H7V14.5H6Z M9,12H10V14.5H9Z M1.5,6H4V7H1.5Z M1.5,9H4V10H1.5Z M12,6H14.5V7H12Z M12,9H14.5V10H12Z</StreamGeometry>
+            </DockPanel.Resources>
+            <TextBlock DockPanel.Dock="Right"
+                       Text="{Binding DebugStats}"
+                       IsVisible="{Binding DebugStatsVisible}"
+                       FontFamily="monospace" FontSize="11"
+                       Foreground="{DynamicResource SholtoTextMuted}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0"/>
+        <!-- Resources dot: CPU and memory headroom. Green fine, amber busy or low memory, red nearly out. Hidden until
+             the App reports a reading (Linux only today); the hover shows the numbers; a click opens the System Report. Sits right beside the controller dot. -->
+        <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                CornerRadius="10" Padding="8,3" Cursor="Hand"
+                PointerPressed="OnStatusDotPressed"
+                IsVisible="{Binding ResourceHealth.IsAvailable}"
+                Classes.warning="{Binding ResourceHealth.IsWarning}"
+                Classes.critical="{Binding ResourceHealth.IsCritical}"
+                ToolTip.Tip="{Binding ResourceHealth.Tooltip, StringFormat='{}{0}&#10;Click for the system report'}">
+            <Border.Styles>
+                <Style Selector="Border"><Setter Property="Background" Value="{DynamicResource SholtoStatusOkTint}"/></Style>
+                <Style Selector="Border.warning"><Setter Property="Background" Value="{DynamicResource SholtoStatusWarnTint}"/></Style>
+                <Style Selector="Border.critical"><Setter Property="Background" Value="{DynamicResource SholtoStatusErrorTint}"/></Style>
+                <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource SholtoStatusOk}"/></Style>
+                <Style Selector="Border.warning Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource SholtoStatusWarn}"/></Style>
+                <Style Selector="Border.critical Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource SholtoStatusError}"/></Style>
+            </Border.Styles>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Path Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"
+                      Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource TopBarChipGlyph}"/>
+                <Ellipse Classes="dot" Width="8" Height="8" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+        <!-- Controller connection indicator: green "Controller" when the DDJ-FLX4
+             is connected, red "Reconnect USB" when it drops off the bus. The
+             reconnect supervisor keeps retrying; if it stays red, the device is
+             fully gone and needs an unplug/replug. -->
+        <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                CornerRadius="10" Padding="8,3" Cursor="Hand"
+                ToolTip.Tip="Click for the system report"
+                Classes.degraded="{Binding SystemDegraded}"
+                Classes.disconnected="{Binding !ControllerConnected}"
+                PointerPressed="OnStatusDotPressed">
+            <Border.Styles>
+                <Style Selector="Border">
+                    <Setter Property="Background" Value="{DynamicResource SholtoStatusOkTint}"/>
+                </Style>
+                <!-- Amber: an analysis tool is missing. MainViewModel.SystemDegraded is
+                     false whenever the controller is down, so red always wins and the
+                     dot only ever shows one colour — the .degraded rules below can
+                     never be live at the same time as the .disconnected ones. -->
+                <Style Selector="Border.degraded">
+                    <Setter Property="Background" Value="{DynamicResource SholtoStatusWarnTint}"/>
+                    <Setter Property="ToolTip.Tip" Value="Some analysis tools are missing — click for the system report"/>
+                </Style>
+                <Style Selector="Border.disconnected">
+                    <Setter Property="Background" Value="{DynamicResource SholtoStatusErrorTint}"/>
+                    <Setter Property="ToolTip.Tip" Value="Controller disconnected — reconnect the USB. Click for the system report"/>
+                </Style>
+                <Style Selector="Ellipse.dot">
+                    <Setter Property="Fill" Value="{DynamicResource SholtoStatusOk}"/>
+                </Style>
+                <Style Selector="Border.degraded Ellipse.dot">
+                    <Setter Property="Fill" Value="{DynamicResource SholtoStatusWarn}"/>
+                </Style>
+                <Style Selector="Border.disconnected Ellipse.dot">
+                    <Setter Property="Fill" Value="{DynamicResource SholtoStatusError}"/>
+                </Style>
+                <Style Selector="TextBlock.label">
+                    <Setter Property="Foreground" Value="{DynamicResource SholtoStatusOk}"/>
+                </Style>
+                <Style Selector="Border.degraded TextBlock.label">
+                    <Setter Property="Foreground" Value="{DynamicResource SholtoStatusWarn}"/>
+                </Style>
+                <Style Selector="Border.disconnected TextBlock.label">
+                    <Setter Property="Foreground" Value="{DynamicResource SholtoStatusError}"/>
+                </Style>
+            </Border.Styles>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Path Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"
+                      Fill="{DynamicResource SholtoTextMuted}" Data="{StaticResource TopBarSetupGlyph}"/>
+                <Ellipse Classes="dot" Width="8" Height="8" VerticalAlignment="Center"/>
+                <!-- Connected = just the green dot; the label only appears to prompt
+                     a reconnect when the controller has dropped. -->
+                <TextBlock Classes="label" Text="{Binding ControllerStatusText}"
+                           IsVisible="{Binding !ControllerConnected}"
+                           FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+        <!-- Dropout indicator: a grey bolt while the audio is clean; lit red for a moment when it tears, with the last
+             minute's count beside it. The hover gives the count and the time of the last one. -->
+        <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                CornerRadius="10" Padding="8,3" Background="Transparent"
+                Classes.flash="{Binding Dropouts.IsFlashing}"
+                Classes.recent="{Binding Dropouts.HasRecent}"
+                ToolTip.Tip="{Binding Dropouts.Tooltip}">
+            <Border.Styles>
+                <Style Selector="Border.flash"><Setter Property="Background" Value="{DynamicResource SholtoStatusErrorTint}"/></Style>
+                <Style Selector="Path.tear"><Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/><Setter Property="Opacity" Value="0.45"/></Style>
+                <Style Selector="Border.recent Path.tear"><Setter Property="Fill" Value="{DynamicResource SholtoStatusWarn}"/><Setter Property="Opacity" Value="1"/></Style>
+                <Style Selector="Border.flash Path.tear"><Setter Property="Fill" Value="{DynamicResource SholtoStatusError}"/><Setter Property="Opacity" Value="1"/></Style>
+            </Border.Styles>
+            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Path Classes="tear" Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center" Data="{StaticResource TopBarTearGlyph}"/>
+                <TextBlock Text="{Binding Dropouts.CountText}" IsVisible="{Binding Dropouts.HasRecent}"
+                           FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource SholtoStatusError}"/>
+            </StackPanel>
+        </Border>
+        <!-- Record the mix: a round button left of the dropout bolt, hollow when idle and filled red while
+             recording, then the recorded time (H:MM:SS), shown only while recording. Both come from the App's
+             MixRecordingChanged; the click only asks the App to start or stop. -->
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6"
+                    VerticalAlignment="Center" Margin="0,0,12,0">
+            <Button x:Name="RecordMixButton" Command="{Binding MixRecording.Toggle}"
+                    Classes.recording="{Binding MixRecording.IsRecording}"
+                    Background="Transparent" BorderThickness="0" Padding="2"
+                    Cursor="Hand" ToolTip.Tip="Record the mix" VerticalAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button#RecordMixButton Ellipse.record">
+                        <Setter Property="Fill" Value="Transparent"/>
+                        <Setter Property="Stroke" Value="{DynamicResource SholtoTextBright}"/>
+                    </Style>
+                    <Style Selector="Button#RecordMixButton.recording Ellipse.record">
+                        <Setter Property="Fill" Value="{DynamicResource SholtoStatusError}"/>
+                        <Setter Property="Stroke" Value="{DynamicResource SholtoStatusError}"/>
+                    </Style>
+                </Button.Styles>
+                <Ellipse Classes="record" Width="12" Height="12" StrokeThickness="1.4"/>
+            </Button>
+            <TextBlock Text="{Binding MixRecording.ElapsedText}"
+                       IsVisible="{Binding MixRecording.IsRecording}"
+                       FontFamily="monospace" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{DynamicResource SholtoTextBright}"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+        <!-- Controller guide entry point. The ONLY way to open the Faceplate overlay —
+             deliberately no keyboard shortcut. A mini controller, white outline (a
+             stroke, no fill) so it reads as chrome rather than competing with the
+             amber the guide itself uses. -->
+        <Button x:Name="FaceplateButton" ClipToBounds="False" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                Background="Transparent" BorderThickness="0" Padding="0"
+                Cursor="Hand" ToolTip.Tip="Controller guide"
+                Click="OnFaceplateButtonClick">
+            <Button.Styles>
+                <!-- The icon's strokes come from here, not from the shapes themselves, so ":hinting" can retint them.
+                     Selected by the "pulse" class, not by type: IconHintPulse borrows ContentControl's style key. -->
+                <Style Selector="Button#FaceplateButton :is(Shape).glyph">
+                    <Setter Property="Stroke" Value="{DynamicResource SholtoTextBright}"/>
+                </Style>
+                <Style Selector="Button#FaceplateButton .pulse:hinting :is(Shape).glyph">
+                    <Setter Property="Stroke" Value="{DynamicResource SholtoAccent}"/>
+                </Style>
+            </Button.Styles>
+            <!-- Padding with the matching negative Margin: the pulse rings draw wider than the icon, and a
+                 control only paints inside its own bounds. Layout size stays the icon's. -->
+            <cti:IconHintPulse x:Name="FaceplateIcon" Classes="pulse" Sequence="{Binding FaceplateDock}"
+                               RingBrush="{DynamicResource SholtoAccent}" Padding="20" Margin="-20">
+            <Viewbox Width="22" Height="16" Stretch="Uniform">
+                <Canvas Width="30" Height="22">
+                    <!-- Body -->
+                    <Rectangle Classes="glyph" Canvas.Left="1" Canvas.Top="3" Width="28" Height="16"
+                               RadiusX="2" RadiusY="2" StrokeThickness="1.4" Fill="Transparent"/>
+                    <!-- Two jog-wheel circles -->
+                    <Ellipse Classes="glyph" Canvas.Left="4" Canvas.Top="6" Width="10" Height="10" StrokeThickness="1.2" Fill="Transparent"/>
+                    <Ellipse Classes="glyph" Canvas.Left="16" Canvas.Top="6" Width="10" Height="10" StrokeThickness="1.2" Fill="Transparent"/>
+                    <!-- Crossfader nub -->
+                    <Rectangle Classes="glyph" Canvas.Left="12" Canvas.Top="16" Width="6" Height="2" StrokeThickness="0.8" Fill="Transparent"/>
+                </Canvas>
+            </Viewbox>
+            </cti:IconHintPulse>
+        </Button>
+        <Menu Background="Transparent"
+              Foreground="{DynamicResource SholtoTextBright}">
+            <MenuItem Header="Settings">
+                <MenuItem Header="Theme" x:Name="ThemesMenu"/>
+                <MenuItem Header="Folders…" Click="OnFoldersClick"/>
+                <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
+                <MenuItem Header="Analyse whole library…" Click="OnAnalyzeLibraryClick"/>
+                <MenuItem Header="Cancel library analysis" Click="OnCancelLibraryAnalysisClick"
+                          IsEnabled="{Binding IsLibraryAnalysisRunning}"/>
+                <MenuItem Header="Layout Wizard…" Click="OnLayoutWizardClick"/>
+                <MenuItem Header="Settings…" Click="OnSettingsClick"/>
+            </MenuItem>
+        </Menu>
+        </DockPanel>
+
+    <!-- Decks get a 64px section-map strip (14 label row + 50 whole-track waveform) + 218px of
+         scrolling waveform/disc/chips = 282 each, so the map never eats into the deck content. -->
+    <Grid RowDefinitions="*,8,282,36,282">
+
+        <!-- Track library, rendered as a fixed-column table. -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,32,*" Background="{DynamicResource SholtoSurface}">
+
+            <!-- Track List strip: source chips, song count, or the empty hint. -->
+            <v:TrackListHeader Name="TrackListStrip" Grid.Row="0" DataContext="{Binding TrackList}"
+                               IsVisible="{Binding !$parent[Grid].DataContext.ShowTrackListEmpty}"/>
+
+            <!-- Column header -->
+            <Grid Name="ColumnHeaders" Grid.Row="1" IsVisible="{Binding !ShowTrackListEmpty}"
+                  ColumnDefinitions="22,80,50,240,*,150,80,80,80,104"
+                  Background="{DynamicResource SholtoSurfaceRaised}">
+                <TextBlock Grid.Column="1" Text="ANALYZED"
+                           Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="TAGS"
+                           Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="12,8" VerticalAlignment="Center" Tag="Artist"
+                            ToolTip.Tip="Sort by artist" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="ARTIST" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.ArtistSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Title"
+                            ToolTip.Tip="Sort by track" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="TRACK" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.TitleSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Genre"
+                            ToolTip.Tip="Sort by genre" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="GENRE" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.GenreSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Bpm"
+                            ToolTip.Tip="Sort by bpm" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="BPM" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.BpmSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Key"
+                            ToolTip.Tip="Sort by key" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="KEY" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.KeySortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Time"
+                            ToolTip.Tip="Sort by time" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="TIME" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.TimeSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Rating"
+                            ToolTip.Tip="Sort by rating" PointerPressed="OnColumnHeaderPressed">
+                    <TextBlock Text="RATING" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="{Binding TrackList.RatingSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Library-unreachable banner. Pops in when a music dir is saved but
+                 the path doesn't exist on disk right now (typical cause: the
+                 external drive that holds the user's library wasn't mounted at
+                 app launch). Banner offers a "Choose folder…" button that runs
+                 the same picker as the View menu's "Change Music Folder…" entry.
+                 Sits in Row 1 so it overlays the empty track-list area; hidden
+                 once a successful scan completes. -->
+            <Border Grid.Row="2"
+                    IsVisible="{Binding LibraryUnreachableVisible}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="{DynamicResource SholtoSurfaceRaised}"
+                    BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="1"
+                    CornerRadius="8" Padding="20,16" MaxWidth="520">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Music library not reachable"
+                               Foreground="{DynamicResource SholtoAccent}"
+                               FontWeight="Bold" FontSize="15"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding LibraryUnreachablePath}"
+                               Foreground="{DynamicResource SholtoTextBright}"
+                               FontFamily="monospace" FontSize="12"
+                               TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                    <TextBlock Text="The saved path doesn't exist right now — usually because an external drive hasn't mounted yet. Mount the drive and relaunch, or pick a different folder."
+                               Foreground="{DynamicResource SholtoTextMuted}"
+                               FontSize="12"
+                               TextWrapping="Wrap" HorizontalAlignment="Center"
+                               MaxWidth="460"/>
+                    <Button Content="Choose folder…"
+                            Click="OnFoldersClick"
+                            HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <ListBox Grid.Row="2"
+                     Name="TrackList"
+                     ItemsSource="{Binding Tracks}"
+                     SelectedIndex="{Binding SelectedTrackIndex, Mode=TwoWay}"
+                     SelectionChanged="OnTrackSelectionChanged"
+                     DoubleTapped="OnTrackDoubleTapped"
+                     PointerMoved="OnTrackListPointerMoved"
+                     PointerExited="OnTrackListPointerExited"
+                     Background="{DynamicResource SholtoSurface}">
+                <ListBox.Styles>
+                    <!-- Override Fluent's hover/selected backgrounds so they don't clobber
+                         our row foreground colors after the pointer leaves. -->
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
+                    </Style>
+                    <!-- The grip shows on the highlighted and hovered row only. -->
+                    <Style Selector="Border.grip">
+                        <Setter Property="Opacity" Value="0"/>
+                    </Style>
+                    <Style Selector="ListBoxItem:pointerover Border.grip, ListBoxItem:selected Border.grip">
+                        <Setter Property="Opacity" Value="1"/>
+                    </Style>
+                    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
+                    </Style>
+                    <!-- The pointer sheen fades over 140 ms; under reduced motion the class is off and it just appears. -->
+                    <Style Selector="ListBox#TrackList.motion controls|RowSheen">
+                        <Setter Property="Transitions">
+                            <Transitions>
+                                <DoubleTransition Property="Intensity" Duration="0:0:0.14"/>
+                            </Transitions>
+                        </Setter>
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="22,80,50,240,*,150,80,80,80,104">
+                            <!-- Soft light under the pointer: first child, so every cell and the grip draw over it. -->
+                            <controls:RowSheen Grid.ColumnSpan="10"
+                                               Light="{DynamicResource SholtoTextBright}"
+                                               Fringe="{DynamicResource SholtoLoadTrackList}"/>
+                            <!-- Drag grip: press here and drag to move the song. Transparent, not null, so the
+                                 whole 22 px column takes the pointer; it fades in on the hovered or highlighted row. -->
+                            <Border Grid.Column="0" Classes="grip" Background="Transparent" Cursor="SizeAll"
+                                    ToolTip.Tip="Drag to move"
+                                    PointerPressed="OnGripPressed"
+                                    PointerMoved="OnGripMoved"
+                                    PointerReleased="OnGripReleased"
+                                    PointerCaptureLost="OnGripCaptureLost">
+                                <TextBlock Text="⠿" FontSize="14" IsHitTestVisible="False"
+                                           Foreground="{DynamicResource SholtoTextMuted}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <!-- Done state — uses the theme accent so it reads as a positive
+                                     signal and changes colour with each theme. -->
+                                <TextBlock Text="✓"
+                                           Foreground="{DynamicResource SholtoAccent}"
+                                           FontSize="13" FontWeight="Bold"
+                                           IsVisible="{Binding ShowAnalyzedCheck}"/>
+                                <!-- Running state: indeterminate progress bar. Avalonia's
+                                     built-in animation, no fragile custom animators.
+                                     MinWidth=0 stops the default 100-px minimum from
+                                     bleeding into the artist column. -->
+                                <!-- IsIndeterminate is also bound — leaving it True
+                                     keeps a hidden animation timer running on every
+                                     hidden row (~90 of them at idle = catastrophic
+                                     UI-thread invalidation). Only ticks when this row
+                                     is actually analysing. -->
+                                <ProgressBar Width="28" Height="4"
+                                             MinWidth="0"
+                                             IsIndeterminate="{Binding ShowAnalyzingSpinner}"
+                                             ShowProgressText="False"
+                                             HorizontalAlignment="Center"
+                                             Background="Transparent"
+                                             Foreground="{DynamicResource SholtoAccent}"
+                                             IsVisible="{Binding ShowAnalyzingSpinner}"/>
+                                <!-- Failed state — amber "!" where the tick would be.
+                                     An analyser that died used to leave this cell blank,
+                                     which reads identically to "not analysed yet". The
+                                     tooltip carries the analyser's own error output. -->
+                                <TextBlock Text="!"
+                                           Foreground="{DynamicResource SholtoWarning}"
+                                           FontSize="13" FontWeight="Bold"
+                                           ToolTip.Tip="{Binding AnalysisFailureTooltip}"
+                                           IsVisible="{Binding ShowAnalysisFailed}"/>
+                            </Grid>
+                            <Border Grid.Column="2"
+                                    IsVisible="{Binding HasTags}"
+                                    Background="{DynamicResource TagIndicatorBackground}"
+                                    CornerRadius="3" Padding="6,1"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    ToolTip.Tip="{Binding TagsTooltip}"
+                                    PointerPressed="OnTagIndicatorPressed">
+                                <StackPanel Orientation="Horizontal" Spacing="3">
+                                    <TextBlock Text="🏷"
+                                               Foreground="{DynamicResource TagIndicatorForeground}"
+                                               FontSize="11"/>
+                                    <TextBlock Text="{Binding TagCount}"
+                                               Foreground="{DynamicResource TagIndicatorForeground}"
+                                               FontSize="11" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- Played tracks render italic. Style class applied to both
+                                 artist and title cells so they shift together as one signal. -->
+                            <!-- Artist is the secondary read — muted so Title anchors the row. -->
+                            <TextBlock Grid.Column="3" Text="{Binding Artist}"
+                                       Foreground="{DynamicResource SholtoTextMuted}"
+                                       Margin="12,4" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Classes.played="{Binding IsPlayed}">
+                                <TextBlock.Styles>
+                                    <!-- Played = "spent": italic only, no added weight. -->
+                                    <Style Selector="TextBlock.played">
+                                        <Setter Property="FontStyle" Value="Italic"/>
+                                    </Style>
+                                </TextBlock.Styles>
+                            </TextBlock>
+                            <!-- Title is the primary scan anchor — semibold + bright. -->
+                            <Grid Grid.Column="4">
+                                <TextBlock Text="{Binding Title}"
+                                           Foreground="{DynamicResource SholtoTextBright}"
+                                           FontWeight="SemiBold"
+                                           Margin="8,4" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Classes.played="{Binding IsPlayed}">
+                                    <TextBlock.Styles>
+                                        <Style Selector="TextBlock.played">
+                                            <Setter Property="FontStyle" Value="Italic"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+                                        </Style>
+                                    </TextBlock.Styles>
+                                </TextBlock>
+                            </Grid>
+                            <!-- Genre: its own column, muted; blank when the file has none. -->
+                            <TextBlock Grid.Column="5" Text="{Binding Genre}"
+                                       Foreground="{DynamicResource SholtoTextMuted}"
+                                       Margin="8,4" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding Genre}"/>
+                            <TextBlock Grid.Column="6" Text="{Binding BpmDisplay}"
+                                       Foreground="{DynamicResource SholtoAccent}"
+                                       FontWeight="Bold" Margin="8,4" VerticalAlignment="Center"/>
+                            <!-- Camelot key chip — matches the deck panel so the same colour
+                                 shows in both surfaces. Hidden when no key is analysed yet.
+                                 Chips for harmonically-eligible keys gain a primary-colour
+                                 outline; non-eligible chips stay readable at full opacity. -->
+                            <Border Grid.Column="7" CornerRadius="4" Padding="6,1"
+                                    Background="{Binding KeyBrush}"
+                                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Margin="8,4"
+                                    Classes="key-chip"
+                                    Classes.eligible="{Binding KeyEligible}"
+                                    IsVisible="{Binding Key, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <Border.Styles>
+                                    <Style Selector="Border.key-chip">
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                        <Setter Property="BoxShadow" Value="0 0 0 0 Transparent"/>
+                                    </Style>
+                                    <!-- Eligible chips get a bright white outline + soft white
+                                         outer glow. Theme-bright outline instead of the theme's
+                                         Primary so the "this key mixes" signal reads identically
+                                         across every theme (Primary blends with similar-hue
+                                         chip backgrounds in some themes). -->
+                                    <Style Selector="Border.key-chip.eligible">
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource SholtoTextBright}"/>
+                                        <Setter Property="BoxShadow" Value="{DynamicResource SholtoKeyChipGlow}"/>
+                                    </Style>
+                                </Border.Styles>
+                                <TextBlock Text="{Binding Key}"
+                                           Foreground="{DynamicResource SholtoKeyChipForeground}"
+                                           FontWeight="Bold" FontSize="12"/>
+                            </Border>
+                            <TextBlock Grid.Column="8" Text="{Binding DurationDisplay}"
+                                       Foreground="{DynamicResource SholtoTextMuted}"
+                                       Margin="8,4" VerticalAlignment="Center"/>
+                            <!-- Rating: five stars; click one to rate, click the current one again to clear. -->
+                            <controls:StarRatingControl Grid.Column="9" Margin="8,4" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                        Rating="{Binding Rating}" Star="{StaticResource RatingStarGlyph}"
+                                                        FilledBrush="{DynamicResource SholtoAccent}"
+                                                        EmptyBrush="{DynamicResource SholtoTextMuted}"
+                                                        ToolTip.Tip="{Binding RatingTip}"
+                                                        StarClicked="OnTrackListStarClicked"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- The empty Track List: shown while the list holds no songs and the library is reachable. -->
+            <v:TrackListEmpty Name="TrackListEmptyState" Grid.Row="0" Grid.RowSpan="3" DataContext="{Binding TrackList}"
+                              SearchRequested="OnEmptySearchRequested">
+                <v:TrackListEmpty.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="$parent[Grid].DataContext.ShowTrackListEmpty"/>
+                        <Binding Path="!$parent[Grid].DataContext.LibraryUnreachableVisible"/>
+                    </MultiBinding>
+                </v:TrackListEmpty.IsVisible>
+            </v:TrackListEmpty>
+
+            <!-- Drop line while a row is dragged; positioned between rows by the code-behind. -->
+            <Border Name="DropLine" Grid.Row="2" IsVisible="False" IsHitTestVisible="False"
+                    Height="3" Margin="6,0,14,0" VerticalAlignment="Top"
+                    Background="{DynamicResource SholtoPrimary}"/>
+        </Grid>
+
+        <!-- Brand watermark + wooden-blinds texture overlay, both scale with the
+             window. ClipToBounds keeps the rotated stripes inside the track-list
+             area, IsHitTestVisible=False so nothing here steals clicks. -->
+        <Grid Grid.Row="0" IsHitTestVisible="False" ClipToBounds="True">
+            <!-- The S logo, scaled to fill ~60% of the track-list area via a
+                 Viewbox + a Border that constrains aspect. Grows naturally as
+                 the window resizes. -->
+            <Viewbox Name="SholtoWatermark" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Margin="40,40,40,60" IsVisible="{Binding !ShowTrackListEmpty}">
+                <Grid Width="96" Height="96" Opacity="0.18">
+                    <TextBlock Text="S" FontFamily="Inter, Helvetica, Arial" FontWeight="ExtraBold"
+                               FontSize="84" Foreground="{DynamicResource SholtoStemDrums}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Margin="-8,4,0,0"/>
+                    <TextBlock Text="S" FontFamily="Inter, Helvetica, Arial" FontWeight="ExtraBold"
+                               FontSize="84" Foreground="{DynamicResource SholtoStemVocals}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock Text="S" FontFamily="Inter, Helvetica, Arial" FontWeight="ExtraBold"
+                               FontSize="84" Foreground="{DynamicResource SholtoStemInstrumental}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Margin="8,-4,0,0"/>
+                </Grid>
+            </Viewbox>
+
+            <!-- Angled wooden-blinds texture, sits in front of the S at low
+                 opacity for a venetian-blind feel. The rectangle stretches to the
+                 track-list bounds and is NOT rotated: the 8 degree tilt lives in the
+                 gradient vector itself (absolute units, SpreadMethod=Repeat), so the
+                 stripes tile to every edge at any window size. The vector is 36 px
+                 long (one stripe period) pointing (-sin 8, cos 8). -->
+            <Rectangle Opacity="0.03">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="-5.01,35.65"
+                                         SpreadMethod="Repeat">
+                        <GradientStop Color="{DynamicResource SholtoTextBrightColor}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource SholtoTextBrightColor}" Offset="0.35"/>
+                        <GradientStop Color="Transparent" Offset="0.36"/>
+                        <GradientStop Color="Transparent" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
+        <!-- Drop shadow cast by the top of Deck 1 onto the bottom of the track list.
+             Lives in the list's row (0) but anchored to its bottom edge, so the
+             gradient extends *into* the list. Dark at the bottom (where the deck
+             meets the list), fading transparent upward. -->
+        <Border Grid.Row="0" VerticalAlignment="Bottom" Height="32"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="Transparent" Offset="0.0"/>
+                    <GradientStop Color="{DynamicResource SholtoShadowColor}" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <v:DeckView Grid.Row="2" DataContext="{Binding Deck1}"/>
+        <v:DeckView Grid.Row="4" DataContext="{Binding Deck2}"/>
+
+        <!-- The sync strip between the decks: the chain (off, open when the tempos match, closed on a green disc when
+             locked), the phase meter (a beat counter per deck and the offset gauge) and the offset in ms. The columns
+             are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
+        <Border x:Name="SyncStrip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
+                BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
+            <Grid ColumnDefinitions="*,360,*" IsVisible="{Binding PhaseMeter.ShowMeter}">
+                <Border Grid.Column="0" Width="22" Height="22"
+                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
+                        RenderTransformOrigin="50%,50%"
+                        Classes="magnet"
+                        Classes.shown="{Binding IsMagnetShown}"
+                        Classes.locked="{Binding IsMagnetLocked}">
+                    <Border.Styles>
+                        <Style Selector="Border.magnet">
+                            <Setter Property="Opacity" Value="0"/>
+                            <Setter Property="RenderTransform" Value="scale(0.4)"/>
+                        </Style>
+                        <Style Selector="Border.magnet.shown">
+                            <Setter Property="Opacity" Value="1"/>
+                            <Setter Property="RenderTransform" Value="scale(1)"/>
+                        </Style>
+                        <!-- The pop on locking: the disc and the closed chain shrink from 1.25x to size (RenderTransform
+                             has no animator, so Width and Height are animated). -->
+                        <Style Selector="Border.magnet.locked Ellipse">
+                            <Style.Animations>
+                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
+                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="27.5"/><Setter Property="Height" Value="27.5"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                        <Style Selector="Border.magnet.locked Viewbox.lockedGlyph">
+                            <Style.Animations>
+                                <Animation Duration="0:0:0.3" Easing="BackEaseOut">
+                                    <KeyFrame Cue="0%"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                    </Border.Styles>
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="BackEaseOut"/>
+                        </Transitions>
+                    </Border.Transitions>
+                    <Panel>
+                        <!-- Eligible: the open chain, no bar between the links. -->
+                        <Viewbox Stretch="Uniform" Opacity="0.85" IsVisible="{Binding IsMagnetEligible}"
+                                 ToolTip.Tip="Magnalock ready: tempos match, jog onto the beat or press BEAT SYNC">
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource SyncLinkOpenGlyph}"/>
+                            </Canvas>
+                        </Viewbox>
+                        <!-- Locked: the closed chain on a green disc. -->
+                        <Panel IsVisible="{Binding IsMagnetLocked}" ToolTip.Tip="Magnalock: tempo and beats matched">
+                            <Ellipse Width="22" Height="22" Fill="{DynamicResource SholtoStatusOk}"/>
+                            <Viewbox Classes="lockedGlyph" Stretch="Uniform" Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Fill="{DynamicResource SholtoBgDeep}" Data="{StaticResource SyncLinkLockedGlyph}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Panel>
+                    </Panel>
+                </Border>
+                <pm:PhaseMeterControl Grid.Column="1" Width="360" Height="28" VerticalAlignment="Center"
+                                      DataContext="{Binding PhaseMeter}"
+                                      Deck1BeatInBar="{Binding Deck1BeatInBar}" Deck1BeatsPerBar="{Binding Deck1BeatsPerBar}"
+                                      Deck2BeatInBar="{Binding Deck2BeatInBar}" Deck2BeatsPerBar="{Binding Deck2BeatsPerBar}"
+                                      HasOffset="{Binding HasOffset}" Locked="{Binding Locked}" OffsetBeats="{Binding OffsetBeats}" OffsetMs="{Binding OffsetMs}"
+                                      Deck1Brush="{DynamicResource SholtoLoadDeck1}" Deck2Brush="{DynamicResource SholtoLoadDeck2}"
+                                      OkBrush="{DynamicResource SholtoStatusOk}" OkTintBrush="{DynamicResource SholtoStatusOkTint}"
+                                      WarnBrush="{DynamicResource SholtoStatusWarn}" ErrorBrush="{DynamicResource SholtoStatusError}"
+                                      TrackBrush="{DynamicResource SholtoBorder}" TickBrush="{DynamicResource SholtoTextMuted}"
+                                      ToolTip.Tip="{Binding OffsetTooltip}"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <TextBlock DataContext="{Binding PhaseMeter}" Text="{Binding OffsetText}"
+                               IsVisible="{Binding HasOffset}"
+                               VerticalAlignment="Center" Margin="14,0,0,0" MinWidth="48"
+                               FontSize="11" Foreground="{DynamicResource SholtoTextMuted}"/>
+                    <!-- The vocal-clash badge: an icon first, then the words; the full sentence is the tooltip. Amber ahead,
+                         red when soon (1 Hz pulse) or under way (2 Hz pulse), hollow when a vocal is muted, grey with no vocal map. -->
+                    <Border x:Name="VocalClashBadge" Width="228" Height="26" CornerRadius="13" Margin="14,0,0,0"
+                            VerticalAlignment="Center" Padding="8,0" BorderThickness="2"
+                            DataContext="{Binding VocalClash}" IsVisible="{Binding IsShown}"
+                            ToolTip.Tip="{Binding Tooltip}"
+                            Classes="clash"
+                            Classes.warn="{Binding IsWarn}" Classes.error="{Binding IsError}" Classes.unknown="{Binding IsUnknown}"
+                            Classes.hollow="{Binding IsHollow}"
+                            Classes.pulseSlow="{Binding PulseSlow}" Classes.pulseFast="{Binding PulseFast}">
+                        <Border.Styles>
+                            <Style Selector="Border.clash">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderBrush" Value="Transparent"/>
+                            </Style>
+                            <Style Selector="Border.clash.warn">
+                                <Setter Property="Background" Value="{DynamicResource SholtoStatusWarn}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource SholtoStatusWarn}"/>
+                            </Style>
+                            <Style Selector="Border.clash.error">
+                                <Setter Property="Background" Value="{DynamicResource SholtoStatusError}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource SholtoStatusError}"/>
+                            </Style>
+                            <Style Selector="Border.clash.unknown">
+                                <Setter Property="BorderBrush" Value="{DynamicResource SholtoTextMuted}"/>
+                            </Style>
+                            <Style Selector="Border.clash.hollow">
+                                <Setter Property="Background" Value="Transparent"/>
+                            </Style>
+                            <Style Selector="Border.clash TextBlock"><Setter Property="Foreground" Value="{DynamicResource SholtoBgDeep}"/></Style>
+                            <Style Selector="Border.clash Path"><Setter Property="Fill" Value="{DynamicResource SholtoBgDeep}"/></Style>
+                            <Style Selector="Border.clash.error TextBlock"><Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/></Style>
+                            <Style Selector="Border.clash.error Path"><Setter Property="Fill" Value="{DynamicResource SholtoTextBright}"/></Style>
+                            <Style Selector="Border.clash.warn.hollow TextBlock"><Setter Property="Foreground" Value="{DynamicResource SholtoStatusWarn}"/></Style>
+                            <Style Selector="Border.clash.warn.hollow Path"><Setter Property="Fill" Value="{DynamicResource SholtoStatusWarn}"/></Style>
+                            <Style Selector="Border.clash.unknown TextBlock"><Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/></Style>
+                            <Style Selector="Border.clash.unknown Path"><Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/></Style>
+                            <Style Selector="Border.clash.pulseSlow">
+                                <Style.Animations>
+                                    <Animation Duration="0:0:1" IterationCount="INFINITE">
+                                        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                                        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.45"/></KeyFrame>
+                                        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                                    </Animation>
+                                </Style.Animations>
+                            </Style>
+                            <Style Selector="Border.clash.pulseFast">
+                                <Style.Animations>
+                                    <Animation Duration="0:0:0.5" IterationCount="INFINITE">
+                                        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                                        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.3"/></KeyFrame>
+                                        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                                    </Animation>
+                                </Style.Animations>
+                            </Style>
+                        </Border.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Left">
+                            <Viewbox Stretch="Uniform" Width="14" Height="14" IsVisible="{Binding !IsUnknown}">
+                                <Canvas Width="24" Height="24"><Path Data="{StaticResource VocalClashGlyph}"/></Canvas>
+                            </Viewbox>
+                            <Viewbox Stretch="Uniform" Width="14" Height="14" IsVisible="{Binding IsUnknown}">
+                                <Canvas Width="24" Height="24"><Path Data="{StaticResource VocalUnknownGlyph}"/></Canvas>
+                            </Viewbox>
+                            <TextBlock Text="{Binding Text}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+    </Grid>
+    </DockPanel>
+
+    <!-- Spacebar search overlay. Sibling of DockPanel inside the top-level
+         Grid so it z-orders ABOVE the entire app when its IsVisible flips on. -->
+    <v:SearchOverlay/>
+    <Panel x:Name="TagEditorHost" IsVisible="{Binding IsTagEditorOpen}">
+        <!-- The view binds its own IsVisible to the host so its code-behind sees
+             the change and focuses the input box (a child of a hidden parent
+             never gets an IsVisible change of its own). -->
+        <v:TagEditorView DataContext="{Binding TagEditor}"
+                         IsVisible="{Binding #TagEditorHost.IsVisible}"/>
+    </Panel>
+    <!-- Controller guide overlay. Same hidden-parent trap as the tag editor above:
+         the child binds its OWN IsVisible to the host rather than relying on the
+         parent Panel's, so its code-behind actually sees the change. -->
+    <cti:IconDockedContainer x:Name="FaceplateHost" Sequence="{Binding FaceplateDock}" Target="{Binding #FaceplateIcon}">
+        <!-- Empty on purpose: the FaceplateOverlay needs a doc and a device layout, which
+             XAML cannot supply, so the composition root builds it and MainWindow's
+             constructor sets it as this container's content and binds its IsVisible to the
+             container's. The container shows itself while the guide is open or shrinking
+             into the top-bar icon. -->
+    </cti:IconDockedContainer>
+    <!-- Enter-mode action menu + add-to-crate picker. Above everything. -->
+    <v:TrackActionsOverlay/>
+    <modal:ModalShell Modal="{Binding CratePicker}" IsBodyFlush="True">
+        <modal:ModalShell.Body><v:CratePickerOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+
+    <!-- What the amber status dot opens: which external tools are installed. -->
+    <modal:ModalShell Modal="{Binding SystemReportModal}">
+        <modal:ModalShell.Body><v:SystemReportOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+
+    <!-- Settings ▸ Layout Wizard…: step 1 picks the waveform style, previewed live on the decks. -->
+    <modal:ModalShell Modal="{Binding LayoutWizard}">
+        <modal:ModalShell.HeaderAccessory><v:LayoutWizardStepper/></modal:ModalShell.HeaderAccessory>
+        <modal:ModalShell.Body><v:LayoutWizardOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Settings ▸ Settings…: the backspin time and distance knobs, applied live and saved by the App. -->
+    <modal:ModalShell Modal="{Binding Settings}">
+        <modal:ModalShell.Body><v:SettingsOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Settings ▸ Folders…, first run, upgrade and drive-missing: the music and analysis folders. -->
+    <modal:ModalShell Modal="{Binding Folders}">
+        <modal:ModalShell.Body><v:FoldersOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
+
+    <!-- Audio output picker (the App asks at first run, when the saved device is missing, or from
+         Settings ▸ Output device…). Declared after every modal so it paints on top; it also gets keys first. -->
+    <v:OutputPickerOverlay/>
+
+    <!-- The load warning outside the overlay, so a controller LOAD onto a playing deck still shows it. -->
+    <Border IsVisible="{Binding ShowLoadWarning}"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom"
+            Margin="24,0,24,90" Padding="16,10"
+            Background="{DynamicResource SholtoStatusWarnTint}"
+            BorderBrush="{DynamicResource SholtoStatusWarn}" BorderThickness="1"
+            CornerRadius="6" IsHitTestVisible="False">
+        <TextBlock Text="{Binding LoadFeedback.WarningText}" FontSize="14" TextWrapping="Wrap"
+                   Foreground="{DynamicResource SholtoStatusWarn}"/>
+    </Border>
+
+    <!-- Brief bottom-centre toast (e.g. "Added to Warmup Set"). -->
+    <Border IsVisible="{Binding HasToast}"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom"
+            Margin="0,0,0,40" Padding="18,10"
+            Background="{DynamicResource SholtoSurfaceRaised}"
+            BorderBrush="{DynamicResource SholtoAccent}" BorderThickness="1"
+            CornerRadius="20" IsHitTestVisible="False">
+        <TextBlock Text="{Binding Toast}" FontSize="14" FontWeight="SemiBold"
+                   Foreground="{DynamicResource SholtoTextBright}"/>
+    </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tl="using:Sholto.Interface.MainUI.ViewModels"
+             x:Class="Sholto.Interface.MainUI.Views.TrackListEmpty"
+             x:DataType="tl:ITrackListViewModel"
+             Focusable="False">
+    <!-- The Track List while it holds no songs: an outlined add row above two faded rows (ghost rows), and the line that says how to fill it.
+         Clicking the mark opens search. Shown while the list is empty. -->
+    <UserControl.Resources>
+        <StreamGeometry x:Key="TrackListEmptyAddLabelGlyph">M9,11.5 H25</StreamGeometry>
+        <StreamGeometry x:Key="TrackListEmptyAddPlusGlyph">M37,8.5 V14.5 M34,11.5 H40</StreamGeometry>
+        <StreamGeometry x:Key="TrackListEmptyAddGlyph">M1.5,3.5H9.5 M1.5,8H9.5 M1.5,12.5H7 M12.5,9V15 M9.5,12H15.5</StreamGeometry>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.ghost">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.ghost /template/ ContentPresenter, Button.ghost:pointerover /template/ ContentPresenter, Button.ghost:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ghost Viewbox"><Setter Property="Opacity" Value="0.9"/></Style>
+        <Style Selector="Button.ghost:pointerover Viewbox"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="Button.ghost:pressed Viewbox"><Setter Property="Opacity" Value="0.75"/></Style>
+        <Style Selector="WrapPanel.caption > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Centred in the whole Track List area; a window too small for the group scales it down (never up) instead of crowding the decks. -->
+    <Panel Name="EmptyState" IsVisible="{Binding IsEmpty}">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="24"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="18" HorizontalAlignment="Center">
+            <Button Name="OpenSearchMark" Classes="ghost" Focusable="False" HorizontalAlignment="Center"
+                    Click="OnPlateClick" ToolTip.Tip="Open search">
+                <Viewbox Width="104" Height="104" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Canvas Width="48" Height="48">
+                        <Rectangle Canvas.Left="4" Canvas.Top="7" Width="40" Height="9" RadiusX="2.5" RadiusY="2.5"
+                                   Fill="{DynamicResource SholtoLoadTrackList}" Opacity="0.16"/>
+                        <Rectangle Canvas.Left="4" Canvas.Top="7" Width="40" Height="9" RadiusX="2.5" RadiusY="2.5"
+                                   Stroke="{DynamicResource SholtoLoadTrackList}" StrokeThickness="1.5"/>
+                        <Path Data="{StaticResource TrackListEmptyAddLabelGlyph}" Opacity="0.55"
+                              Stroke="{DynamicResource SholtoLoadTrackList}" StrokeThickness="2" StrokeLineCap="Round"/>
+                        <Path Data="{StaticResource TrackListEmptyAddPlusGlyph}"
+                              Stroke="{DynamicResource SholtoLoadTrackList}" StrokeThickness="2" StrokeLineCap="Round"/>
+                        <Rectangle Canvas.Left="4" Canvas.Top="21" Width="40" Height="9" RadiusX="2.5" RadiusY="2.5"
+                                   Fill="{DynamicResource SholtoBorder}" Opacity="0.7"/>
+                        <Rectangle Canvas.Left="4" Canvas.Top="35" Width="40" Height="9" RadiusX="2.5" RadiusY="2.5"
+                                   Fill="{DynamicResource SholtoBorder}" Opacity="0.35"/>
+                    </Canvas>
+                </Viewbox>
+            </Button>
+            <TextBlock Text="Your Track List is empty" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource SholtoTextBright}" FontSize="20" FontWeight="SemiBold"/>
+            <WrapPanel Classes="caption" MaxWidth="460" HorizontalAlignment="Center" Orientation="Horizontal">
+                <TextBlock Text="Click the add row to open search, then click&#160;"/>
+                <Border BorderBrush="{DynamicResource SholtoLoadTrackList}" BorderThickness="1" CornerRadius="4" Padding="4,2"
+                        VerticalAlignment="Center">
+                    <Viewbox Width="14" Height="14" Stretch="Uniform">
+                        <Canvas Width="16" Height="16">
+                            <Path Data="{StaticResource TrackListEmptyAddGlyph}"
+                                  Stroke="{DynamicResource SholtoLoadTrackList}" StrokeThickness="1.5" StrokeLineCap="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+                <TextBlock Text="&#160;on a song to add it."/>
+            </WrapPanel>
+        </StackPanel>
+        </Viewbox>
+    </Panel>
+</UserControl>

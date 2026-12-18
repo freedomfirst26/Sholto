@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Held-effect glyphs, 16x16, filled, one distinct shape per effect so they read without colour.
+         Echo: three circles shrinking away (a repeat fading out). Roll: a loop arrow (a slice repeating). -->
+    <StreamGeometry x:Key="EffectEchoGlyph">F0 M3.5,4.5A3.5,3.5 0 1 0 3.5,11.5A3.5,3.5 0 1 0 3.5,4.5Z M9.5,5.5A2.5,2.5 0 1 0 9.5,10.5A2.5,2.5 0 1 0 9.5,5.5Z M14,6.5A1.5,1.5 0 1 0 14,9.5A1.5,1.5 0 1 0 14,6.5Z</StreamGeometry>
+    <StreamGeometry x:Key="EffectRollGlyph">F0 M13.63,4.75 A6.5,6.5 0 1 1 4.75,2.37 L3.60,0.38 L8.42,1.52 L7.00,6.27 L5.85,4.28 A4.3,4.3 0 1 0 11.72,5.85 Z</StreamGeometry>
+    <!-- Crush: a stepped, pixelated waveform (bit-crushed). Trans: chopped bars (a gate cutting the signal on the beat). -->
+    <StreamGeometry x:Key="EffectCrushGlyph">M1,9H4V6H7V3H10V6H13V9H15V13H1Z</StreamGeometry>
+    <StreamGeometry x:Key="EffectTransGlyph">M1.5,3H4.5V13H1.5Z M6.5,3H9.5V13H6.5Z M11.5,3H14.5V13H11.5Z</StreamGeometry>
+</ResourceDictionary>

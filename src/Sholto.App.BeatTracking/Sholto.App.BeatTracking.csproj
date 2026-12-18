@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- unsafe is used inside Kernels/ only (the GEMM, attention and vector-math inner loops). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The kernels must be JIT-optimised in Debug builds too: unoptimised they run 5.3x slower (~/.claude/plans/sholto-beat-speed.md). -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Managed only: the native core and CUDA provider come from the GPU pack (version must equal SHOLTO_GPU_PACK_ID's ONNX Runtime, 1.32.0). -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="1.32.0" />
+    <None Include="..\..\tools\beat-model\beat-this-final0.onnx" Link="models\beat-this-final0.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
+    <ProjectReference Include="..\Sholto.Data\Sholto.Data.csproj" />
+  </ItemGroup>
+
+</Project>

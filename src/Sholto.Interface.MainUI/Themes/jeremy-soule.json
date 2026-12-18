@@ -1,0 +1,40 @@
+{
+  "name": "Jeremy Soule",
+  "bgDeep":        "#0A0B0D",
+  "surface":       "#141619",
+  "surfaceRaised": "#1B1E22",
+  "border":        "#34383E",
+  "primary":       "#E0A030",
+  "accent":        "#FFC247",
+  "accentBg":      "#33FFC247",
+  "mint":          "#9CC8FF",
+  "textBright":    "#ECEAE4",
+  "textMuted":     "#8A8F96",
+  "playedFadeColor": "#0A0B0D",
+  "waveformPalette": "Soule",
+  "camelotPalette": {
+    "hueOffset":        0,
+    "saturation":       0.45,
+    "majorLightness":   0.58,
+    "minorLightness":   0.44,
+    "onChipForeground": "#0D1310"
+  },
+  "waveform": {
+    "low": "#4A80A9",
+    "mid": "#E0A030",
+    "high": "#BEE9F2",
+    "downbeat": "#D8C9CDD3",
+    "playhead": "#00FF00"
+  },
+  "minimap": {
+    "playhead": "#00FF00",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  }
+}

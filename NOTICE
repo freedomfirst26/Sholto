@@ -1,0 +1,23 @@
+Sholto
+Copyright (C) 2026 freedomfirst26
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License (the file LICENSE) for
+more details, or <https://www.gnu.org/licenses/>.
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it
+with NVIDIA Corporation's libraries from the NVIDIA CUDA Toolkit or the NVIDIA
+cuDNN library (or a modified version of those libraries), containing parts
+covered by the terms of the respective NVIDIA licence agreements, the licensors
+of this Program grant you additional permission to convey the resulting work.
+
+A commercial licence is also available for those who want to distribute Sholto,
+or software built from it, on terms other than the GPL. See docs/license.md.

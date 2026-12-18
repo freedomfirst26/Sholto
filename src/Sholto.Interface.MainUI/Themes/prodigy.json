@@ -1,0 +1,42 @@
+{
+  "name": "The Prodigy",
+  "bgDeep":        "#050505",
+  "surface":       "#101010",
+  "surfaceRaised": "#1A1A1A",
+  "border":        "#333333",
+  "primary":       "#FF5A1F",
+  "accent":        "#39FF14",
+  "accentBg":      "#3339FF14",
+  "mint":          "#39FF14",
+  "textBright":    "#F5F5F5",
+  "textMuted":     "#8C8C8C",
+  "playedFadeColor": "#050505",
+  "waveformPalette": "Bands",
+  "camelotPalette": {
+    "hueOffset":        100,
+    "saturation":       0.90,
+    "majorLightness":   0.50,
+    "minorLightness":   0.38,
+    "onChipForeground": "#050505"
+  },
+  "waveform": {
+    "low": "#27CE00",
+    "mid": "#E8541E",
+    "high": "#FFEEB5",
+    "downbeat": "#D8FFF03A",
+    "marker": "#FF5A1F",
+    "loop": "#8039FF14",
+    "playhead": "#FF66FF"
+  },
+  "minimap": {
+    "playhead": "#FF66FF",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  }
+}

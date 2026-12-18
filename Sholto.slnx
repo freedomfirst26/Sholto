@@ -1,0 +1,49 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sholto.App/Sholto.App.csproj" />
+    <Project Path="src/Sholto.App.Analysis/Sholto.App.Analysis.csproj" />
+    <Project Path="src/Sholto.Interface.MainUI/Sholto.Interface.MainUI.csproj" />
+    <Project Path="src/Sholto.Host/Sholto.Host.csproj" />
+    <Project Path="src/Sholto.App.Audio/Sholto.App.Audio.csproj" />
+    <Project Path="src/Sholto.App.BeatTracking/Sholto.App.BeatTracking.csproj" />
+    <Project Path="src/Sholto.Interface.Controller/Sholto.Interface.Controller.csproj" />
+    <Project Path="src/Sholto.Interface.Controller.Mappings/Sholto.Interface.Controller.Mappings.csproj" />
+    <Project Path="src/Sholto.App.Dsp/Sholto.App.Dsp.csproj" />
+    <Project Path="src/Sholto.App.ExternalTools/Sholto.App.ExternalTools.csproj" />
+    <Project Path="src/Sholto.Interface.Faceplate/Sholto.Interface.Faceplate.csproj" />
+    <Project Path="src/Sholto.Interface.Keyboard/Sholto.Interface.Keyboard.csproj" />
+    <Project Path="src/Sholto.Interface.Faceplate.Devices/Sholto.Interface.Faceplate.Devices.csproj" />
+    <Project Path="src/Sholto.Data/Sholto.Data.csproj" />
+    <Project Path="src/Sholto.App.Library/Sholto.App.Library.csproj" />
+    <Project Path="src/Sholto.App.Settings/Sholto.App.Settings.csproj" />
+    <Project Path="src/Sholto.App.Storage/Sholto.App.Storage.csproj" />
+    <Project Path="src/Sholto.StemWorker/Sholto.StemWorker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sholto.App.Analysis.Tests/Sholto.App.Analysis.Tests.csproj" />
+    <Project Path="tests/Sholto.App.Audio.Golden/Sholto.App.Audio.Golden.csproj" />
+    <Project Path="tests/Sholto.App.Audio.Tests/Sholto.App.Audio.Tests.csproj" />
+    <Project Path="tests/Sholto.App.BeatTracking.Tests/Sholto.App.BeatTracking.Tests.csproj" />
+    <Project Path="tests/Sholto.App.ExternalTools.Tests/Sholto.App.ExternalTools.Tests.csproj" />
+    <Project Path="tests/Sholto.App.Library.Tests/Sholto.App.Library.Tests.csproj" />
+    <Project Path="tests/Sholto.App.Storage.Tests/Sholto.App.Storage.Tests.csproj" />
+    <Project Path="tests/Sholto.App.Tests/Sholto.App.Tests.csproj" />
+    <Project Path="tests/Sholto.Architecture.Tests/Sholto.Architecture.Tests.csproj" />
+    <Project Path="tests/Sholto.Data.Tests/Sholto.Data.Tests.csproj" />
+    <Project Path="tests/Sholto.Host.Tests/Sholto.Host.Tests.csproj" />
+    <Project Path="tests/Sholto.Interface.Bench.Tests/Sholto.Interface.Bench.Tests.csproj" />
+    <Project Path="tests/Sholto.Interface.Controller.Tests/Sholto.Interface.Controller.Tests.csproj" />
+    <Project Path="tests/Sholto.Interface.Faceplate.Tests/Sholto.Interface.Faceplate.Tests.csproj" />
+    <Project Path="tests/Sholto.Interface.Keyboard.Tests/Sholto.Interface.Keyboard.Tests.csproj" />
+    <Project Path="tests/Sholto.Interface.MainUI.Tests/Sholto.Interface.MainUI.Tests.csproj" />
+    <Project Path="tests/Sholto.StemWorker.Tests/Sholto.StemWorker.Tests.csproj" />
+    <Project Path="tests/Sholto.TestSupport/Sholto.TestSupport.csproj" />
+    <Project Path="tests/Sholto.TestSupport.Allocation/Sholto.TestSupport.Allocation.csproj" />
+    <Project Path="tests/Sholto.TestSupport.Logging/Sholto.TestSupport.Logging.csproj" />
+    <Project Path="tests/Sholto.TestSupport.Platform/Sholto.TestSupport.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Sholto.Interface.Bench/Sholto.Interface.Bench.csproj" />
+    <Project Path="tools/Sholto.Interface.MainUI.Harness/Sholto.Interface.MainUI.Harness.csproj" />
+  </Folder>
+</Solution>

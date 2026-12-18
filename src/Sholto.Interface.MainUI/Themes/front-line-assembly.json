@@ -1,0 +1,41 @@
+{
+  "name": "Front Line Assembly",
+  "bgDeep":        "#1C1917",
+  "surface":       "#2A2522",
+  "surfaceRaised": "#332C28",
+  "border":        "#463C36",
+  "primary":       "#FF8A2A",
+  "accent":        "#FFC83D",
+  "accentBg":      "#33FFC83D",
+  "mint":          "#3FD4F0",
+  "textBright":    "#F0E5D2",
+  "textMuted":     "#A8998B",
+  "playedFadeColor": "#1C1917",
+  "waveformPalette": "Smoke",
+  "camelotPalette": {
+    "hueOffset":        0,
+    "saturation":       0.45,
+    "majorLightness":   0.54,
+    "minorLightness":   0.40,
+    "onChipForeground": "#1C1917"
+  },
+  "waveform": {
+    "low": "#F26B1D",
+    "mid": "#FFB224",
+    "high": "#A8EBFA",
+    "downbeat": "#D8FFFFFF",
+    "marker": "#FF2D55",
+    "playhead": "#FF66FF"
+  },
+  "minimap": {
+    "playhead": "#FF66FF",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  }
+}

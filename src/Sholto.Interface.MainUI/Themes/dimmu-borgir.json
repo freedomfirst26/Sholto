@@ -1,0 +1,42 @@
+{
+  "name": "Dimmu Borgir",
+  "bgDeep":        "#050505",
+  "surface":       "#0F0F0F",
+  "surfaceRaised": "#1A1A1A",
+  "border":        "#2E2E2E",
+  "primary":       "#A9C8E8",
+  "accent":        "#FF334D",
+  "accentBg":      "#33FF334D",
+  "mint":          "#DDEBFF",
+  "textBright":    "#F2F2F2",
+  "textMuted":     "#8A8A8A",
+  "playedFadeColor": "#050505",
+  "waveformPalette": "Bands",
+  "camelotPalette": {
+    "hueOffset":        0,
+    "saturation":       0.60,
+    "majorLightness":   0.29,
+    "minorLightness":   0.23,
+    "onChipForeground": "#050505"
+  },
+  "waveform": {
+    "low": "#CC272D",
+    "mid": "#A8C1DA",
+    "high": "#EDEDE8",
+    "downbeat": "#D8E6E6E6",
+    "marker": "#E6E6E6",
+    "loop": "#80E6E6E6",
+    "playhead": "#00FF00"
+  },
+  "minimap": {
+    "playhead": "#00FF00",
+    "intro": "#14B8A6",
+    "buildUp": "#FFD60A",
+    "drop": "#FF3B30",
+    "breakdown": "#A855F7",
+    "verse": "#3B82F6",
+    "chorus": "#FF8A1F",
+    "bridge": "#F472B6",
+    "outro": "#7A9A82"
+  }
+}

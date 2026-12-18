@@ -1,0 +1,204 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Sholto.Interface.MainUI.ViewModels"
+             x:Class="Sholto.Interface.MainUI.Views.SystemReportOverlay"
+             x:DataType="vm:ISystemReportViewModel"
+             Focusable="False">
+
+    <UserControl.Resources>
+        <!-- Geometry, not colour. The warning triangle is the same shape as the search overlay's DeckSlotWarnGlyph. -->
+        <StreamGeometry x:Key="ReportWarnGlyph">M8,1.5L15,14.5H1Z M7.25,6H8.75V10H7.25Z M7.25,11.25H8.75V12.75H7.25Z</StreamGeometry>
+        <StreamGeometry x:Key="ReportOkGlyph">F0 M8,1A7,7 0 1 0 8,15A7,7 0 1 0 8,1Z M7,10.6L4.4,8L5.4,7L7,8.6L10.6,5L11.6,6Z</StreamGeometry>
+        <StreamGeometry x:Key="ReportTickGlyph">M2.5,8.2L3.7,7L6.3,9.6L12.3,3.6L13.5,4.8L6.3,12Z</StreamGeometry>
+        <!-- Fallback: a ring with its right half filled. -->
+        <StreamGeometry x:Key="ReportHalfGlyph">F0 M8,1.5A6.5,6.5 0 1 0 8,14.5A6.5,6.5 0 1 0 8,1.5Z M8,3A5,5 0 0 1 8,13Z</StreamGeometry>
+        <!-- Missing: a ring with a slash. -->
+        <StreamGeometry x:Key="ReportOffGlyph">F0 M8,1.5A6.5,6.5 0 1 0 8,14.5A6.5,6.5 0 1 0 8,1.5Z M8,3A5,5 0 0 1 11.9,11.1L4.9,4.1A5,5 0 0 1 8,3Z M4.1,4.9L11.1,11.9A5,5 0 0 1 4.1,4.9Z</StreamGeometry>
+        <StreamGeometry x:Key="ReportCopyGlyph">F0 M5,2H13V10H11V11.5H13.5V1.5H4.5V4H5Z M2.5,4.5H10.5V14.5H2.5Z M4,6V13H9V6Z</StreamGeometry>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.row">
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+        </Style>
+        <Style Selector="ItemsControl#Capabilities ContentPresenter:nth-child(1) Border.row">
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="Background" Value="{DynamicResource SholtoStatusOkTint}"/>
+        </Style>
+        <Style Selector="Border.pill Path">
+            <Setter Property="Fill" Value="{DynamicResource SholtoStatusOk}"/>
+        </Style>
+        <Style Selector="Border.pill TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoStatusOk}"/>
+        </Style>
+        <Style Selector="Border.pill.missing">
+            <Setter Property="Background" Value="{DynamicResource SholtoStatusAttentionTint}"/>
+        </Style>
+        <Style Selector="Border.pill.missing Path">
+            <Setter Property="Fill" Value="{DynamicResource SholtoStatusAttention}"/>
+        </Style>
+        <Style Selector="Border.pill.missing TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoStatusAttention}"/>
+        </Style>
+        <Style Selector="Button.copy">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SholtoBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextMuted}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,2"/>
+        </Style>
+        <Style Selector="Button.copy Path">
+            <Setter Property="Fill" Value="{DynamicResource SholtoTextMuted}"/>
+        </Style>
+        <Style Selector="Button.copy:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource SholtoTextBright}"/>
+        </Style>
+        <Style Selector="Button.copy:pointerover Path">
+            <Setter Property="Fill" Value="{DynamicResource SholtoTextBright}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The body only: ModalShell supplies the scrim, panel, eyebrow and Close button. -->
+    <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="10" Margin="0,8,0,0">
+            <Path Grid.Column="0" Width="22" Height="22" Stretch="Uniform" VerticalAlignment="Top" Margin="0,1,0,0"
+                  Fill="{DynamicResource SholtoStatusWarn}"
+                  Data="{StaticResource ReportWarnGlyph}" IsVisible="{Binding NeedsAttention}"/>
+            <Path Grid.Column="0" Width="22" Height="22" Stretch="Uniform" VerticalAlignment="Top" Margin="0,1,0,0"
+                  Fill="{DynamicResource SholtoStatusOk}"
+                  Data="{StaticResource ReportOkGlyph}" IsVisible="{Binding IsHealthy}"/>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding VerdictTitle}" FontSize="18" FontWeight="Bold" LineHeight="24"
+                           Foreground="{DynamicResource SholtoTextBright}"/>
+                <TextBlock Text="{Binding Headline}" FontSize="12.5" LineHeight="17" Margin="0,2,0,0"
+                           TextWrapping="Wrap" Foreground="{DynamicResource SholtoTextBright}"/>
+                <TextBlock Text="{Binding RestartNote}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0"
+                           TextWrapping="Wrap" Foreground="{DynamicResource SholtoTextMuted}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" Margin="0,5,0,0"
+                        VerticalAlignment="Top" ToolTip.Tip="{Binding ReadyCount}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{DynamicResource SholtoStatusOk}" Data="{StaticResource ReportTickGlyph}"/>
+                    <TextBlock Text="{Binding ReadyNumber}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoStatusOk}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasMissing}">
+                    <Path Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{DynamicResource SholtoStatusAttention}" Data="{StaticResource ReportOffGlyph}"/>
+                    <TextBlock Text="{Binding MissingNumber}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoStatusAttention}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <Border Background="{DynamicResource SholtoSurface}" BorderBrush="{DynamicResource SholtoBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="14,10" IsVisible="{Binding HasResources}">
+            <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="18">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="CPU" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding CpuText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Memory" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding MemoryText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding HasGpu}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="GPU" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding GpuUsageText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="VRAM" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <TextBlock Text="{Binding GpuMemoryText}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SholtoTextBright}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding StemDeviceText}" FontSize="12" Foreground="{DynamicResource SholtoTextMuted}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding GpuName}" IsVisible="{Binding HasGpu}" FontSize="11" FontFamily="monospace"
+                           Foreground="{DynamicResource SholtoTextMuted}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SholtoSurface}" BorderBrush="{DynamicResource SholtoBorder}"
+                BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <ItemsControl Name="Capabilities" ItemsSource="{Binding Capabilities}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="0"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SystemReportCapability">
+                    <Border Classes="row" Padding="14">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="12">
+                                <Path Grid.Column="0" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                                      Fill="{DynamicResource SholtoStatusOk}"
+                                      Data="{StaticResource ReportTickGlyph}" IsVisible="{Binding IsPlainReady}"/>
+                                <Path Grid.Column="0" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                                      Fill="{DynamicResource SholtoStatusOk}"
+                                      Data="{StaticResource ReportHalfGlyph}" IsVisible="{Binding IsFallback}"/>
+                                <Path Grid.Column="0" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                                      Fill="{DynamicResource SholtoStatusAttention}"
+                                      Data="{StaticResource ReportOffGlyph}" IsVisible="{Binding IsMissing}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                           LineHeight="20" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SholtoTextBright}"/>
+                                <Border Grid.Column="2" Classes="pill" Classes.missing="{Binding IsMissing}"
+                                        CornerRadius="10" Height="20" Padding="6,0,8,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Path Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"
+                                              Data="{StaticResource ReportTickGlyph}" IsVisible="{Binding IsPlainReady}"/>
+                                        <Path Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"
+                                              Data="{StaticResource ReportHalfGlyph}" IsVisible="{Binding IsFallback}"/>
+                                        <Path Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"
+                                              Data="{StaticResource ReportOffGlyph}" IsVisible="{Binding IsMissing}"/>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="Bold"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <StackPanel Margin="28,2,0,0">
+                                <TextBlock Text="{Binding Detail}" FontSize="12" LineHeight="17" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SholtoTextMuted}"/>
+                                <TextBlock Text="{Binding ToolLine}" FontFamily="monospace" FontSize="11" LineHeight="16"
+                                           Opacity="0.85" Margin="0,3,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SholtoTextMuted}"/>
+                            </StackPanel>
+                            <StackPanel Margin="28,10,0,0" Spacing="6" IsVisible="{Binding HasFix}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <TextBlock Grid.Column="0" Text="{Binding FixLabel}" FontSize="12" FontWeight="SemiBold"
+                                               LineHeight="16" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SholtoTextBright}"/>
+                                    <Button Grid.Column="1" Classes="copy" Click="OnCopyClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Path Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"
+                                                  Data="{StaticResource ReportCopyGlyph}"/>
+                                            <TextBlock Text="Copy" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <Border Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0" Text="$" FontFamily="monospace" FontSize="11.5"
+                                                   Foreground="{DynamicResource SholtoTextMuted}"/>
+                                        <SelectableTextBlock Grid.Column="1" Text="{Binding FixCommand}"
+                                                             FontFamily="monospace" FontSize="11.5" LineHeight="17"
+                                                             TextWrapping="Wrap"
+                                                             Foreground="{DynamicResource SholtoTextBright}"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+    </StackPanel>
+</UserControl>

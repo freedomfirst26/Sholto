@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The executable is named for what the app launches: sholto-stems (sholto-stems.exe on Windows). -->
+    <AssemblyName>sholto-stems</AssemblyName>
+    <RootNamespace>Sholto.StemWorker</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Sholto.StemWorker.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- One ONNX Runtime core library covers both devices. The GPU packages carry the CUDA provider;
+       it is removed again below, because the CUDA and cuDNN libraries it needs are never shipped (NVIDIA
+       licence): the optional GPU pack (sholto-deps) installs them, with the provider libraries, on the
+       user's machine. Without the pack the same core library runs the CPU provider. -->
+  <PropertyGroup>
+    <StemRid>$(RuntimeIdentifier)</StemRid>
+    <StemRid Condition="'$(StemRid)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</StemRid>
+    <StemRid Condition="'$(StemRid)' == ''">linux-x64</StemRid>
+  </PropertyGroup>
+
+  <ItemGroup Condition="$(StemRid.StartsWith('win'))">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Windows" Version="1.32.0" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(StemRid.StartsWith('win'))">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.32.0" />
+  </ItemGroup>
+
+  <!-- The graph and its manifest ship in models/ beside the executable. The weights are never shipped. -->
+  <ItemGroup>
+    <None Include="..\..\tools\stem-model\htdemucs_core.onnx" Link="models\htdemucs_core.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\tools\stem-model\htdemucs_manifest.json" Link="models\htdemucs_manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="RemoveGpuProviderLibraries" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <_GpuProviderItem Include="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_tensorrt')) Or $([System.String]::Copy('%(Filename)').StartsWith('onnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('onnxruntime_providers_tensorrt'))" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_GpuProviderItem)" />
+      <ReferenceCopyLocalPaths Remove="@(_GpuProviderItem)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
