@@ -36,6 +36,7 @@
     <ProjectReference Include="..\..\src\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Dsp\Sholto.App.Dsp.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Library\Sholto.App.Library.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.App.Storage\Sholto.App.Storage.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller\Sholto.Interface.Controller.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller.Mappings\Sholto.Interface.Controller.Mappings.csproj" />
   </ItemGroup>

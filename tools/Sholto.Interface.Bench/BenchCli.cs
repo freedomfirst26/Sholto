@@ -2,6 +2,7 @@ using System.Text.Json;
 using Sholto.App.Audio;
 using Sholto.App.Dsp;
 using Sholto.Interface.Bench.Beats;
+using Sholto.Interface.Bench.Phrases;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Bench.Sound;
@@ -41,7 +42,8 @@ internal sealed class BenchCli(
     ICrossfadeCurve crossfade,
     IInputLatencyBenchmark latency,
     IBeatsCommand beats,
-    Stems.IStemsCommand stems)
+    Stems.IStemsCommand stems,
+    IPhrasesCommand phrases)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -64,6 +66,7 @@ internal sealed class BenchCli(
                 "latency" => Latency(),
                 "beats" => beats.Run(args[1..]),
                 "stems" => stems.Run(args[1..]),
+                "phrases" => phrases.Run(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -97,6 +100,9 @@ internal sealed class BenchCli(
               beats      <file> [-o out.beats]   (built-in beat tracker, decoded like the app; writes TIME<TAB>BEAT_NUMBER lines)
               stems      <file> [--shift-offset N] [-d cpu|cuda|auto] [--threads N]   (runs the bundled stem worker, prints per-stage
                           timings: decode, STFT, ORT, iSTFT, write)
+              phrases    [--crate NAME] [--db PATH]   (measures the phrase-section analyser against your Memory markers in a crate,
+                          default phrase-truth; opens the library read-only; prints a row per label, the detections with
+                          no label, hit rates, bar-error and phase-error histograms and the warning metric)
               latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 

@@ -84,6 +84,31 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
+## Checking the phrase markers against your own labels
+
+The song-section markers on the minimap come from `PhraseSectionAnalyzer`. To measure how often they land where a DJ would put them, label some tracks by hand and let the Bench tool score the analyser against your labels. It reads the library file read-only, so the app can stay open.
+
+Labelling (about five minutes a track):
+
+1. Make a crate called `phrase-truth` and put the tracks in it: roughly 30, mixed (drum and bass, house and techno, a few vocal or radio edits, and any track whose markers look wrong).
+2. Load a track on a deck, let it analyse, and press **M** on the downbeat of each section change (every point where you would say "the drop starts here", "the breakdown starts here"). **M** saves a Memory marker; hot cues and the CUE point are ignored. Fix a grid that is off first, because the label is rounded to the nearest downbeat of the saved grid.
+3. Leave the first bar of the track unlabelled: only changes are labels.
+
+Scoring, from the repo root (needs the .NET SDK; the Bench tool is dev-only):
+
+```bash
+dotnet run --project tools/Sholto.Interface.Bench -- phrases [--crate phrase-truth] [--db ~/.local/share/sholto/library.db]
+```
+
+It rebuilds each track's grid the way a deck does (cached analysis plus any saved grid nudge or BPM edit), runs the real analyser, and prints a row per label (label bar, nearest detected bar, signed bar error where **+** means the app is late, how far snapping moved the boundary, its novelty), then the detections with no label within 3 s, then the metrics:
+
+- hit rate within 0.5 s and within 3 s, as precision, recall and F;
+- the share of labels on exactly the same bar and within one bar;
+- a signed bar-error histogram from -8 to +8 (a spike at +4 is the "four bars late" fault) and a phase-error histogram modulo 8 bars;
+- the warning metric: the share of visible boundaries that sit 3 or more bars from the change they came from. It needs no labels.
+
+Tracks without markers or without a cached analysis are listed as skipped. The yardsticks (tolerances, the warning distance) are in `PhraseMetricsOptions`. The analyser itself is untouched: the command only watches it through `IPhraseSectionObserver`, which the app never sets.
+
 ## Running tests
 
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
