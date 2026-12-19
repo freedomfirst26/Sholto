@@ -99,7 +99,7 @@ internal sealed class AppLifecycleRig
             Folders,
             new OutputDeviceChooser(
                 Enumerator, Audio, new FakeControllerSoundCard(ControllerCard), OutputDevicePreference, appThread, Library.Bus, Logs.Create("")),
-            Audio, systemCheck ?? new SystemCheck([]), appThread, Library.Bus);
+            Audio, systemCheck ?? new SystemCheck([]), appThread, Library.Bus, Logs.Create(""));
         Library.Bus.Subscribe(FoldersAsked);
         Library.Bus.Subscribe(DeviceAsked);
         Library.Bus.Subscribe(ThemeFound);

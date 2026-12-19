@@ -85,5 +85,6 @@ public class StartupSettledTests
         await Task.Delay(100);
         Assert.True(rig.Audio.Started);
         Assert.Single(settled.Received);
+        Assert.Contains(rig.Logs.Lines, l => l.Level == LogLevel.Error && l.Message.Contains("no sound card"));
     }
 }
