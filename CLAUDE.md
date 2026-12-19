@@ -186,15 +186,20 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - **Do NOT add a Claude co-author trailer to commits.**
 - Branch model (git-flow release branches):
   - `main` = released code only. `develop` = integration branch and the default branch.
-  - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR with CI green.
+  - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR, with no CI wait (`develop` has no required check).
     Sebastian does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
   - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
 - **Agents never push to `main` or tag a final release.** Agents push their work branch,
-  open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), wait for
-  CI (`gh pr checks --watch`), then merge it themselves as soon as it is green
-  (`gh pr merge --merge --delete-branch`) and remove their worktree. Nothing waits on Sebastian.
+  open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), merge it
+  themselves straight away (`gh pr merge --merge --delete-branch`) and remove their worktree.
+  No CI wait, nothing waits on Sebastian.
   The only exception is anything into `main` (release promote, hotfix): that stays a PR that
   Sebastian merges; agents print the commands and stop.
+- **CI runs only before `main`**: on pushes to `release/**` and on the PR into `main`. It does not run
+  for PRs into `develop` or pushes to `develop` and work branches. Anyone may run it by hand when a
+  change is risky: `gh workflow run ci.yml --ref <branch>`.
+- Compile and test in your own cloud session instead of pushing to CI to find compile errors. Desktop
+  agents must not push repeatedly to test.
 
 ## Keep the README and docs in sync
 
