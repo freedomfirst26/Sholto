@@ -43,17 +43,17 @@ public sealed record PhraseSectionOptions
     /// <summary>A change point must be the strongest within this many bars either side.</summary>
     public int ChangePeakGapBars { get; init; } = 4;
 
-    /// <summary>Snap radius (bars) to an 8-bar phrase line.</summary>
+    /// <summary>Snap radius (bars) to an 8-bar phrase line. No change point ever moves further than this.</summary>
     public int Snap8Bars { get; init; } = 2;
 
-    /// <summary>Snap radius to a 16-bar line (wider than 8: prefer the stronger line).</summary>
-    public int Snap16Bars { get; init; } = 3;
+    /// <summary>Snap radius (bars) to a half-phrase line (4 bars after an 8-bar line), for a change point no 8-bar line is within reach of.</summary>
+    public int HalfPhraseSnapBars { get; init; } = 1;
 
-    /// <summary>Snap radius to a 32-bar line.</summary>
-    public int Snap32Bars { get; init; } = 4;
+    /// <summary>A change point only snaps to a half-phrase line when its novelty is at least this; weaker ones with no 8-bar line in reach are dropped.</summary>
+    public float HalfPhraseMinStrength { get; init; } = 2.0f;
 
-    /// <summary>Interior sections shorter than this are merged into their most similar neighbour. The first and last are kept (intro / outro remainder).</summary>
-    public int MinSectionBars { get; init; } = 8;
+    /// <summary>Interior sections shorter than this are merged into their most similar neighbour. The first and last are kept (intro / outro remainder). 4 is the shortest span two phrase or half-phrase lines can leave, so nothing is merged away from its line.</summary>
+    public int MinSectionBars { get; init; } = 4;
 
     /// <summary>Drop: low-band level (relative to the sustained maximum) must reach this.</summary>
     public float DropLowLevel { get; init; } = 0.85f;
