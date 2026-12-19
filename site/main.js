@@ -10,7 +10,7 @@
     ['Build tonight’s set while you search','#tracklist','track list crate'],
     ['See the whole song, phrase by phrase','#sections','DROP 16 waveform 3-band'],
     ['Scratch and backspin like vinyl','#platter','jog backspin'],
-    ['Magnalock: beats that snap together, and stay','#snap','magnalock sync bpm phase magnet'],
+    ['MagneticLock: beats that snap together, and stay','#snap','magneticlock sync bpm phase magnet'],
     ['Your controller, drawn on screen','#controller','FLX4'],
     ['Make it yours','#themes','themes'],
     ['One command','#install','install linux'],

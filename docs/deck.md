@@ -114,10 +114,10 @@ no clicks.
 window, and the marker shows on the waveform as a hot-pink line with a flag on
 top. Markers are saved with the track.
 
-## Magnalock
+## MagneticLock
 
 When both decks are playing, both analysed, and their tempos are within 4%, a green chain-link icon appears between the two discs: the
-Magnalock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
+MagneticLock is available (the chain is drawn open). Nudge a deck with the jog wheel and, as the beats come
 close, both waveforms glow green on the beat and the wheel gently holds. Let go
 and that deck locks to the other one's grid, tempo included. Nothing to arm — it
 just happens. It also snaps by itself when the phase meter's centre dot stays on the downbeat for a moment, and once locked it holds: the decks stay together until you grab a jog wheel, move a tempo fader, pause, loop or beat-jump one deck. While you're turning the wheel the glow becomes a full-height
@@ -127,7 +127,7 @@ Once it has snapped (or you press **BEAT SYNC**), the chain closes on a green di
 decks are locked. Touching the jog wheel or the tempo fader, or the beats drifting
 more than a few milliseconds apart, opens it again.
 
-**Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
+**Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (MagneticLock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
 
 ## Phase meter
 
@@ -169,7 +169,7 @@ colours; see [waveforms.md](waveforms.md).
 | Red hatching with red bars top and bottom | Both decks' vocals will overlap here (a thinner dashed hatch means one vocal is muted). A badge in the strip between the decks counts down to it, and a red frame pulses while it is happening |
 | Hot-pink line with a flag | A marker you dropped |
 | Thin horizontal line | The channel fader's level |
-| Green glow on a beat | Magnalock |
+| Green glow on a beat | MagneticLock |
 
 Height is loudness, so a quiet intro reads short and the drop reads tall. Move
 the tempo fader and the waveform squeezes or stretches to match.

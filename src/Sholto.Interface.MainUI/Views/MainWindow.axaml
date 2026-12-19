@@ -627,13 +627,13 @@
                     <Panel>
                         <!-- Eligible: the open chain, no bar between the links. -->
                         <Viewbox Stretch="Uniform" Opacity="0.85" IsVisible="{Binding IsMagnetEligible}"
-                                 ToolTip.Tip="Magnalock ready: tempos match, jog onto the beat or press BEAT SYNC">
+                                 ToolTip.Tip="MagneticLock ready: tempos match, jog onto the beat or press BEAT SYNC">
                             <Canvas Width="24" Height="24">
                                 <Path Fill="{DynamicResource SholtoTextBright}" Data="{StaticResource SyncLinkOpenGlyph}"/>
                             </Canvas>
                         </Viewbox>
                         <!-- Locked: the closed chain on a green disc. -->
-                        <Panel IsVisible="{Binding IsMagnetLocked}" ToolTip.Tip="Magnalock: tempo and beats matched">
+                        <Panel IsVisible="{Binding IsMagnetLocked}" ToolTip.Tip="MagneticLock: tempo and beats matched">
                             <Ellipse Width="22" Height="22" Fill="{DynamicResource SholtoStatusOk}"/>
                             <Viewbox Classes="lockedGlyph" Stretch="Uniform" Width="16" Height="16">
                                 <Canvas Width="24" Height="24">
