@@ -80,3 +80,7 @@ save(crop(load("record-mix"),(1030,0,1200,32),2),"record-mix")
 save(crop(load("tracklist-empty"),(300,70,900,300),2),"tracklist-empty")
 # System report: the whole panel (verdict banner, three capability cards), 2x
 save(crop(load("system-report"),(280,113,920,787),2),"system-report")
+# The tour: the library.headers step, its amber ring round the column headings and the card below them, 24 px of
+# margin round both, 2x. Measured from the harness shot (window coordinates): the ring runs the full width from y 38
+# to 84, the card from y 113 to 266. Re-measure when the layout or the card changes.
+save(crop(load("tour-library"),(0,38-24,1200,266+24),2),"tour-library")
