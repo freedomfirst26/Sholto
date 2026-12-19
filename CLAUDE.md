@@ -27,11 +27,14 @@ separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 | `src/Sholto.App.Library` | Library/file metadata (z440.atl.core tag reading). |
 | `src/Sholto.App.Dsp` | Shared DSP primitives: crossover frequencies, crossfade curve. |
 | `src/Sholto.App.ExternalTools` | Boundary to the ffmpeg and stem-worker (`sholto-stems`) subprocesses. |
+| `src/Sholto.App.GpuPack` | The GPU pack pins (`gpu-pack.json`, embedded) and `GpuPackFolder`, shared by the installer, the stem worker and the beat tracker. References nothing. |
+| `src/Sholto.App.Setup` | The installer's logic: every step behind an interface (apt/winget, GPU pack, real-time group, app-menu entry, releases) and the one `SetupFlow`; `SetupOptions`. |
+| `src/Sholto.Setup` | The installer exe, `sholto-setup` (Linux) / `sholto-setup.exe` (Windows): command line and composition root, the only place that picks Linux or Windows steps. |
 | `src/Sholto.Interface.Faceplate` | On-screen controller guide; joined to `Sholto.Interface.Controller` by gesture name only. |
 | `src/Sholto.Interface.Faceplate.Devices` | Per-device faceplate layouts (`DdjFlx4/`). |
 | `tools/Sholto.Interface.Bench` | Dev-only headless interface (no Avalonia, no MainUI): renders decks to WAV, measures it, runs scripted scan/gesture/midi scenarios as Commands on the bus (`render`, `measure`, `state`, `headless`, `latency`). |
 | `tools/Sholto.Interface.MainUI.Harness` | Dev-only MainUI test harness: drives the real window with no screen via Avalonia.Headless (`ui`, `screenshot`). Run: `dotnet run --project tools/Sholto.Interface.MainUI.Harness -- ui --scenario x.json`. |
-| `tests/` | 15 test projects plus `Sholto.TestSupport` (see Tests below). |
+| `tests/` | 19 test projects plus the `Sholto.TestSupport*` helper libraries. |
 
 ## Build / run / test
 
@@ -244,7 +247,8 @@ the change, not an afterthought:
 - **Added a new external dependency** — a system package, a CLI tool the app shells
   out to, or a runtime the user must install? Add it to **What it needs** in
   `docs/install.md`, marked **required** or **optional** (state what's lost
-  without it), *and* to `install.sh`.
+  without it), *and* to `SetupOptions` and the OS's `IRuntimeDependencies` (`Sholto.App.Setup`), which
+  `sholto-setup` installs from.
 
 Do it in the same commit that adds the feature/dependency. Don't overclaim —
 only list formats/features that actually work (e.g. the decoder strategies in
@@ -320,11 +324,13 @@ one or two lines, no class or file names. Internal-only refactors don't get a li
 5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
 
 `.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file build per
-platform: linux-x64 (README + LICENSE + THIRD-PARTY-NOTICES + docs/license.md + install-deps.sh,
-sholto-deps.sh, get-sholto.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`) and win-x64 (the same docs +
-install-deps.ps1, sholto-deps.ps1, get-sholto.ps1 into `sholto-vX.Y.Z-windows-x64.zip`), each also as a
-version-less alias (`sholto-linux-x64.tar.gz`, `sholto-windows-x64.zip`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
-body, and creates the GitHub Release with both archives attached. If the section is missing it warns
+platform: linux-x64 (`Sholto`, `sholto-stems`, the installer `sholto-setup`, `models/`, README + LICENSE +
+THIRD-PARTY-NOTICES + docs/license.md into `sholto-vX.Y.Z-linux-x64.tar.gz`) and win-x64 (the same, with
+`sholto-setup.exe`, into `sholto-vX.Y.Z-windows-x64.zip`), each also as a version-less alias
+(`sholto-linux-x64.tar.gz`, `sholto-windows-x64.zip`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
+body, and creates the GitHub Release with both archives and the standalone installers
+(`sholto-setup-linux-x64`, `sholto-setup-windows-x64.exe`) attached. The archives carry no install scripts;
+`get-sholto.sh` (the `curl | bash` bootstrap) and `install.sh` (build from source) are the only ones left. If the section is missing it warns
 and falls back to GitHub's auto-generated commit list.
 
 Versioning: pre-1.0 semver. Bump the minor for new features, the patch for a

@@ -51,9 +51,11 @@ curl -fsSL https://raw.githubusercontent.com/freedomfirst26/sholto/main/get-shol
 mkdir -p ~/sholto
 tar -xzf ~/Downloads/sholto-*-linux-x64.tar.gz -C ~/sholto
 cd ~/sholto
-bash install-deps.sh
+./sholto-setup
 ./Sholto
 ```
+
+`./sholto-setup` installs the tools Sholto needs; run it again any time to re-check them.
 
 #### Step 2: Run it
 
