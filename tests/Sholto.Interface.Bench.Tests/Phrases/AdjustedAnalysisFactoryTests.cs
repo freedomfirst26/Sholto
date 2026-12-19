@@ -3,6 +3,7 @@ using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Beats;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Storage.Labelled;
+using Sholto.Data;
 using Sholto.Interface.Bench.Phrases;
 
 namespace Sholto.Interface.Bench.Tests.Phrases;
