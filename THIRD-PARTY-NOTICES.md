@@ -105,7 +105,7 @@ SOFTWARE.
 
 | Tool | Role | Required? | License |
 |---|---|---|---|
-| ffmpeg | fallback audio decoding (`FfmpegDecodeStrategy`) | fallback only | LGPL-2.1+, or GPL-2.0+ for `--enable-gpl` builds (most distro builds). Invoked as a separate process; not linked, not shipped. |
+| ffmpeg | audio decoding (`FfmpegDecodeStrategy`): the only M4A/AAC decoder and the first choice for MP3 (NLayer is the MP3 backup if ffmpeg is missing or fails) | yes, for M4A/AAC; recommended for MP3 | LGPL-2.1+, or GPL-2.0+ for `--enable-gpl` builds (most distro builds). Invoked as a separate process; not linked, not shipped. |
 
 ## Bundled libraries (NuGet, redistributed with Sholto)
 

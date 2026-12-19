@@ -2,9 +2,6 @@
 
 ## Todo
 
-- [ ] **Fix THIRD-PARTY-NOTICES.md: ffmpeg is not "fallback only".** It is the only M4A/AAC
-      decoder and the first choice for MP3 (`SholtoStackFactory.cs` ~84-92); NLayer is the MP3 backup.
-
 - [ ] **Decide whether the library scan should include .aac/.mp4.** `TrackScanner.cs:10` omits
       them although the decoder handles them.
 
@@ -18,8 +15,6 @@
 
 - [ ] **Phrase markers can land 4 bars late (seen 2026-12-18).** Audit and verification plan in
       `~/.claude/plans/sholto-phrasing-audit.md`.
-
-- [ ] **`docs/developers.md` project list is stale** ("ten projects").
 
 - [ ] **DBus AppMenu logs a false "crash" on every start.**
 
