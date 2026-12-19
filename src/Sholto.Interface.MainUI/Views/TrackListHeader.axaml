@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:tl="using:Sholto.Interface.MainUI.ViewModels"
              xmlns:chips="using:Sholto.Interface.MainUI.Controls.Chips"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.TrackListHeader"
              x:DataType="tl:ITrackListViewModel"
              Focusable="False">
@@ -36,7 +37,7 @@
                        IsVisible="{Binding ShowCountText}"/>
             <!-- Save as crate: a copy of the list, in order, into a new crate; the list stays as it is.
                  The button opens a name box (today's date by default); Enter saves, Esc cancels. -->
-            <Button Name="SaveAsCrateButton" Content="Save as crate" Click="OnSaveAsCrateClick"
+            <Button Name="SaveAsCrateButton" guide:GuideTarget.Id="library.saveAsCrate" Content="Save as crate" Click="OnSaveAsCrateClick"
                     IsVisible="{Binding ShowSaveAsCrate}" Padding="8,2" FontSize="12" VerticalAlignment="Center"
                     ToolTip.Tip="Copy these songs, in order, into a new crate"/>
             <StackPanel Name="SaveAsCratePanel" Orientation="Horizontal" Spacing="6"
