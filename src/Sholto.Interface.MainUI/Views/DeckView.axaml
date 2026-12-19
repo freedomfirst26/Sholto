@@ -1,8 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.DeckView"
-             x:Name="Root">
+             x:Name="Root"
+             guide:GuideTarget.Id="deck">
 
     <!-- Row 0 is Auto so the section-map strip reserves height only when the map is
          actually shown; while it's hidden (feature flag off / no segments) the row
@@ -11,6 +13,7 @@
 
         <Panel Grid.Row="1">
             <controls:WaveformControl x:Name="Waveform"
+                                      guide:GuideTarget.Id="deck.waveform"
                                       GridEditMode="{Binding GridTuneActive}"
                                       Peaks="{Binding Peaks}"
                                       GridPeaks="{Binding GridPeaks}"
@@ -74,6 +77,7 @@
                          (DiscRingOpacity flips 1.0↔0.35 in sync with the controller LED
                          while the deck is Ending — one clock in the VM drives both). -->
                     <Border Name="DiscRing" Width="140" Height="140"
+                            guide:GuideTarget.Id="deck.disc"
                             Opacity="{Binding DiscRingOpacity}">
                         <Ellipse Width="140" Height="140"
                                  Fill="{DynamicResource SholtoBgDeep}"
@@ -174,6 +178,7 @@
                                 HorizontalAlignment="Center"
                                 RenderTransformOrigin="50%,50%"
                                 Cursor="Hand"
+                                guide:GuideTarget.Id="deck.bpm"
                                 ToolTip.Tip="Double / Halve BPM"
                                 PointerPressed="OnBpmPressed">
                             <Border.Transitions>
@@ -210,7 +215,7 @@
                 </Grid>
 
                 <!-- Stems status: stands in the stem-chip slot until the stems land. Icon first, word beside it and in the tooltip. -->
-                <Border IsVisible="{Binding ShowStemsStatus}" HorizontalAlignment="Center" Height="16" Padding="6,0"
+                <Border guide:GuideTarget.Id="deck.stemStatus" IsVisible="{Binding ShowStemsStatus}" HorizontalAlignment="Center" Height="16" Padding="6,0"
                         CornerRadius="8" BorderThickness="1"
                         Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
                         ToolTip.Tip="{Binding StemsStatusTip}" AutomationProperties.Name="{Binding StemsStatusTip}">
@@ -233,6 +238,7 @@
                      Hidden until Separated stems are ready — the toggles do nothing
                      audibly without stems, so we don't show them as if they did. -->
                 <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center"
+                            guide:GuideTarget.Id="deck.stems"
                             IsVisible="{Binding HasStems}">
                     <Grid Width="42" Height="16" Opacity="{Binding VocalsChipOpacity}">
                         <Path Data="M 6 0 L 42 0 L 36 16 L 0 16 Z"
@@ -279,7 +285,8 @@
                 </StackPanel>
                 </StackPanel>
 
-                <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="320">
+                <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="320"
+                            guide:GuideTarget.Id="deck.title">
                     <TextBlock Text="{Binding LoadedTrack.Title, FallbackValue=''}"
                                FontSize="22" FontWeight="Bold"
                                Foreground="{DynamicResource SholtoTextBright}"
@@ -296,6 +303,7 @@
                             Background="{Binding KeyBrush}"
                             HorizontalAlignment="Left"
                             Margin="0,4,0,0"
+                            guide:GuideTarget.Id="deck.key"
                             IsVisible="{Binding HasKey}">
                         <TextBlock Text="{Binding Camelot}"
                                    FontSize="13" FontWeight="Bold"
@@ -316,6 +324,7 @@
                  Lifted to the deck panel (not the 140px disc) so it has room and can't
                  be clipped; theme-accent outline follows the live theme. -->
             <Border x:Name="TuneEditor"
+                    guide:GuideTarget.Id="deck.tuner"
                     HorizontalAlignment="Left" VerticalAlignment="Center"
                     Margin="14,0,0,0"
                     Height="44" MinWidth="250"
@@ -432,6 +441,7 @@
 
         <!-- Held-effect icons: one per effect while it is on (the pad is held), top right over the waveform. -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" IsHitTestVisible="False"
+                    guide:GuideTarget.Id="deck.effects"
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0">
             <StackPanel.Styles>
                 <Style Selector="Border.held-effect">
@@ -474,6 +484,7 @@
              siblings paint on top). Hidden until sections exist. -->
         <Panel Grid.Row="0">
             <controls:MinimapControl x:Name="Minimap"
+                                     guide:GuideTarget.Id="deck.minimap"
                                      IsVisible="{Binding SectionMapVisible}"
                                      Peaks="{Binding GridPeaks}"
                                      Sections="{Binding Sections}"
