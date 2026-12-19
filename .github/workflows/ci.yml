@@ -1,16 +1,23 @@
 name: CI
 
-# Build and test on every push and pull request, on Linux. No branch or tag filter here:
+# Build and test on Linux for pushes and pull requests on the long-lived branches.
 # release.yml keeps its own v* tag trigger for releases.
 on:
   push:
+    branches: [develop, main, 'release/**']
   pull_request:
+    branches: [develop, main, 'release/**']
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build-and-test:
+    timeout-minutes: 15
     # ubuntu-24.04, not ubuntu-latest: the DjFilter pins were captured on glibc 2.39 (24.04's).
     runs-on: ubuntu-24.04
 
@@ -41,4 +48,4 @@ jobs:
         run: dotnet build Sholto.slnx -nologo
 
       - name: Test
-        run: dotnet test Sholto.slnx --no-build --nologo
+        run: dotnet test Sholto.slnx --no-build --nologo --blame-hang-timeout 5m
