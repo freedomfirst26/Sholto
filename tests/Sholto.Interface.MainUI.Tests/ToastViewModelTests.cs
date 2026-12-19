@@ -11,15 +11,17 @@ public class ToastViewModelTests
     public void A_toast_clears_only_through_the_app_thread()
     {
         var thread = new QueuedAppThread();
-        var toast = new ToastViewModel(thread);
+        var delay = new HandDelay();
+        var toast = new ToastViewModel(thread, delay);
 
         toast.Show("Hi");
 
         Assert.Equal("Hi", toast.Toast);
         Assert.True(toast.HasToast);
-        // The wait is not injectable, so poll for the post it ends with.
-        var deadline = DateTime.UtcNow.AddSeconds(5);
-        while (thread.Pending == 0 && DateTime.UtcNow < deadline) Thread.Sleep(10);
+        Assert.Equal(0, thread.Pending);
+
+        delay.Elapse();
+
         Assert.Equal(1, thread.Pending);
         Assert.Equal("Hi", toast.Toast);
 
@@ -27,5 +29,15 @@ public class ToastViewModelTests
 
         Assert.Null(toast.Toast);
         Assert.False(toast.HasToast);
+    }
+
+    /// <summary>A wait that ends when the test says so: Elapse runs the stored action synchronously.</summary>
+    private sealed class HandDelay : IToastDelay
+    {
+        private Action? _elapsed;
+
+        public void After(Action elapsed) => _elapsed = elapsed;
+
+        public void Elapse() => _elapsed!();
     }
 }

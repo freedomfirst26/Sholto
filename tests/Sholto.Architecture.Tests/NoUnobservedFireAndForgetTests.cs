@@ -14,7 +14,6 @@ public sealed class NoUnobservedFireAndForgetTests
         "MidiManager.SuperviseAsync",
         "OutputDeviceChooser.ChangeOutputDeviceAsync",
         "TagEditorViewModel.RefreshSuggestionsAsync",
-        "ToastViewModel.HideLaterAsync",
         "TrackActionsCoordinator.OpenCratePickerAsync",
         "TrackActionsCoordinator.OpenTagEditorAsync",
     ];

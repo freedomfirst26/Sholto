@@ -5,9 +5,10 @@ using Sholto.Data;
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>The brief confirmation text: set by <see cref="Show"/>, cleared on the app thread a moment later.</summary>
-public sealed class ToastViewModel(IAppThread appThread) : IToastViewModel
+public sealed class ToastViewModel(IAppThread appThread, IToastDelay delay) : IToastViewModel
 {
     private readonly IAppThread _appThread = appThread;
+    private readonly IToastDelay _delay = delay;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -23,15 +24,9 @@ public sealed class ToastViewModel(IAppThread appThread) : IToastViewModel
     public void Show(string text)
     {
         Toast = text;
-        _ = HideLaterAsync();
+        _delay.After(() => _appThread.Post(() => Toast = null));
     }
 
-    /// <summary>The wait runs off the app thread; clearing the toast comes back onto it.</summary>
-    private async Task HideLaterAsync()
-    {
-        await Task.Delay(1800).ConfigureAwait(false);
-        _appThread.Post(() => Toast = null);
-    }
 
     private void Notify([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

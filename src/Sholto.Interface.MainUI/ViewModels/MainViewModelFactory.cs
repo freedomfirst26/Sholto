@@ -45,7 +45,7 @@ public sealed class MainViewModelFactory(
     public MainViewModel Create() => new(
         _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
         _waveformStyle, _layoutWizard, _settings, _folders, _trackList,
-        new ToastViewModel(_appThread),
+        new ToastViewModel(_appThread, new ToastDelay()),
         new MixRecordingViewModel(_sender, _subscriber),
         new ResourcesViewModel(_subscriber),
         new DropoutViewModel(_subscriber, _appThread, TimeProvider.System, _dropoutDisplay),
