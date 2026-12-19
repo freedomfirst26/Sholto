@@ -20,6 +20,7 @@ using MusicalKey = Sholto.App.Analysis.Harmony.Key;
 using IKeyFactory = Sholto.App.Analysis.Harmony.IKeyFactory;
 using Sholto.Interface.MainUI.Harness.Appearance;
 using Sholto.Interface.MainUI.Harness.Showcase;
+using Sholto.Interface.MainUI.Tutorial;
 
 namespace Sholto.Interface.MainUI.Harness.Ui;
 
@@ -62,6 +63,13 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
 
     /// <summary>How long an "analyse" step waits for its deck's track to finish loading.</summary>
     private const int LoadTimeoutMs = 15000;
+
+    /// <summary>The click targets that drive the first-run tour start with this.</summary>
+    private const string TourTargetPrefix = "Tutorial:";
+
+    private const string TourChapterPrefix = "Chapter:";
+
+    private const string TourStepPrefix = "Step:";
 
     private readonly MainWindow _window = window;
     private readonly MainViewModel _vm = vm;
@@ -304,6 +312,9 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         fields["Glance.Rows"] = _vm.Glance.Rows.Count;
         fields["Glance.Target"] = _vm.Glance.Target;
         fields["Crossfader.Vm"] = _vm.Crossfader;
+        fields["Tutorial.StepId"] = _vm.Tutorial?.CurrentStep?.Id;
+        fields["Tutorial.IsShowing"] = _vm.Tutorial?.IsShowing ?? false;
+        fields["Tutorial.MenuOpen"] = _vm.Tutorial?.Menu.IsOpen ?? false;
         return fields;
     }
 
@@ -458,6 +469,11 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Settle();
             return;
         }
+        if (target.StartsWith(TourTargetPrefix, StringComparison.Ordinal))
+        {
+            ClickTour(target);
+            return;
+        }
         if (target == "FaceplateButton")
         {
             Dispatcher.UIThread.RunJobs();
@@ -475,7 +491,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\" and \"RecordMix\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\" and \"Tutorial:…\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
@@ -489,6 +505,64 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         _window.MouseDown(pointInWindow, MouseButton.Left);
         _window.MouseUp(pointInWindow, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Drives the first-run tour the way its menu, F1 and the card's Next do ("Tutorial:Welcome",
+    /// "Tutorial:Menu", "Tutorial:Start", "Tutorial:Next", "Tutorial:Chapter:&lt;id&gt;", "Tutorial:Step:&lt;id&gt;").
+    /// "Tutorial:Step:&lt;id&gt;" plays the step's chapter and presses Next until that step shows, as a DJ reading
+    /// the cards would. A name the tour does not know throws rather than shooting the wrong card.</summary>
+    private void ClickTour(string target)
+    {
+        var tour = _vm.Tutorial ?? throw new InvalidOperationException("The harness built no tour (MainViewModel.Tutorial is null).");
+        var name = target[TourTargetPrefix.Length..];
+        switch (name)
+        {
+            case "Welcome":
+                tour.Menu.Open(TourMenuMood.Welcome);
+                break;
+            case "Menu":
+                tour.OpenMenu();
+                break;
+            case "Start":
+                tour.StartEssentials();
+                break;
+            case "Next":
+                tour.Next();
+                break;
+            default:
+                if (name.StartsWith(TourChapterPrefix, StringComparison.Ordinal))
+                    StartTourChapter(tour, name[TourChapterPrefix.Length..], target);
+                else if (name.StartsWith(TourStepPrefix, StringComparison.Ordinal))
+                    ShowTourStep(tour, name[TourStepPrefix.Length..], target);
+                else
+                    throw new InvalidOperationException($"unknown tour target \"{target}\"");
+                break;
+        }
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private void StartTourChapter(ITutorialViewModel tour, string chapterId, string target)
+    {
+        if (!tour.Script.Chapters.Any(c => c.Id == chapterId))
+            throw new InvalidOperationException($"unknown tour target \"{target}\": no chapter \"{chapterId}\"");
+        tour.StartChapter(chapterId);
+    }
+
+    private void ShowTourStep(ITutorialViewModel tour, string stepId, string target)
+    {
+        var chapter = tour.Script.Chapters.FirstOrDefault(c => c.Steps.Any(s => s.Id == stepId))
+            ?? throw new InvalidOperationException($"unknown tour target \"{target}\": no step \"{stepId}\"");
+        tour.StartChapter(chapter.Id);
+        Dispatcher.UIThread.RunJobs();
+        // A detour (a chapter that needs a loaded deck first) adds a card, so allow for one more than the chapter has.
+        for (var presses = 0; tour.CurrentStep?.Id != stepId; presses++)
+        {
+            if (!tour.IsShowing || presses > chapter.Steps.Count)
+                throw new InvalidOperationException(
+                    $"tour target \"{target}\": the tour stopped at \"{tour.CurrentStep?.Id}\" (showing: {tour.IsShowing}) before reaching it");
+            tour.Next();
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     /// <summary>Lets background work settle, renders one frame and writes it as a PNG. Requires the

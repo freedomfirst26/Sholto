@@ -80,3 +80,7 @@ save(crop(load("record-mix"),(1030,0,1200,32),2),"record-mix")
 save(crop(load("tracklist-empty"),(300,70,900,300),2),"tracklist-empty")
 # System report: the whole panel (verdict banner, three capability cards), 2x
 save(crop(load("system-report"),(280,113,920,787),2),"system-report")
+# The tour: the library.headers step, its amber ring round the column headings (window 2,66 to 1198,92, plus the
+# ring's 6 px gap) and the card the placement puts 36 px below them, 24 px of margin round both, 2x. The card's
+# bottom edge (y 300) allows a title, three lines of words and the button row; re-check it when the card changes.
+save(crop(load("tour-library"),(0,66-6-24,1200,300+24),2),"tour-library")
