@@ -179,6 +179,19 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - Alpha variations of a theme colour are applied in code (`WithAlpha`), not stored as separate keys.
 - Exception: drawings of physical hardware (e.g. `DdjFlx4Layout.axaml`, the Pioneer controller) are not theme data.
 
+## Where work runs
+
+- **All development work runs in cloud sessions**: builds, tests, refactors, fixes. They are
+  launched from a stub on the desktop with `claude --cloud`.
+- A cloud session starts from `origin/develop`, commits as it goes and pushes its own `claude/*`
+  branch (the one exception to `<type>/<topic>` naming). It never pushes `develop` or `main` and
+  never opens or merges PRs.
+- The desktop agent takes that branch through the PR flow in Git conventions below: it opens the
+  PR into `develop` and merges it itself (`--merge --delete-branch`). Anything into `main` still
+  waits for Sebastian.
+- The desktop does only what needs Sebastian's PC: the live music library and its data, audio
+  hardware, the DDJ-FLX4 controller, and Windows testing.
+
 ## Git conventions
 
 - Remote `origin` = `git@github-freedomfirst26:freedomfirst26/sholto.git` (SSH host
