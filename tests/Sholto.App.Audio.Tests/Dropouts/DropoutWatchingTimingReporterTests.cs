@@ -9,7 +9,8 @@ public class DropoutWatchingTimingReporterTests
     private readonly RecordingDropoutReporter _reporter = new();
     private long _late;
 
-    private AudioTimingSummary Summary() => new(1000, _late, 10, [5], [1000, 0]);
+    private AudioTimingSummary Summary() =>
+        new(new CallbackTimingSnapshot(1, [1000, 0], 0, 0), new CallbackTimingSnapshot(1, [1000, 0], _late, 10), 20);
 
     private DropoutWatchingTimingReporter Started()
     {

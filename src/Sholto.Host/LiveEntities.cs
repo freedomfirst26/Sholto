@@ -137,7 +137,7 @@ public sealed class LiveEntities(
                 themes, new ThemeOptionFactory(), _logs),
             new SettingsViewModel(_subscriber, _sender, new KnobScaleFactory()),
             new FoldersViewModel(_subscriber, _sender, _asker, new FolderRowViewModelFactory(), l.FoldersPanel, _logs),
-            new SystemReportViewModel(_subscriber),
+            new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber), l.DropoutDisplay,
             new SearchColumnWidths(l.SearchColumns)).Create();

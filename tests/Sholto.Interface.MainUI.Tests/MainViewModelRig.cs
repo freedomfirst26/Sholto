@@ -61,7 +61,7 @@ internal sealed class MainViewModelRig
             new SettingsViewModel(Bus, Bus, new KnobScaleFactory()),
             new FoldersViewModel(Bus, Bus, Bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(Bus),
+            new SystemReportViewModel(Bus, Bus),
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),

@@ -13,10 +13,13 @@ public sealed class SystemReportViewModel : ISystemReportViewModel, IEventHandle
     private GpuChanged? _gpu;
     private SystemCheckReported? _report;
     private IReadOnlyList<SystemReportCapability> _capabilities = [];
+    private readonly IQueryAsker _asker;
+    private AudioTimingReading _audio;
     private bool _isOpen;
 
-    public SystemReportViewModel(IEventSubscriber subscriber)
+    public SystemReportViewModel(IEventSubscriber subscriber, IQueryAsker asker)
     {
+        _asker = asker;
         subscriber.Subscribe<ResourcesChanged>(this);
         subscriber.Subscribe<GpuChanged>(this);
     }
@@ -70,7 +73,41 @@ public sealed class SystemReportViewModel : ISystemReportViewModel, IEventHandle
         }
     }
 
-    public void Open() => IsOpen = true;
+    public void Open()
+    {
+        ReadAudioTiming();
+        IsOpen = true;
+    }
+
+    /// <summary>Asks the App for the audio callback's timing so far; close and reopen the report to refresh it.</summary>
+    private void ReadAudioTiming()
+    {
+        var reading = _asker.Ask<GetAudioTiming, AudioTimingReading>(new GetAudioTiming());
+        if (reading == _audio) return;
+        _audio = reading;
+        Notify(nameof(HasAudioTiming));
+        Notify(nameof(AudioTimingHasMisses));
+        Notify(nameof(AudioTimingClean));
+        Notify(nameof(AudioTimingMissText));
+        Notify(nameof(AudioTimingCallbackText));
+        Notify(nameof(AudioTimingGapText));
+    }
+
+    public bool HasAudioTiming => _audio.Available;
+
+    public bool AudioTimingHasMisses => _audio.Available && (_audio.OverDeadline > 0 || _audio.LateWakeups > 0);
+
+    public bool AudioTimingClean => _audio.Available && !AudioTimingHasMisses;
+
+    public string AudioTimingMissText => !_audio.Available ? "" : _audio.OverDeadline == 0
+        ? string.Create(CultureInfo.InvariantCulture, $"None of {_audio.Callbacks:N0} callbacks went over the {_audio.DeadlineMs:0.#} ms deadline")
+        : string.Create(CultureInfo.InvariantCulture, $"{_audio.OverDeadline:N0} of {_audio.Callbacks:N0} callbacks went over the {_audio.DeadlineMs:0.#} ms deadline");
+
+    public string AudioTimingCallbackText => !_audio.Available ? "" : string.Create(CultureInfo.InvariantCulture,
+        $"Callback time  p50 {_audio.P50Ms:0.00} · p99 {_audio.P99Ms:0.00} · p99.9 {_audio.P999Ms:0.00} · max {_audio.MaxMs:0.00} ms");
+
+    public string AudioTimingGapText => !_audio.Available ? "" : string.Create(CultureInfo.InvariantCulture,
+        $"Wake-up gap  p99 {_audio.GapP99Ms:0.0} · max {_audio.GapMaxMs:0.0} ms · {_audio.LateWakeups:N0} late");
 
     public void Close() => IsOpen = false;
 

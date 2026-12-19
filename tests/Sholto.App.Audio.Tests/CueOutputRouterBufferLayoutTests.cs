@@ -12,7 +12,7 @@ public class CueOutputRouterBufferLayoutTests
         new MiniAudioEngine(),
         new AudioFormat { SampleRate = 48000, Channels = 2, Format = SampleFormat.F32 },
         [],
-        timingEnabled: false,
+        timing: null,
         new Sholto.App.Audio.Recording.NullMasterTap());
 
     [Fact]

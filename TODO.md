@@ -42,11 +42,14 @@
       port/adapter boundaries (licensing arm's length). Deliverable is a proposal in
       `~/.claude/plans/sholto.md`, not a mass move.
 
-- [ ] **Real-time audio performance: measure first, then change GC settings.** Step 0: a
-      pre-allocated callback-time histogram in `CueOutputRouter.GenerateAudio`
-      (`CueOutputRouter.cs:45`); change nothing before it exists. Then try
-      `PublishReadyToRun=true` and `GCSettings.LatencyMode = SustainedLowLatency`. Biggest
-      exposure: SoundFlow rents `ArrayPool<float>.Shared` per `Process` (`CueOutputRouter.cs:62`).
-      Full analysis, including the "do not do" list (NoGCRegion, TieredCompilation off, TieredPGO off,
+- [ ] **Real-time audio performance: measure, then change GC settings.** Step 0 is DONE: the
+      callback histogram is in (2026-12-19). Click the status dot (System report) after a set: the
+      "Audio timing" card shows p50 / p99 / p99.9 / max callback time against the ~20 ms deadline,
+      callbacks over it (must stay 0) and late wake-ups. It is read when the report opens; the
+      `[AudioTiming]` log line says the same once a minute and at exit. Next, as 20-minute A/Bs on the
+      same set (compare over-deadline, p99.9, max): `PublishReadyToRun=true`, then
+      `GCSettings.LatencyMode = SustainedLowLatency`. Biggest exposure: SoundFlow rents
+      `ArrayPool<float>.Shared` per `Process` (one per deck per buffer in `CueOutputRouter`). Full analysis,
+      including the "do not do" list (NoGCRegion, TieredCompilation off, TieredPGO off,
       PublishTrimmed, Native AOT): `~/.claude/plans/sholto.md`, "Analysis — .NET runtime &
       packaging for real-time audio".

@@ -89,7 +89,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
                 themeViewModel, new ThemeOptionFactory(), _logs),
             new SettingsViewModel(subscriber, sender, new KnobScaleFactory()),
             new FoldersViewModel(subscriber, sender, asker, new FolderRowViewModelFactory(), options.FoldersPanel, _logs),
-            new SystemReportViewModel(subscriber),
+            new SystemReportViewModel(subscriber, asker),
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
