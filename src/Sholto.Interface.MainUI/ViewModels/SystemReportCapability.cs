@@ -10,15 +10,12 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// Built from the <see cref="ToolStatus"/>es that share the capability, in report order; the first is the
 /// preferred tool, any later one a fallback. It re-probes nothing. The DJ label, the "what it gives" line and the
 /// cost text are looked up by capability in the constructor, which is the ONLY place in the UI that knows those
-/// strings. The install line is the preferred status's own <see cref="ToolStatus.InstallCommand"/>; a tool without
-/// one points at the project's installer because no equivalent constant exists for it (the pinned stem worker spec
-/// lives in <c>sholto-deps.sh</c>, not in C#) — a second hand-written command here would be free to drift from it.
+/// strings. The install line is the preferred status's own <see cref="ToolStatus.InstallCommand"/>, which the App
+/// fills in (the installer, <c>sholto-setup</c>, for the stem worker and ffmpeg); the UI writes no command of its
+/// own, so it cannot drift from the App's. A tool with no command gets no fix box.
 /// </summary>
 public sealed class SystemReportCapability
 {
-    /// <summary>What the code box holds when a tool has no install command of its own.</summary>
-    public const string InstallerCommand = "./install.sh";
-
     public required string Name { get; init; }
     public required SystemReportCapabilityState State { get; init; }
     public required string StatusText { get; init; }
@@ -43,7 +40,7 @@ public sealed class SystemReportCapability
         var preferred = tools[0];
         var present = tools.FirstOrDefault(t => t.IsPresent);
         var capability = preferred.Capability;
-        var fix = preferred.InstallCommand ?? InstallerCommand;
+        var fix = preferred.InstallCommand ?? "";
 
         Name = NameOf(capability);
         if (present is null)
@@ -63,7 +60,8 @@ public sealed class SystemReportCapability
             }
             else
             {
-                FixLabel = fix == InstallerCommand ? "To fix: run the installer from the Sholto folder." : "To fix:";
+                FixLabel = fix.Length == 0 ? ""
+                    : RunsFromTheSholtoFolder(capability) ? "To fix: run this in the Sholto folder." : "To fix:";
                 FixCommand = fix;
             }
         }
@@ -82,10 +80,14 @@ public sealed class SystemReportCapability
             StatusText = "Fallback";
             Detail = $"Working, using the {present.ToolName} fallback. {preferred.ToolName} is not installed.";
             ToolLine = $"{present.ToolName} · {present.BinaryPath}";
-            FixLabel = $"Optional: install {preferred.ToolName} for more accurate beats.";
+            FixLabel = fix.Length == 0 ? "" : $"Optional: install {preferred.ToolName} for more accurate beats.";
             FixCommand = fix;
         }
     }
+
+    /// <summary>Stems and transcode are fixed by the installer, which runs from the Sholto folder.</summary>
+    private bool RunsFromTheSholtoFolder(string capability) =>
+        capability is ToolCapabilities.Stems or ToolCapabilities.Transcode;
 
     private string NameOf(string capability) => capability switch
     {
