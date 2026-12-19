@@ -25,6 +25,13 @@ public sealed class ScenarioFactoryTests
     }
 
     [Fact]
+    public void Create_DeckClock_IsReadAndOffByDefault()
+    {
+        Assert.True(_factory.Create("""{ "deckClock": true, "actions": [] }""").DeckClock);
+        Assert.False(_factory.Create("""{ "actions": [] }""").DeckClock);
+    }
+
+    [Fact]
     public void Create_ValidScenario_CreatesEveryActionKind()
     {
         var scenario = _factory.Create("""

@@ -12,8 +12,8 @@ so a clip plays in real time at 30 fps. Each clip carries one bar of handle at e
 length plus two bars.
 
 SCALE is the render scale of the frames (default 2: 3840x2160, for the edit to zoom into). C10 (themes) is always
-shot at 1x. The plan feared 2x sequences alternate between 2x and 1x frames; with a wait between screenshots they did
-not in the proof run, and encode.py still checks every frame (see there)."""
+shot at 1x. About one 2x frame in 18 draws at 1x inside the 2x canvas (its top-left quarter, the rest black), so
+every 2x frame is shot twice at the same deck time and encode.py keeps the take that fills the canvas."""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +76,11 @@ class Clip:
         self.actions += [{"action": "wait", "seconds": FRAME},
                          {"action": "screenshot", "out": f"{S}/raw/{self.name}/{self.n:04d}.png",
                           "scale": self.scale, "seconds": 0.05}]
+        if self.scale != 1:
+            # A second take of the same deck time: about one 2x frame in 18 draws at 1x in the canvas's top-left
+            # quarter; encode.py keeps whichever take filled the canvas.
+            self.actions.append({"action": "screenshot", "out": f"{S}/raw/{self.name}/{self.n:04d}-b.png",
+                                 "scale": self.scale, "seconds": 0.02})
         self.n += 1
 
     def bars(self, count, at=None):
@@ -85,7 +90,9 @@ class Clip:
 
 def write(name, setup, clip):
     os.makedirs(f"{S}/sc", exist_ok=True)
-    json.dump({"actions": setup + clip.actions}, open(f"{S}/sc/{name}.json", "w"), indent=1)
+    # deckClock: the magnet's and the jog's clock moves with the decks (1/30 s a frame), not with the wall clock;
+    # a 2x frame takes about half a second to render, which otherwise reads as a jump and drops the magnet's lock.
+    json.dump({"deckClock": True, "actions": setup + clip.actions}, open(f"{S}/sc/{name}.json", "w"), indent=1)
 
 def beat_frame(b):
     """Frame index (from the start of a run) of beat b."""

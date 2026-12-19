@@ -79,10 +79,15 @@ public sealed class UiHost(
 
     public (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) RunScenario(Scenario scenario)
     {
-        var (app, driver) = Mount();
+        var gestures = scenario.DeckClock ? _gestureHostFactory.CreateForRender() : _gestureHostFactory.Create();
+        var (app, driver) = Mount(gestures);
 
         var decks = new Dictionary<int, Deck> { [1] = app.Deck1, [2] = app.Deck2 };
-        var runner = new ScenarioRunner(decks, advance: span => _deckAdvance.Advance(decks.Values, span), _crossfade)
+        var runner = new ScenarioRunner(decks, advance: span =>
+        {
+            _deckAdvance.Advance(decks.Values, span);
+            if (scenario.DeckClock) gestures.Clock.Advance(span);
+        }, _crossfade)
         {
             OnUiAction = driver.Handle,
         };
@@ -93,11 +98,11 @@ public sealed class UiHost(
 
     public (MainViewModel Vm, MainWindow Window, UiScenarioDriver Driver) Open()
     {
-        var (app, driver) = Mount();
+        var (app, driver) = Mount(_gestureHostFactory.Create());
         return (app.Vm, app.Window, driver);
     }
 
-    private (BenchApp App, UiScenarioDriver Driver) Mount()
+    private (BenchApp App, UiScenarioDriver Driver) Mount(GestureHost gestures)
     {
         var app = _appFactory.Create();
         app.Window.Show();
@@ -105,7 +110,6 @@ public sealed class UiHost(
 
         // The window is also the IKeyboard: a "key" scenario step and a "gesture"/"midi" step drive
         // the same performance stack.
-        var gestures = _gestureHostFactory.Create();
         var stack = _inputStackFactory.Build(gestures.Surface, app.Core, app.Window,
             _options, gestures.Clock, _controllerThread, _masterCueOutput, _lifecycle);
         gestures.Start(stack.Performance);

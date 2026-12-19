@@ -84,6 +84,24 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
+An `analyse` step can take a `bpm` (default 128, the demo's own): the made-up waveform is
+stretched onto that tempo so its kicks stay on the beats.
+
+### Promo video captures
+
+The promo video's screen recordings come from the same harness and the same demo library
+(`PromoCaptures/`): twelve clips (C1 hook … C12 cues and recording), one look throughout
+(1920×1080 window, The Birthday Massacre, both decks at 175 BPM), shot at 2× (3840×2160)
+one frame per 1/30 s of deck time and encoded as H.264. No X server or GPU is needed:
+
+```bash
+bash tools/Sholto.Interface.MainUI.Harness/PromoCaptures/capture.sh /tmp/promo   # all clips, about an hour
+bash tools/Sholto.Interface.MainUI.Harness/PromoCaptures/capture.sh /tmp/promo /tmp/promo/out 1 c03-magnalock  # one clip at 1x
+```
+
+It also needs `fonts-noto-core` (the harness draws text in the system sans). Each clip gets a
+contact sheet (`cNN-name-sheet.jpg`); look at every one before using a clip.
+
 ## Checking the phrase markers against your own labels
 
 The song-section markers on the minimap come from `PhraseSectionAnalyzer`. To measure how often they land where a DJ would put them, label some tracks by hand and let the Bench tool score the analyser against your labels. It reads the library file read-only, so the app can stay open.

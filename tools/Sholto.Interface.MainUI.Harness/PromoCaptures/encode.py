@@ -5,9 +5,10 @@ Usage: encode.py RAW_DIR OUT_DIR. RAW_DIR holds NNNN.png frames (from scenarios.
 (12 frames, evenly spaced), and prints one line: name, size, frames, seconds, and any frames it replaced.
 
 Guards, each fails the run (exit 1):
-- 2x alternation: a frame drawn at 1x inside a 2x canvas is soft. Each frame's fine detail (its difference from a
-  half-size round trip) is compared with the clip's median; a frame under half the median is replaced by the frame
-  before it, and more than 5 % replaced fails.
+- 2x alternation: a frame drawn at 1x inside a 2x canvas fills only its top-left quarter (the rest is black). A frame
+  counts as soft when its bottom-right quarter is under a third of the clip's median brightness there. scenarios.py
+  shoots each 2x frame twice (NNNN.png, NNNN-b.png); the first take that is not soft is used. A frame with no good
+  take is replaced by the nearest good frame before it (a one-frame hold), and more than 2 % of those fails.
 - No motion: the first and last frames must differ, or the clip shows nothing happening.
 Needs ffmpeg and python3 with Pillow."""
 import os, statistics, subprocess, sys
@@ -15,26 +16,30 @@ from PIL import Image, ImageChops, ImageStat
 
 RAW = os.path.abspath(sys.argv[1]); OUT = os.path.abspath(sys.argv[2]); NAME = os.path.basename(RAW)
 FPS = 30
-frames = sorted(f for f in os.listdir(RAW) if f.endswith(".png"))
+frames = sorted(f for f in os.listdir(RAW) if f.endswith(".png") and not f.endswith("-b.png"))
 if not frames: sys.exit(f"{NAME}: no frames in {RAW}")
 
-def detail(path):
+def fill(path):
     im = Image.open(path).convert("L")
     w, h = im.size
-    # A strip across the library list (static text): sharp at 2x, soft when drawn at 1x and stretched.
-    band = im.crop((0, h // 20, w, h // 3))
-    rt = band.resize((band.width // 2, band.height // 2), Image.BILINEAR).resize(band.size, Image.BILINEAR)
-    return ImageStat.Stat(ImageChops.difference(band, rt)).mean[0]
+    return ImageStat.Stat(im.crop((w // 2, h // 2, w, h))).mean[0]
 
-scores = [detail(f"{RAW}/{f}") for f in frames]
-med = statistics.median(scores)
-soft = [i for i, s in enumerate(scores) if s < 0.5 * med]
+scores = {f: fill(f"{RAW}/{f}") for f in frames}
+med = statistics.median(scores.values())
+takes = 0; soft = []
+for i, f in enumerate(frames):
+    if scores[f] >= med / 3: continue
+    b = f[:-4] + "-b.png"
+    if os.path.exists(f"{RAW}/{b}") and fill(f"{RAW}/{b}") >= med / 3:
+        os.replace(f"{RAW}/{b}", f"{RAW}/{f}"); takes += 1
+    else:
+        soft.append(i)
 for i in soft:
     src = next((j for j in range(i - 1, -1, -1) if j not in soft), None)
     if src is None: src = next(j for j in range(i + 1, len(frames)) if j not in soft)
     Image.open(f"{RAW}/{frames[src]}").save(f"{RAW}/{frames[i]}")
 failed = []
-if len(soft) > 0.05 * len(frames): failed.append(f"{len(soft)} of {len(frames)} frames soft (2x alternation)")
+if len(soft) > 0.02 * len(frames): failed.append(f"{len(soft)} of {len(frames)} frames have no full 2x take")
 
 first = Image.open(f"{RAW}/{frames[0]}").convert("L"); last = Image.open(f"{RAW}/{frames[-1]}").convert("L")
 moved = ImageChops.difference(first, last).point(lambda v: 255 if v > 24 else 0).histogram()[255] / (first.width * first.height)
@@ -56,6 +61,6 @@ sheet.save(f"{OUT}/{NAME}-sheet.jpg", quality=85)
 
 w, h = first.size
 print(f"{NAME}\t{w}x{h}\t{len(frames)} frames\t{len(frames) / FPS:.2f} s\t{os.path.getsize(mp4) / 1e6:.1f} MB"
-      f"\treplaced {len(soft)}\tmotion {100 * moved:.2f} %")
+      f"\tsecond takes {takes}\theld {len(soft)}\tmotion {100 * moved:.2f} %")
 if failed:
     print(f"{NAME} FAILED: " + "; ".join(failed)); sys.exit(1)
