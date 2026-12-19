@@ -32,17 +32,12 @@
       else teaches keyboard shortcuts or on-screen moves (BPM click, double-click re-analyse,
       M for a marker) now the README how-tos are going. Backlog, not Faceplate work.
 
-- [ ] **A Faceplate for the keyboard.** A keyboard picture with every bound key explained and
-      lit on press. Device contract: `src/Sholto.Faceplate/Devices/README.md` (layout `.axaml` +
-      `.json`, no C#). Real work: keyboard shortcuts live in `MainWindow.axaml.cs`'s key handler
-      and never become gestures; they need a keyboard gesture source feeding `GestureBus`.
-
-- [ ] **Eyes, hands and ears: make Sholto drivable by an agent.** An agent cannot click, type or
-      hear, so interaction and audio bugs stay human-only. Build in order: (1) a live `state`
-      JSON dump (Bench has one offline: `tools/Sholto.Interface.Bench/BenchCli.cs:62`,
-      `State/BenchState.cs`); (2) a dev-only control socket (`SHOLTO_CONTROL_SOCKET`) plus
-      `Avalonia.Headless` UI tests; (3) audio capture via `parec -d <sink>.monitor` with RMS and
-      silence assertions. Do before the next audio-path change.
+- [ ] **Ears for the Harness: record and measure what Sholto plays.** Eyes and hands exist:
+      `tools/Sholto.Interface.MainUI.Harness` takes screenshots of the real window and its
+      scenarios drive it through the real gesture stack (no screen); Bench's `state` subcommand
+      gives a numeric state dump. What is missing is ears: record the PipeWire `.monitor` output
+      during a Harness scenario and measure it (RMS per channel, silence, spectrum). Desktop only,
+      CI has no sound card; in CI the same measurements run on Bench's offline render.
 
 - [ ] **Audit class cohesion and propose a folder structure (run LAST, after the refactor).**
       `src/Sholto.Audio/` (~25 root files) and `src/Sholto.App/` (~35) are flat; Bench's
