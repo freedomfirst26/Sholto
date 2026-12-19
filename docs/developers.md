@@ -51,6 +51,10 @@ or decides which objects get built and plugged into each other, it belongs in
 `Sholto.App`.
 
 
+## Cloud sessions
+
+Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on the desktop. The committed `.claude/settings.json` runs `tools/cloud/setup.sh` at session start; outside a cloud session it does nothing. It installs the .NET 10 SDK and ffmpeg from the Ubuntu archive and fetches the beat model from the `models-v1` release, as CI does. Not available there: a GPU, PipeWire (the Linux audio-priority and dropout tests need a real audio server), and any host outside the cloud environment's allowlist. The repo has no `global.json`, so Ubuntu's SDK 10.0.1xx is accepted as is.
+
 ## Beat model file
 
 Beat detection runs inside Sholto (`src/Sholto.App.BeatTracking`): an independent C# implementation of the Beat This! network (Foscarin, Schluter and Widmer, ISMIR 2024) that loads Beat This!'s MIT-licensed "final0" weights. The weights are not in git (`*.sbm` is ignored). Sholto looks for `beat-this-final0.sbm` in `<app folder>/models/`, then in `~/.local/share/sholto/models/`, and downloads it from the `models-v1` release asset on first use if neither has it. Release archives bundle it. `just beat-model` fetches it by hand and checks its SHA-256.
