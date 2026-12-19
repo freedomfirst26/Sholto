@@ -89,5 +89,35 @@ public sealed class PhraseSectionAnalyzerTests
         Assert.Equal(breakdown.Bars, found.Bars);
     }
 
+    private SyntheticTrack WithBreakdown(int leadIn, int breakdownBars) => new SyntheticTrackBuilder(Bpm).WithLeadIn(leadIn)
+        .Add(SectionKind.Intro, 16).Add(SectionKind.Build, 16).Add(SectionKind.Drop, 32)
+        .Add(SectionKind.Breakdown, breakdownBars).Add(SectionKind.Drop, 32).Add(SectionKind.Outro, 16).Build();
+
+    [Fact]
+    public void TwentyBarBreakdown_FirstDropStaysAt32_AndBreakdownAt64()
+    {
+        var t = WithBreakdown(0, 20);
+        var (_, sections) = Run(t);
+        Assert.Equal(32, sections.First(s => s.Kind == SectionKind.Drop).StartBar);
+        Assert.Equal(64, sections.First(s => s.Kind == SectionKind.Breakdown).StartBar);
+    }
+
+    [Theory]
+    [InlineData(0, 12)]
+    [InlineData(0, 16)]
+    [InlineData(0, 20)]
+    [InlineData(0, 24)]
+    [InlineData(1, 20)]
+    [InlineData(4, 20)]
+    public void EverySectionStart_IsWithinTwoBarsOfARealChange(int leadIn, int breakdownBars)
+    {
+        var t = WithBreakdown(leadIn, breakdownBars);
+        var (_, sections) = Run(t);
+        var truth = t.Sections.Select(s => s.StartBar).ToArray();
+        Assert.All(sections, s => Assert.True(
+            truth.Any(b => Math.Abs(b - s.StartBar) <= 2),
+            $"section start {s.StartBar} is more than 2 bars from every real change {string.Join(",", truth)}; found {Describe(sections)}"));
+    }
+
     private SongSection First(SyntheticTrack t, SectionKind k) => t.Sections.First(s => s.Kind == k);
 }

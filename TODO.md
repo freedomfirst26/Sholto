@@ -13,8 +13,9 @@
       (`RankTracksScopeTests`, `RankTracksHandlerTests`, `MinimapControlTests`, `EffectResetTests`).
       Test parallelism plan: `~/.claude/plans/sholto-test-parallelism.md`.
 
-- [ ] **Phrase markers can land 4 bars late (seen 2026-12-18).** Audit and verification plan in
-      `~/.claude/plans/sholto-phrasing-audit.md`.
+- [ ] **Phrase markers can land 4 bars late (seen 2026-12-18).** F1 done (snap moves a boundary at
+      most 2 bars; half-phrase lines for strong changes). Remaining F0 and F2-F6, with the verification
+      plan, in `~/.claude/plans/sholto-phrasing-audit.md`.
 
 - [ ] **DBus AppMenu logs a false "crash" on every start.**
 

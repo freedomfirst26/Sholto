@@ -7,8 +7,9 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 /// <summary>
 /// Default <see cref="IPhraseSectionAnalyzer"/>. Per-bar features, then novelty (how much the
 /// bars just after a bar differ from the bars just before), the phrase phase that best lines
-/// the strong change points up on 8-bar lines, change points snapped onto those lines (16 and
-/// 32-bar lines reach further), short interior sections folded into a neighbour, and finally
+/// the strong change points up on 8-bar lines, change points snapped onto those lines (never
+/// moved more than 2 bars; a strong change half a phrase off the lines snaps to the half-phrase
+/// line instead), short interior sections folded into a neighbour, and finally
 /// labels from <see cref="IPhraseSectionLabeler"/>. Leading silence is trimmed
 /// first, so a grid that starts a few bars before the music does not shift the sections.
 /// Pure computation; holds no state.
@@ -39,9 +40,9 @@ public sealed class PhraseSectionAnalyzer(
         var phrases = new PhraseGrid(phase, _options.PhraseBars);
 
         var cuts = new SortedSet<int> { start };
-        foreach (var (bar, _) in changes)
+        foreach (var (bar, strength) in changes)
         {
-            int line = Snap(bar, phrases);
+            int line = Snap(bar, strength, phrases);
             if (line > start && line < end) cuts.Add(line);
         }
         var spans = ToSpans(cuts, end);
@@ -129,22 +130,27 @@ public sealed class PhraseSectionAnalyzer(
         return best;
     }
 
-    /// <summary>Nearest phrase line within that line's snap radius (bigger for 16 and 32-bar lines); -1 if none.</summary>
-    private int Snap(int bar, PhraseGrid phrases)
+    /// <summary>The nearest 8-bar line within <see cref="PhraseSectionOptions.Snap8Bars"/>; failing that,
+    /// for a change at least <see cref="PhraseSectionOptions.HalfPhraseMinStrength"/> strong, the nearest
+    /// half-phrase line (4 bars after an 8-bar line) within <see cref="PhraseSectionOptions.HalfPhraseSnapBars"/>;
+    /// otherwise -1 (the change is dropped). Nothing moves more than 2 bars. Ties go to the earlier bar.</summary>
+    private int Snap(int bar, float strength, PhraseGrid phrases)
     {
-        int best = -1, bestDist = int.MaxValue;
-        int reach = Math.Max(_options.Snap8Bars, Math.Max(_options.Snap16Bars, _options.Snap32Bars));
-        for (int d = -reach; d <= reach; d++)
+        int line = Nearest(bar, _options.Snap8Bars, 0, phrases);
+        if (line >= 0 || strength < _options.HalfPhraseMinStrength) return line;
+        return Nearest(bar, _options.HalfPhraseSnapBars, phrases.PhraseBars / 2, phrases);
+    }
+
+    /// <summary>The bar nearest <paramref name="bar"/>, within <paramref name="radius"/>, that is
+    /// <paramref name="offset"/> bars after a phrase line; -1 if none.</summary>
+    private int Nearest(int bar, int radius, int offset, PhraseGrid phrases)
+    {
+        for (int dist = 0; dist <= radius; dist++)
         {
-            int line = bar + d;
-            int weight = phrases.LineWeight(line);
-            if (weight == 0) continue;
-            int radius = weight >= phrases.PhraseBars * 4 ? _options.Snap32Bars
-                : weight >= phrases.PhraseBars * 2 ? _options.Snap16Bars : _options.Snap8Bars;
-            if (Math.Abs(d) > radius) continue;
-            if (Math.Abs(d) < bestDist) { best = line; bestDist = Math.Abs(d); }
+            if (phrases.IsPhraseLine(bar - dist - offset)) return bar - dist;
+            if (dist > 0 && phrases.IsPhraseLine(bar + dist - offset)) return bar + dist;
         }
-        return best;
+        return -1;
     }
 
     private List<SongSection> ToSpans(SortedSet<int> cuts, int end)
