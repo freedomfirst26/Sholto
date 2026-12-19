@@ -189,6 +189,9 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - The desktop agent takes that branch through the PR flow in Git conventions below: it opens the
   PR into `develop` and merges it itself (`--merge --delete-branch`). Anything into `main` still
   waits for Sebastian.
+- Cloud builders run the full test suite once, at the end, before their final push (never between
+  steps), and put the pass/fail counts in the commit body. This is the gate, because CI runs only
+  before `main`.
 - The desktop does only what needs Sebastian's PC: the live music library and its data, audio
   hardware, the DDJ-FLX4 controller, and Windows testing.
 
