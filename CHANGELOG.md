@@ -19,6 +19,10 @@ changed at the decks, not which class moved.
 ### Housekeeping
 
 - **Windows builds return as a preview.** Each release again ships a Windows download with its PowerShell installers; the DDJ-FLX4 works over Windows MIDI, stems separate on Windows too, and your library lives in your Windows app-data folder. Still being checked on real decks: that the headphone cue stays off the master speakers on Windows.
+  - Turning off animation effects in Windows settings now stills Sholto's animations too, as the desktop setting already does on Linux.
+  - When the DDJ-FLX4 opens, Sholto checks how Windows has set up its four output channels and writes to its log whether the headphone cue might leak into the master. If it does, start Sholto with SHOLTO_AUDIO_SHARE_MODE=exclusive to take the controller for Sholto alone. If Windows refuses, Sholto carries on in normal mode, never silence.
+  - Groundwork, not switched on yet: the CPU and memory status dot on Windows, and keeping track analysis and stem separation in the background at low priority, paused while a deck plays, as on Linux.
+- A developer test tool can play a tone on one output channel at a time, to check which socket each channel reaches.
 - Magnalock is now called MagneticLock.
 
 ## v1.4.2 — 2026-12-18
