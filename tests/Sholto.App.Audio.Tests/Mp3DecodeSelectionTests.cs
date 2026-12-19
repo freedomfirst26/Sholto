@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Sholto.App.Audio;
+using Sholto.TestSupport.Platform;
 using Xunit;
 
 namespace Sholto.App.Audio.Tests;
@@ -38,11 +39,10 @@ public class Mp3DecodeSelectionTests
         Assert.Equal(2f, pcm[0]);
     }
 
-    [Fact]
+    [RequiresEnvVarFileFact("SHOLTO_TEST_MP3")] // opt-in: needs a real MP3 and ffmpeg
     public void RealMp3_FfmpegMatchesNLayer()
     {
         string mp3 = Environment.GetEnvironmentVariable("SHOLTO_TEST_MP3") ?? "";
-        if (!File.Exists(mp3)) return; // opt-in: needs a real MP3 and ffmpeg
         var nlayer = new Mp3DecodeStrategy(new NAudioDecoding());
         var sw = Stopwatch.StartNew();
         float[] a = nlayer.Decode(mp3);

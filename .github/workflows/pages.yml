@@ -15,8 +15,10 @@ permissions:
 
 jobs:
   deploy:
-    # Release events for prereleases are skipped; manual runs always deploy.
-    if: github.event_name != 'release' || github.event.release.prerelease == false
+    # Release events for prereleases are skipped; manual runs deploy only from main.
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     # One deployment at a time; a newer run waits rather than cancelling a
     # deployment already in progress.
