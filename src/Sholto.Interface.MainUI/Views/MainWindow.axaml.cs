@@ -122,6 +122,14 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is not MainViewModel vm) return;
         bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
 
+        // The tour comes before everything but F11, and steps aside while any modal is open so the modal keeps its
+        // keys. F1 always reaches it; a read step also takes Enter, Backspace and Esc; every other key passes on.
+        if (vm.Tutorial is { } tour && !vm.IsGuideBlocked && tour.HandleKey(e.Key, e.KeyModifiers))
+        {
+            e.Handled = true;
+            return;
+        }
+
         // Every modal, in priority order (output picker, tag editor, crate picker, system report, layout wizard,
         // settings, folders, track actions): the first open one owns the keyboard, so nothing acts underneath. Each
         // modal's own keys come from its view model's HandleKey; the router adds Esc, Enter, Backspace and the
@@ -400,6 +408,12 @@ public partial class MainWindow : Window, IKeyboard
     private void OnLayoutWizardClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel vm) vm.OpenLayoutWizard();
+    }
+
+    /// <summary>Settings ▸ Tour… (F1): the tour's menu, to start, resume or replay a chapter.</summary>
+    private void OnTourClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) vm.Tutorial?.OpenMenu();
     }
 
     private void OnSettingsClick(object? sender, RoutedEventArgs e)
