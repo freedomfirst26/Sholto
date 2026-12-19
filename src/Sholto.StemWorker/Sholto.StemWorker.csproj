@@ -22,8 +22,9 @@
 
   <!-- One ONNX Runtime core library covers both devices. The GPU packages carry the CUDA provider;
        it is removed again below, because the CUDA and cuDNN libraries it needs are never shipped (NVIDIA
-       licence): the optional GPU pack (sholto-deps) installs them, with the provider libraries, on the
-       user's machine. Without the pack the same core library runs the CPU provider. -->
+       licence): the optional GPU pack, pinned in src/Sholto.App.GpuPack/gpu-pack.json and installed by
+       sholto-setup, brings them, with the provider libraries, to the user's machine. The version below must
+       equal the pack's onnxRuntimeVersion (GpuPackPinsTests checks it). Without the pack the same core library runs the CPU provider. -->
   <PropertyGroup>
     <StemRid>$(RuntimeIdentifier)</StemRid>
     <StemRid Condition="'$(StemRid)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</StemRid>
@@ -35,6 +36,10 @@
   </ItemGroup>
   <ItemGroup Condition="!$(StemRid.StartsWith('win'))">
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.32.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sholto.App.GpuPack\Sholto.App.GpuPack.csproj" />
   </ItemGroup>
 
   <!-- The graph and its manifest ship in models/ beside the executable. The weights are never shipped. -->
