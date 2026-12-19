@@ -53,7 +53,7 @@ More: [library.md](library.md).
 - **Automatic beat and tempo detection** — Sholto finds the BPM and marks the downbeats so your beatgrid lines up.
 - **Key detection** — every track gets its musical key (with the Camelot code) so you can mix in harmony.
 - **Beats found inside Sholto** — no extra program to install: the beat and bar finder (the Beat This! model, MIT-licensed) is built in.
-- **Stem separation** — splits a track into its parts (vocals, drums, bass, and the rest) so you can drop out the vocal or bring back the beat, live. It is built in: the first time, Sholto downloads Meta's separation weights (84 MB); on a PC with an NVIDIA card and the optional GPU pack it takes seconds, otherwise a minute or two.
+- **Stem separation** — splits a track into its parts (vocals, drums, bass, and the rest) so you can drop out the vocal or bring back the beat, live. It is built in: the first time, Sholto downloads Meta's separation weights (84 MB); on a PC with an NVIDIA card and the optional GPU pack it takes seconds, otherwise a minute or two. Control the stems two ways: press the **SAMPLER** pads to switch each stem on and off (or solo one), or hold **SHIFT** and turn the EQ knobs to fade them.
 - A small progress bar shows a track being analysed, and a check mark when it's ready.
 - **A system report when something is missing** — if a helper Sholto uses for beats, stems or M4A/AAC playback isn't installed, a small amber dot appears at the top right. Click it for a report: a headline says at a glance whether everything is fine, and each feature shows an icon and **Ready**, **Fallback** or **Not available**. Each fix comes with the exact command and a **Copy** button; restart Sholto after installing.
 
