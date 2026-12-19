@@ -45,7 +45,7 @@ jobs:
           echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  $dir/beat-this-final0.sbm" | sha256sum -c -
 
       - name: Build
-        run: dotnet build Sholto.slnx -nologo
+        run: dotnet build Sholto.slnx -c Release -nologo
 
       - name: Test
         run: |
@@ -57,7 +57,7 @@ jobs:
             start=$(date +%s)
             echo "::notice::start $name at $(date +%T)"
             set +e
-            dotnet test "tests/$name" --no-build --nologo --blame-hang-timeout 5m \
+            dotnet test "tests/$name" -c Release --no-build --nologo --blame-hang-timeout 5m \
               --filter "Category!=Timing" \
               --logger "trx;LogFileName=$name.trx" --results-directory TestResults \
               --logger "console;verbosity=minimal" > "TestResults/$name.log" 2>&1
@@ -78,7 +78,7 @@ jobs:
       - name: Test (Timing)
         run: |
           for name in Sholto.App.Tests Sholto.Interface.MainUI.Tests Sholto.App.Audio.Tests; do
-            dotnet test "tests/$name" --no-build --nologo --blame-hang-timeout 5m \
+            dotnet test "tests/$name" -c Release --no-build --nologo --blame-hang-timeout 5m \
               --filter "Category=Timing" \
               --logger "trx;LogFileName=$name.timing.trx" --results-directory TestResults \
               -- xUnit.ParallelizeAssembly=false xUnit.ParallelizeTestCollections=false

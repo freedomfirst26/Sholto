@@ -98,6 +98,10 @@ public sealed class DeterminismTests
     private static readonly System.Threading.SemaphoreSlim s_buildLock = new(1, 1);
     private static string? s_benchDllPath;
 
+    /// <summary>The configuration this test assembly was built in (the folder above its target-framework folder, e.g. Debug or Release), so Bench is built and found in the same one.</summary>
+    private static readonly string Configuration =
+        new DirectoryInfo(AppContext.BaseDirectory).Parent?.Name ?? "Debug";
+
     private static string EnsureBenchBuilt(string benchProj)
     {
         s_buildLock.Wait();
@@ -111,7 +115,7 @@ public sealed class DeterminismTests
                 RedirectStandardError = true,
                 UseShellExecute = false,
             };
-            foreach (var arg in new[] { "build", benchProj, "-nologo", "-v", "quiet", "-nodeReuse:false", "-m:2", "-p:UseSharedCompilation=false" })
+            foreach (var arg in new[] { "build", benchProj, "-c", Configuration, "-nologo", "-v", "quiet", "-nodeReuse:false", "-m:2", "-p:UseSharedCompilation=false" })
                 build.ArgumentList.Add(arg);
             using (var buildProcess = Process.Start(build) ?? throw new InvalidOperationException("failed to start dotnet build"))
             {
@@ -122,7 +126,7 @@ public sealed class DeterminismTests
                     throw new InvalidOperationException($"`dotnet build {benchProj}` exited {buildProcess.ExitCode}.\n{bOut}\n{bErr}");
             }
 
-            string binDir = Path.Combine(Path.GetDirectoryName(benchProj)!, "bin");
+            string binDir = Path.Combine(Path.GetDirectoryName(benchProj)!, "bin", Configuration);
             string? dll = Directory.EnumerateFiles(binDir, "Sholto.Interface.Bench.dll", SearchOption.AllDirectories)
                 .OrderByDescending(File.GetLastWriteTimeUtc)
                 .FirstOrDefault();

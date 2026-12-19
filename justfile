@@ -13,12 +13,13 @@ beat-model:
     mv "$dir/beat-this-final0.sbm.part" "$dir/beat-this-final0.sbm"
     echo "Saved $dir/beat-this-final0.sbm"
 
+# Release (the audio code runs about 6x faster) and at most 4 projects at once, to stay inside the desktop's memory.
 test:
-    dotnet test
+    dotnet test Sholto.slnx -c Release -m:4
 
 # Run one test project by folder name, e.g. just test-project Sholto.App.Audio.Tests
 test-project name:
-    dotnet test tests/{{name}}
+    dotnet test tests/{{name}} -c Release
 
 # Quick run: no wall-clock Timing tests, and none of the slow Golden / BeatTracking assemblies
 test-fast:
@@ -26,7 +27,7 @@ test-fast:
     set -euo pipefail
     for p in tests/*Tests; do
         case "$p" in *Golden*|*BeatTracking*) continue;; esac
-        dotnet test "$p" --filter "Category!=Timing"
+        dotnet test "$p" -c Release --filter "Category!=Timing"
     done
 
 run:

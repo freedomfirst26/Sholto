@@ -3,6 +3,7 @@ using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 namespace Sholto.Interface.MainUI.Tests.CollapseToIcon;
 
 /// <summary>The environment variable wins over the desktop setting; an unreadable setting means motion stays on.</summary>
+[Collection(SholtoThemeLoaderPathTests.XdgConfigHomeCollection)]
 public class DesktopMotionPreferenceTests
 {
     private sealed class FakeSetting(string? value) : IDesktopAnimationSetting
