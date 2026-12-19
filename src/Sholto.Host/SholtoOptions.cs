@@ -19,6 +19,8 @@ using Sholto.Interface.Controller.WinMm;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 using Sholto.Interface.MainUI;
+using Sholto.Interface.MainUI.Controls.Guide;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Data;
 
 namespace Sholto.Host;
@@ -89,6 +91,12 @@ public sealed class SholtoOptions
     /// <summary>How the top-bar dropout indicator and the waveform ticks behave.</summary>
     public IOptions<DropoutDisplayOptions> DropoutDisplay { get; }
 
+    /// <summary>How the tour's amber ring pulses and fades.</summary>
+    public IOptions<GuideOptions> Guide { get; }
+
+    /// <summary>Whether the tour is offered at first start, and how long a done try step shows its check.</summary>
+    public IOptions<TutorialOptions> Tutorial { get; }
+
     /// <summary>The app's configured options, at their defaults. Each composition
     /// root (Program, Bench's composers) builds one instance and hands it down. An
     /// environment override is reported through <paramref name="logs"/>.</summary>
@@ -136,5 +144,7 @@ public sealed class SholtoOptions
         Resources = Options.Create(new ResourceOptions());
         Dropouts = Options.Create(new DropoutOptions());
         DropoutDisplay = Options.Create(new DropoutDisplayOptions());
+        Guide = Options.Create(new GuideOptions());
+        Tutorial = Options.Create(new TutorialOptions());
     }
 }
