@@ -12,5 +12,6 @@ public class AudioPriorityOptionsTests
         Assert.Equal(20, options.RealtimePriority);
         Assert.Equal(-15, options.FallbackNice);
         Assert.Equal(200_000, options.RtTimeLimitMicroseconds);
+        Assert.Equal("Pro Audio", options.MmcssTask);
     }
 }

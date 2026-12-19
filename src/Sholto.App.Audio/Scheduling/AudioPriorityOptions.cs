@@ -15,4 +15,7 @@ public sealed class AudioPriorityOptions
     /// <summary>The CPU time a real-time thread may use without sleeping before the kernel kills the process (RLIMIT_RTTIME), in
     /// microseconds. rtkit requires it to be set and to be at most 200000.</summary>
     public long RtTimeLimitMicroseconds { get; set; } = 200_000;
+
+    /// <summary>The MMCSS task the audio thread joins on Windows (a key under the Multimedia SystemProfile Tasks registry).</summary>
+    public string MmcssTask { get; set; } = "Pro Audio";
 }
