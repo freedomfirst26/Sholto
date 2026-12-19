@@ -56,6 +56,10 @@ internal static class Program
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
         // No audio device here: the system report's audio timing query answers "not available".
         bus.Register<GetAudioTiming, AudioTimingReading>(new AudioTimingQueryHandler(new NullAudioTimingSource()));
+        // No database here: the tour's progress lives in memory, so F1 and the welcome have an answer to ask.
+        var tutorialProgress = new MemoryTutorialProgressStore();
+        bus.Register<SaveTutorialProgress>(tutorialProgress);
+        bus.Register<GetTutorialProgress, Task<TutorialProgress>>(tutorialProgress);
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
         // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays
         // the no-op one above.

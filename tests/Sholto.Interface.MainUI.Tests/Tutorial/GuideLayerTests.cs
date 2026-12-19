@@ -33,7 +33,7 @@ public class GuideLayerTests
             Screen = new TourTestWindow(1000, 700, new Panel { Children = { stage, Layer } });
         }
 
-        public FakeTutorialViewModel Tour { get; } = new();
+        public FakeGuideTour Tour { get; } = new();
 
         public Border Target { get; }
 

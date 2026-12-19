@@ -14,6 +14,7 @@ using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.Interface.MainUI.Models;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.App.Audio;
@@ -26,9 +27,12 @@ namespace Sholto.Interface.MainUI.Tests;
 /// BenchAppFactory does: real pure-compute collaborators, no database, no audio device, no stems on
 /// disk, and decks from <see cref="TestDeckFactory"/>. Callers run
 /// <see cref="AvaloniaTestApp.EnsureStarted"/> first (themes load through the
-/// AssetLoader). The app thread is immediate and the bus throws on a failed handler.</summary>
-internal sealed class TestMainViewModelFactory
+/// AssetLoader). The app thread is immediate and the bus throws on a failed handler. A tour factory, when given,
+/// is passed through to the main view model's factory.</summary>
+internal sealed class TestMainViewModelFactory(ITutorialViewModelFactory? tutorial = null)
 {
+    private readonly ITutorialViewModelFactory? _tutorial = tutorial;
+
     public TestApp Create(IAudioFileDecoder decoder)
     {
         var themes = new ThemeStackFactory(new RecordingLogFactory()).Build();
@@ -86,7 +90,7 @@ internal sealed class TestMainViewModelFactory
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),
-            new TrackListViewModel(bus, bus)).Create();
+            new TrackListViewModel(bus, bus), tutorial: _tutorial).Create();
         return new TestApp(vm, core, bus);
     }
 }

@@ -89,6 +89,10 @@ public sealed class AppStackFactory : IAppStackFactory
         // input stack registers the other handlers, so it is answered from here.
         var hintCounter = new HintCounter(stack.LibraryDatabase, logs);
         bus.Register<GetHintShownCount, Task<int>>(hintCounter);
+        // The tour's progress is asked as soon as its view model is built with the window, so it is answered from here too.
+        var tutorialProgress = new TutorialProgressStore(stack.LibraryDatabase, new TutorialProgressCodec(), logs);
+        bus.Register<SaveTutorialProgress>(tutorialProgress);
+        bus.Register<GetTutorialProgress, Task<TutorialProgress>>(tutorialProgress);
         // Its frame clock, shared by the entities and the input stack.
         var frameClock = new DispatcherFrameClock();
         // MASTER CUE reaches the audio engine through this once the engine exists.
@@ -143,7 +147,7 @@ public sealed class AppStackFactory : IAppStackFactory
             new ExternalToolOptionsFactory(new ExternalToolCatalog()).ForCurrentPlatform().CacheRoot,
             logs);
         var iconFactory = new AppIconFactory();
-        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, logs);
+        var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, options.Tutorial, options.Guide, logs);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
             new ThemeStackFactory(logs), new ControllerStackFactory(logs, new MidiPortOpenerFactory(options.WinMmMidi, TimeProvider.System, logs)),
