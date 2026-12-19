@@ -3,16 +3,20 @@ using Sholto.App;
 using Sholto.App.Analysis.Analyzers;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.App.Analysis.Analyzers.Beats;
+using Sholto.App.Analysis.Analyzers.Segments;
 using Sholto.App.Analysis.Scheduling;
 using Sholto.App.Audio;
 using Sholto.App.BeatTracking;
+using Sholto.App.Decks;
 using Sholto.App.Dsp;
 using Sholto.App.Lifecycle;
 using Sholto.App.Performance;
+using Sholto.App.Storage.Labelled;
 using Sholto.Data;
 using Sholto.Interface.Bench.Behaviour;
 using Sholto.Interface.Bench.Controller;
 using Sholto.Interface.Bench.Headless;
+using Sholto.Interface.Bench.Phrases;
 using Sholto.Interface.Bench.Rendering;
 using Sholto.Interface.Bench.Scenario;
 using Sholto.Interface.Bench.Sound;
@@ -55,6 +59,23 @@ internal static class Program
             beatOptions, new DetectedBeatsFactory(new BeatTempoFitter(Options.Create(new BeatFitOptions()))), new BatchRunContext(), new PoolBackgroundWork());
         var beatDecoder = new AudioFileDecoder([new FallbackDecodeStrategy(new FfmpegDecodeStrategy("ffmpeg"), new Mp3DecodeStrategy(naudioDecoding)), new WavDecodeStrategy(naudioDecoding), new FfmpegDecodeStrategy("ffmpeg")]);
 
+        // The phrases command runs the real phrase-section analyser with a recorder watching it, over a library opened read-only.
+        var phraseOptions = new PhraseSectionOptions();
+        var phraseTrace = new PhraseTraceRecorder();
+        var phraseAnalyzer = new PhraseSectionAnalyzer(
+            new BarFeatureExtractor(phraseOptions), new PhraseSectionLabeler(phraseOptions), phraseOptions, phraseTrace);
+        var metricsOptions = Options.Create(new PhraseMetricsOptions());
+        var matcher = new PhraseBoundaryMatcher();
+        var phrases = new PhrasesCommand(
+            new LabelledTrackReader(),
+            new AdjustedAnalysisFactory(),
+            new SectionLayoutFactory(phraseAnalyzer, new ConsoleLogFactory(TextWriter.Null).Create("Phrases")),
+            phraseTrace,
+            new PhraseTrackResultFactory(matcher, metricsOptions),
+            new PhraseMetricsCalculator(matcher, metricsOptions),
+            new PhraseReportFormatter(metricsOptions),
+            Console.Out);
+
         return new BenchCli(
             new ScenarioFactory(),
             new OfflineRenderer(benchDeck, crossfade, new CueOutputRouterFactory(Options.Create(new AudioTimingOptions()))),
@@ -65,6 +86,7 @@ internal static class Program
             crossfade,
             new InputLatencyBenchmark(headlessHost),
             new Beats.BeatsCommand(beatDecoder, beatTracking.Analyzer),
-            new Stems.StemsCommand()).Run(args);
+            new Stems.StemsCommand(),
+            phrases).Run(args);
     }
 }

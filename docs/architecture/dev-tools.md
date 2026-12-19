@@ -13,7 +13,7 @@ Dev-only projects that are not shipped. Bench is a headless interface; the Harne
 
 ## Project references
 
-- `Sholto.Interface.Bench` references Data, App, App.Audio, App.BeatTracking, App.Analysis, App.Dsp, App.Library, Interface.Controller, Interface.Controller.Mappings (plus SoundFlow; no Avalonia).
+- `Sholto.Interface.Bench` references Data, App, App.Audio, App.BeatTracking, App.Analysis, App.Dsp, App.Library, App.Storage (read-only, for `phrases`), Interface.Controller, Interface.Controller.Mappings (plus SoundFlow; no Avalonia).
 - `Sholto.Interface.MainUI.Harness` references Bench, Host, MainUI and most src projects (plus Avalonia.Headless).
 
 ## Threads and processes

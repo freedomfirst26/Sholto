@@ -17,11 +17,13 @@ namespace Sholto.App.Analysis.Analyzers.Segments;
 public sealed class PhraseSectionAnalyzer(
     IBarFeatureExtractor extractor,
     IPhraseSectionLabeler labeler,
-    PhraseSectionOptions options) : IPhraseSectionAnalyzer
+    PhraseSectionOptions options,
+    IPhraseSectionObserver? observer = null) : IPhraseSectionAnalyzer
 {
     private readonly IBarFeatureExtractor _extractor = extractor;
     private readonly IPhraseSectionLabeler _labeler = labeler;
     private readonly PhraseSectionOptions _options = options;
+    private readonly IPhraseSectionObserver? _observer = observer;
 
     public (PhraseGrid Phrases, IReadOnlyList<SongSection> Sections) Analyze(WaveformPeaks peaks, Beatgrid grid, int sampleRate)
     {
@@ -40,11 +42,15 @@ public sealed class PhraseSectionAnalyzer(
         var phrases = new PhraseGrid(phase, _options.PhraseBars);
 
         var cuts = new SortedSet<int> { start };
+        var moves = _observer is null ? null : new List<PhraseChangePoint>();
         foreach (var (bar, strength) in changes)
         {
             int line = Snap(bar, strength, phrases);
-            if (line > start && line < end) cuts.Add(line);
+            bool cut = line > start && line < end;
+            if (cut) cuts.Add(line);
+            moves?.Add(new PhraseChangePoint(bar, strength, cut ? line : -1));
         }
+        _observer?.Observe(new PhraseSectionTrace(start, novelty, moves!, phrases));
         var spans = ToSpans(cuts, end);
         spans = MergeShort(spans, f);
         return (phrases, Coalesce(_labeler.Label(f, spans)));
