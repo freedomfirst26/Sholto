@@ -7,6 +7,7 @@ namespace Sholto.Interface.MainUI.Tests.Guide;
 
 /// <summary>The locator finds a <see cref="GuideTarget"/>-marked control in a headless 800×600 window and measures it
 /// in the window's coordinates.</summary>
+[Collection(AvaloniaXamlCollection.Name)]
 public class GuideTargetLocatorTests
 {
     private readonly GuideTargetLocator _locator = new();
