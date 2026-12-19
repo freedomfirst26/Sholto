@@ -187,10 +187,14 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - Branch model (git-flow release branches):
   - `main` = released code only. `develop` = integration branch and the default branch.
   - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR with CI green.
+    Sebastian does not review or merge PRs into `develop`: the agent opens the PR itself and merges it itself.
   - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
-- **Agents never push to `main` or tag a final release.** Agents push their work branch
-  and open a PR into `develop` (`gh pr create --base develop`, or `gh api`). Agents may
-  commit and push work branches.
+- **Agents never push to `main` or tag a final release.** Agents push their work branch,
+  open a PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`), wait for
+  CI (`gh pr checks --watch`), then merge it themselves as soon as it is green
+  (`gh pr merge --merge --delete-branch`) and remove their worktree. Nothing waits on Sebastian.
+  The only exception is anything into `main` (release promote, hotfix): that stays a PR that
+  Sebastian merges; agents print the commands and stop.
 
 ## Keep the README and docs in sync
 
