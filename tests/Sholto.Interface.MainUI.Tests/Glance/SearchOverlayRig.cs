@@ -57,7 +57,7 @@ internal sealed class SearchOverlayRig
             new SettingsViewModel(bus, bus, new KnobScaleFactory()),
             new FoldersViewModel(bus, bus, bus, new FolderRowViewModelFactory(),
                 Microsoft.Extensions.Options.Options.Create(new FoldersPanelOptions()), new RecordingLogFactory()),
-            new SystemReportViewModel(bus),
+            new SystemReportViewModel(bus, bus),
             new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
                 new AlwaysHintPolicy()),

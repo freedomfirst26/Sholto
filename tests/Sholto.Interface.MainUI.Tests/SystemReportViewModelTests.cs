@@ -12,7 +12,7 @@ public class SystemReportViewModelTests
     private readonly DataBus _bus = new(new ThrowingFailureSink());
     private readonly SystemReportViewModel _vm;
 
-    public SystemReportViewModelTests() => _vm = new SystemReportViewModel(_bus);
+    public SystemReportViewModelTests() => _vm = new SystemReportViewModel(_bus, _bus);
 
     [Fact]
     public void Gpu_row_is_hidden_until_a_reading_arrives_then_shows_the_figures()
@@ -33,6 +33,56 @@ public class SystemReportViewModelTests
         Assert.True(_vm.HasResources);
         Assert.Equal("34%", _vm.CpuText);
         Assert.Equal("61%", _vm.MemoryText);
+    }
+
+    [Fact]
+    public void Audio_timing_is_hidden_until_the_report_opens_and_the_app_has_a_reading()
+    {
+        Assert.False(_vm.HasAudioTiming);
+        _vm.Open();
+        Assert.False(_vm.HasAudioTiming);
+        Assert.Equal("", _vm.AudioTimingCallbackText);
+    }
+
+    [Fact]
+    public void Opening_reads_the_audio_timing_and_a_clean_run_shows_the_tick()
+    {
+        _bus.Register<GetAudioTiming, AudioTimingReading>(new Answer(new AudioTimingReading(true, 123456, 20.0, 0, 1.25, 3.5, 6.0, 12.0, 0, 21.0, 24.5)));
+        _vm.Open();
+
+        Assert.True(_vm.HasAudioTiming);
+        Assert.True(_vm.AudioTimingClean);
+        Assert.False(_vm.AudioTimingHasMisses);
+        Assert.Equal("None of 123,456 callbacks went over the 20 ms deadline", _vm.AudioTimingMissText);
+        Assert.Equal("Callback time  p50 1.25 · p99 3.50 · p99.9 6.00 · max 12.00 ms", _vm.AudioTimingCallbackText);
+        Assert.Equal("Wake-up gap  p99 21.0 · max 24.5 ms · 0 late", _vm.AudioTimingGapText);
+    }
+
+    [Fact]
+    public void A_callback_over_the_deadline_shows_the_warning_and_the_count()
+    {
+        _bus.Register<GetAudioTiming, AudioTimingReading>(new Answer(new AudioTimingReading(true, 1000, 20.0, 3, 1.0, 2.0, 25.0, 31.0, 0, 20.0, 20.5)));
+        _vm.Open();
+
+        Assert.True(_vm.AudioTimingHasMisses);
+        Assert.False(_vm.AudioTimingClean);
+        Assert.Equal("3 of 1,000 callbacks went over the 20 ms deadline", _vm.AudioTimingMissText);
+    }
+
+    [Fact]
+    public void A_late_wake_up_alone_shows_the_warning()
+    {
+        _bus.Register<GetAudioTiming, AudioTimingReading>(new Answer(new AudioTimingReading(true, 1000, 20.0, 0, 1.0, 2.0, 3.0, 4.0, 2, 20.0, 80.0)));
+        _vm.Open();
+
+        Assert.True(_vm.AudioTimingHasMisses);
+    }
+
+    private sealed class Answer(AudioTimingReading reading) : IQueryHandler<GetAudioTiming, AudioTimingReading>
+    {
+        private readonly AudioTimingReading _reading = reading;
+
+        public AudioTimingReading Handle(in GetAudioTiming query) => _reading;
     }
 
     private static ToolStatus Tool(string name, bool required, bool present) =>

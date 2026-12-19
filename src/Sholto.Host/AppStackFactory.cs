@@ -119,6 +119,10 @@ public sealed class AppStackFactory : IAppStackFactory
                 new PwDumpOwnStreamLocator(new OwnStreamFactory(), Environment.ProcessId), dropoutReporter, TimeProvider.System,
                 options.Dropouts, logs.Create("Dropout"))
             : new NoPipeWireXrunMonitor();
+        // The audio callback timing: logged once a minute, watched for late callbacks, and readable on demand (the system report asks).
+        var timingReporter = new AudioTimingSourceReporter(new DropoutWatchingTimingReporter(
+            new AudioTimingReporter(options.AudioTiming, logs.Create("AudioTiming")), dropoutReporter, options.Dropouts));
+        bus.Register<GetAudioTiming, AudioTimingReading>(new AudioTimingQueryHandler(timingReporter));
         var coreFactory = new CoreFactory(
             stack.TrackScanner, stack.AnalysisStack.KeyStore, stack.ToolStack.StemCache, stack.AnalysisStack.Reporter,
             stack.AnalysisStack.KeyAnalyzer, stack.Decoder, stack.Crossfade, appThread, bus, frameClock,
@@ -131,7 +135,7 @@ public sealed class AppStackFactory : IAppStackFactory
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
             stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, audioPromoter), logs, mixRecorder,
-                options.AudioOutput, new DropoutWatchingTimingReporter(new AudioTimingReporter(options.AudioTiming, logs.Create("AudioTiming")), dropoutReporter, options.Dropouts)), [stack.FlacStrategy],
+                options.AudioOutput, timingReporter), [stack.FlacStrategy],
             stack.PipeWireRouter, stack.DeckFormat, masterCueOutput, stack.ToolStack.Check, appThread, bus,
             // The two environment overrides and the legacy default stem root, read here and nowhere else.
             Environment.GetEnvironmentVariable("SHOLTO_MUSIC_DIR"),

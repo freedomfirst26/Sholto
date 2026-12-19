@@ -68,6 +68,24 @@ public interface ISystemReportViewModel : IModalContent
     /// <summary>Video memory, e.g. "1.2 / 8.0 GB".</summary>
     string GpuMemoryText { get; }
 
+    /// <summary>The audio callback's timing was read when the report opened (false with no output device open or timing off).</summary>
+    bool HasAudioTiming { get; }
+
+    /// <summary>True when a callback went over its deadline or woke late.</summary>
+    bool AudioTimingHasMisses { get; }
+
+    /// <summary>True when timing was read and nothing went over or woke late.</summary>
+    bool AudioTimingClean { get; }
+
+    /// <summary>"None of 123,456 callbacks went over the 20 ms deadline", or how many did.</summary>
+    string AudioTimingMissText { get; }
+
+    /// <summary>Callback time: p50, p99, p99.9 and max, in milliseconds.</summary>
+    string AudioTimingCallbackText { get; }
+
+    /// <summary>Gap between callback starts: p99, max and how many woke late.</summary>
+    string AudioTimingGapText { get; }
+
     /// <summary>Whether the stem worker's device probe found CUDA: "Stems run on the GPU" or "... the CPU".</summary>
     string StemDeviceText { get; }
 }

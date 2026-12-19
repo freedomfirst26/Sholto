@@ -126,6 +126,28 @@
         </Border>
 
         <Border Background="{DynamicResource SholtoSurface}" BorderBrush="{DynamicResource SholtoBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="14,10" IsVisible="{Binding HasAudioTiming}">
+            <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{DynamicResource SholtoStatusOk}" Data="{StaticResource ReportTickGlyph}"
+                          IsVisible="{Binding AudioTimingClean}"/>
+                    <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{DynamicResource SholtoStatusAttention}" Data="{StaticResource ReportWarnGlyph}"
+                          IsVisible="{Binding AudioTimingHasMisses}"/>
+                    <TextBlock Text="Audio timing" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+                    <TextBlock Text="{Binding AudioTimingMissText}" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SholtoTextMuted}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding AudioTimingCallbackText}" FontFamily="monospace" FontSize="11.5"
+                           Foreground="{DynamicResource SholtoTextBright}"/>
+                <TextBlock Text="{Binding AudioTimingGapText}" FontFamily="monospace" FontSize="11.5"
+                           Foreground="{DynamicResource SholtoTextMuted}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SholtoSurface}" BorderBrush="{DynamicResource SholtoBorder}"
                 BorderThickness="1" CornerRadius="8" ClipToBounds="True">
             <ItemsControl Name="Capabilities" ItemsSource="{Binding Capabilities}">
                 <ItemsControl.ItemsPanel>

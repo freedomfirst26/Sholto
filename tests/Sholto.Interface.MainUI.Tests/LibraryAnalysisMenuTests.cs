@@ -56,7 +56,7 @@ public class LibraryAnalysisMenuTests
             new DropoutViewModel(_bus, appThread, TimeProvider.System, Microsoft.Extensions.Options.Options.Create(new DropoutDisplayOptions())),
             new TrackActionsCoordinator(new OverlayViewModelFactory(recency, _bus, _bus, _bus, appThread),
                 new TrackActionsViewModel(new OverlayViewModelFactory(recency, _bus, _bus, _bus, appThread).NewName())),
-            new SystemReportCoordinator(new SystemReportViewModel(_bus)),
+            new SystemReportCoordinator(new SystemReportViewModel(_bus, _bus)),
             new FaceplateGuideCoordinator(new CollapseToIconSequence(new FakeFrameClock(), new FixedMotionPreference(false),
                 new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()), new AlwaysHintPolicy())),
             new PhaseMeterViewModel(_bus),

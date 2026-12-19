@@ -36,46 +36,13 @@ internal sealed class CueOutputRouter : SoundComponent
     // Deck stereo scratch, sized in the constructor so the first callbacks do not allocate; see GenerateAudio for the fallback.
     private float[] _scratch;
     private readonly IAudioThreadPromoter? _promoter;
-    private readonly int _sampleRate;
-    private readonly double _lateGapMultiple;
     // Audio thread only: has this router's first callback announced its thread yet.
     private bool _announced;
-    // Callback arrival gaps (audio thread writes, any thread reads): last arrival, late count, callback count, longest gap in ticks.
-    private long _lastArrival;
-    private long _callbacks;
-    private long _lateCallbacks;
-    private long _maxGapTicks;
-    // Bytes this audio thread had allocated at its first callback, and the latest figure (audio thread writes, any thread reads).
-    private long _allocatedAtFirstCallback = -1;
-    private long _allocatedNow;
 
-    /// <summary>CALLBACK TIMING HISTOGRAM: measures how long <see cref="GenerateAudio"/>
-    /// actually takes, bucketed against the real deadline (48 kHz, 20 ms period × 3
-    /// buffers ≈ 20 ms average budget, ~40 ms of one-shot slack before an audible
-    /// dropout — see AudioEngine.Start). Gated behind <see cref="AudioTimingOptions.Enabled"/>
-    /// (the Host sets it from the SHOLTO_AUDIO_TIMING env var; stored once, at construction) so it costs nothing when
-    /// off: no Stopwatch, no bucket array, and the per-call check is a single readonly
-    /// bool test.
-    ///
-    /// Everything touched from the audio thread is pre-allocated in the constructor.
-    /// No LINQ, no lists, no boxing, no string formatting, no locks, no allocation in
-    /// GenerateAudio or RecordTiming. Buckets are updated with Interlocked so a
-    /// concurrent snapshot read from another thread never tears; GetTimingSnapshot
-    /// allocates its copy array, but only on the calling (non-audio) thread, on
-    /// demand.
-    ///
-    /// Boundaries (ms) are clustered around the 20 ms deadline and out past the 40 ms
-    /// dropout point, not spread linearly — that's the region where a single slow
-    /// callback becomes an audible glitch, so it's the region worth resolving finely.
-    /// The bucket at index i holds callbacks with duration &lt; TimingBucketBoundsMs[i]
-    /// (and &gt;= the previous bound); the last (overflow) bucket holds everything at
-    /// or past the final bound, i.e. the "you just glitched" bucket.</summary>
-    private readonly double[] _timingBoundsMs = [5, 10, 15, 18, 20, 22, 25, 30, 35, 40];
-
-    private readonly bool _timingEnabled;
-
-    private readonly Stopwatch? _timingStopwatch;
-    private readonly long[]? _timingBuckets;
+    /// <summary>Measures every callback against its deadline (the buffer period) and the gaps between callbacks; null when timing is off
+    /// (<see cref="AudioTimingOptions.Enabled"/>). Everything it touches from the audio thread is pre-allocated: no LINQ, no boxing, no
+    /// locks, no allocation in <see cref="GenerateAudio"/>.</summary>
+    private readonly ICallbackTimingRecorder? _timing;
 
     /// <summary>MASTER CUE: when true the post-fader master mix is also summed
     /// into the headphone cue (ch3-4), so you can monitor what's going to the
@@ -88,24 +55,17 @@ internal sealed class CueOutputRouter : SoundComponent
     /// while a router is live, so a toggle takes effect immediately.</summary>
     public volatile bool MasterCueActive;
 
-    public CueOutputRouter(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, bool timingEnabled, IMasterTap masterTap, bool masterCueActive = false,
-        IAudioThreadPromoter? promoter = null, double lateGapBufferMultiple = 2.0)
+    public CueOutputRouter(SfEngine engine, AudioFormat format, IReadOnlyList<IMixSource> decks, ICallbackTimingRecorder? timing, IMasterTap masterTap,
+        bool masterCueActive = false, IAudioThreadPromoter? promoter = null)
         : base(engine, format)
     {
         _promoter = promoter;
-        _sampleRate = format.SampleRate;
-        _lateGapMultiple = lateGapBufferMultiple;
-        _timingEnabled = timingEnabled;
+        _timing = timing;
         _decks = decks;
         _masterTap = masterTap;
         // Headroom for a device buffer of up to PreallocatedBufferSeconds (100 ms; the app asks for 20 ms periods), stereo.
         _scratch = new float[(int)(format.SampleRate * PreallocatedBufferSeconds) * 2];
         MasterCueActive = masterCueActive;
-        if (_timingEnabled)
-        {
-            _timingStopwatch = new Stopwatch();
-            _timingBuckets = new long[_timingBoundsMs.Length + 1]; // +1 overflow bucket
-        }
     }
 
     /// <summary>How much audio the scratch buffer is sized for up front. A larger device buffer still works: GenerateAudio grows it once.</summary>
@@ -113,77 +73,35 @@ internal sealed class CueOutputRouter : SoundComponent
 
     public override string Name { get; set; } = "CueOutputRouter";
 
-    /// <summary>Read-only snapshot of the timing bucket boundaries, in milliseconds,
-    /// paired with <see cref="GetTimingSnapshot"/>'s bucket order. Null when timing
-    /// is not enabled (<see cref="AudioTimingOptions.Enabled"/> is false).</summary>
-    public IReadOnlyList<double>? TimingBucketBoundsMs => _timingEnabled ? _timingBoundsMs : null;
+    /// <summary>Copy of the callback timing, safe to call from any thread without perturbing the audio thread (the copy is allocated on
+    /// the calling thread); null when timing is disabled.</summary>
+    public AudioTimingSummary? GetTimingSummary() => _timing?.Summary();
 
-    /// <summary>Snapshot copy of the callback-timing histogram, safe to call from any
-    /// thread (e.g. a UI timer or diagnostics view) without blocking or perturbing the
-    /// audio thread. Returns null when timing is disabled. The allocation here is on
-    /// the calling thread, on demand — never on the audio path.</summary>
-    public long[]? GetTimingSnapshot()
-    {
-        var buckets = _timingBuckets;
-        if (buckets is null) return null;
-        var snapshot = new long[buckets.Length];
-        for (int i = 0; i < buckets.Length; i++)
-        {
-            snapshot[i] = Interlocked.Read(ref buckets[i]);
-        }
-        return snapshot;
-    }
+    /// <summary>Records how long the callback that started at <paramref name="started"/> took. No-op when timing is off.</summary>
+    private void FinishTiming(long started, int frames) => _timing?.Finished(started, Stopwatch.GetTimestamp(), frames);
 
-    /// <summary>Copy of the callback counters (see <see cref="AudioTimingSummary"/>), safe from any thread; null when timing is disabled.</summary>
-    public AudioTimingSummary? GetTimingSummary()
-    {
-        var buckets = GetTimingSnapshot();
-        if (buckets is null) return null;
-        return new AudioTimingSummary(
-            Interlocked.Read(ref _callbacks), Interlocked.Read(ref _lateCallbacks),
-            Interlocked.Read(ref _maxGapTicks) * 1000.0 / Stopwatch.Frequency, _timingBoundsMs, buckets,
-            Math.Max(0, Interlocked.Read(ref _allocatedNow) - Interlocked.Read(ref _allocatedAtFirstCallback)));
-    }
-
-    /// <summary>Counts this callback and, if it arrived more than the allowed multiple of its own buffer length after the
-    /// previous one, counts it late. Audio thread; no allocation.</summary>
-    private void RecordArrival(int frames)
-    {
-        var allocated = GC.GetAllocatedBytesForCurrentThread();
-        if (_allocatedAtFirstCallback < 0) Interlocked.Exchange(ref _allocatedAtFirstCallback, allocated);
-        Interlocked.Exchange(ref _allocatedNow, allocated);
-        var now = Stopwatch.GetTimestamp();
-        var last = _lastArrival;
-        _lastArrival = now;
-        Interlocked.Increment(ref _callbacks);
-        if (last == 0 || frames <= 0 || _sampleRate <= 0) return;
-        var gap = now - last;
-        if (gap > Interlocked.Read(ref _maxGapTicks)) Interlocked.Exchange(ref _maxGapTicks, gap);
-        var allowed = frames * (double)Stopwatch.Frequency / _sampleRate * _lateGapMultiple;
-        if (gap > allowed) Interlocked.Increment(ref _lateCallbacks);
-    }
-
-    protected override void GenerateAudio(Span<float> buffer, int channels)
+(Span<float> buffer, int channels)
     {
         if (!_announced)
         {
             _announced = true;
             _promoter?.Announce();
         }
-        if (_timingEnabled)
+        int frames = channels > 0 ? buffer.Length / channels : 0;
+        long started = 0;
+        if (_timing is not null)
         {
-            _timingStopwatch!.Restart();
-            RecordArrival(channels > 0 ? buffer.Length / channels : 0);
+            started = Stopwatch.GetTimestamp();
+            _timing.Arrived(started, frames);
         }
 
         buffer.Clear();
         if (channels <= 0)
         {
-            RecordTiming();
+            FinishTiming(started, frames);
             return;
         }
 
-        int frames = buffer.Length / channels;
         int need = frames * 2; // deck output is stereo
         // Fallback only: the constructor sized this for any normal device buffer, so this allocates just for an oversized one.
         if (_scratch.Length < need) _scratch = new float[need];
@@ -212,7 +130,7 @@ internal sealed class CueOutputRouter : SoundComponent
 
         // The finished buffer, master on ch1-2, goes to the tap once (the mix recording copies ch1-2 only).
         _masterTap.Write(buffer, channels);
-        RecordTiming();
+        FinishTiming(started, frames);
     }
 
     /// <summary>The largest absolute sample. Audio thread; no allocation.</summary>
@@ -229,27 +147,6 @@ internal sealed class CueOutputRouter : SoundComponent
         return peak;
     }
 
-    /// <summary>Buckets the current GenerateAudio call's elapsed time. No allocation,
-    /// no locks: a linear scan of a small fixed array and an Interlocked.Increment.
-    /// No-op (branch-and-return) when timing is disabled.</summary>
-    private void RecordTiming()
-    {
-        if (!_timingEnabled) return;
-
-        double elapsedMs = _timingStopwatch!.Elapsed.TotalMilliseconds;
-        double[] bounds = _timingBoundsMs;
-        int idx = bounds.Length; // default: overflow bucket (>= last bound)
-        for (int i = 0; i < bounds.Length; i++)
-        {
-            if (elapsedMs < bounds[i])
-            {
-                idx = i;
-                break;
-            }
-        }
-
-        Interlocked.Increment(ref _timingBuckets![idx]);
-    }
 
     /// <summary>Accumulate one deck's stereo into the interleaved device buffer:
     /// master (× <paramref name="masterGain"/>) on ch1-2, and — when the device

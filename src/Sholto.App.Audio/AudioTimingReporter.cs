@@ -1,11 +1,13 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Sholto.Data;
 
 namespace Sholto.App.Audio;
 
-/// <summary>One log line per <see cref="AudioTimingOptions.ReportInterval"/>: callbacks, late callbacks, the longest gap, the callback
-/// duration histogram, and the garbage collector's pause time and collection counts (a managed audio callback stops for every GC pause).</summary>
+/// <summary>One log line per <see cref="AudioTimingOptions.ReportInterval"/>: callbacks, callbacks over the deadline, the callback
+/// time and the gap between callbacks as p50 / p99 / p99.9 / max, late wake-ups, and the garbage collector's pause time and collection
+/// counts (a managed audio callback stops for every GC pause).</summary>
 public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, ILog log) : IAudioTimingReporter
 {
     private readonly AudioTimingOptions _options = options.Value;
@@ -57,13 +59,13 @@ public sealed class AudioTimingReporter(IOptions<AudioTimingOptions> options, IL
     internal string Format(AudioTimingSummary s, TimeSpan gcPauseTotal, TimeSpan gcPauseSinceLast, int gen0, int gen1, int gen2)
     {
         var line = new StringBuilder("audio timing: ");
-        line.Append($"{s.Callbacks} callbacks, {s.LateCallbacks} late (gap over {_options.LateGapBufferMultiple:0.#}x buffer), longest gap {s.MaxGapMs:0.0} ms; callback ms ");
-        for (var i = 0; i < s.Buckets.Count; i++)
-        {
-            line.Append(i < s.BoundsMs.Count ? $"<{s.BoundsMs[i]:0.#}" : $">={s.BoundsMs[^1]:0.#}").Append(':').Append(s.Buckets[i]).Append(' ');
-        }
-        if (s.AudioThreadAllocatedBytes >= 0) line.Append($"| audio thread allocated +{s.AudioThreadAllocatedBytes} B since its first callback ");
-        line.Append($"| GC pause {gcPauseTotal.TotalMilliseconds:0} ms total (+{gcPauseSinceLast.TotalMilliseconds:0} this interval), collections gen0={gen0} gen1={gen1} gen2={gen2}");
+        var c = CultureInfo.InvariantCulture;
+        line.Append(c, $"{s.Callbacks} callbacks, {s.OverDeadline} over the {s.DeadlineMs:0.#} ms deadline; ");
+        line.Append(c, $"callback ms p50 {s.Duration.P50Ms:0.00} p99 {s.Duration.P99Ms:0.00} p99.9 {s.Duration.P999Ms:0.00} max {s.Duration.MaxMs:0.00}; ");
+        line.Append(c, $"wake-up gap ms p50 {s.Gaps.P50Ms:0.00} p99 {s.Gaps.P99Ms:0.00} max {s.Gaps.MaxMs:0.00}, ");
+        line.Append(c, $"{s.LateCallbacks} late (gap over {_options.LateGapBufferMultiple:0.#}x buffer) ");
+        if (s.AudioThreadAllocatedBytes >= 0) line.Append(c, $"| audio thread allocated +{s.AudioThreadAllocatedBytes} B since its first callback ");
+        line.Append(c, $"| GC pause {gcPauseTotal.TotalMilliseconds:0} ms total (+{gcPauseSinceLast.TotalMilliseconds:0} this interval), collections gen0={gen0} gen1={gen1} gen2={gen2}");
         return line.ToString();
     }
 }

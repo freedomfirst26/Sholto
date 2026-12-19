@@ -54,6 +54,8 @@ internal static class Program
         // The one bus, as in the app: the deck sessions publish, the controller adapter subscribes,
         // the view models follow, and the command handlers register.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
+        // No audio device here: the system report's audio timing query answers "not available".
+        bus.Register<GetAudioTiming, AudioTimingReading>(new AudioTimingQueryHandler(new NullAudioTimingSource()));
         // The track loader (key 1 / 2, LOAD) decodes for real, so a library track loads onto a deck the way
         // it does in the app. MP3 and WAV only: no ffmpeg, no FLAC engine. The deck's own decode port stays
         // the no-op one above.
