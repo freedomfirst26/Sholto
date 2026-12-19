@@ -90,7 +90,21 @@ public sealed class AppLifecycle(
 
         // Pick audio output device (ask the user on first run or if the saved device is gone), once the folders
         // question is settled.
-        _ = _outputDevice.StartAudioAsync(_foldersSettled.Task);
+        _ = SettleStartupAsync();
+    }
+
+    // The startup questions are over once audio has started (or failed to): tell the interfaces, once, on the
+    // app thread, whether or not it worked.
+    private async Task SettleStartupAsync()
+    {
+        try
+        {
+            await _outputDevice.StartAudioAsync(_foldersSettled.Task);
+        }
+        finally
+        {
+            await _appThread.InvokeAsync(() => _publisher.Publish(new StartupSettled()));
+        }
     }
 
     public void Stop()
