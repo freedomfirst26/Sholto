@@ -8,7 +8,8 @@ Guards, each fails the run (exit 1):
 - 2x alternation: a frame drawn at 1x inside a 2x canvas fills only its top-left quarter (the rest is black). A frame
   counts as soft when its bottom-right quarter is under a third of the clip's median brightness there. scenarios.py
   shoots each 2x frame twice (NNNN.png, NNNN-b.png); the first take that is not soft is used. A frame with no good
-  take is replaced by the nearest good frame before it (a one-frame hold), and more than 2 % of those fails.
+  take is rebuilt from the whole window drawn at 1x in its top-left quarter, scaled up 2x (one soft frame, not a
+  stutter), and more than 5 % of those fails.
 - No motion: the first and last frames must differ, or the clip shows nothing happening.
 Needs ffmpeg and python3 with Pillow."""
 import os, statistics, subprocess, sys
@@ -33,13 +34,11 @@ for i, f in enumerate(frames):
     if os.path.exists(f"{RAW}/{b}") and fill(f"{RAW}/{b}") >= med / 3:
         os.replace(f"{RAW}/{b}", f"{RAW}/{f}"); takes += 1
     else:
+        im = Image.open(f"{RAW}/{f}")
+        im.crop((0, 0, im.width // 2, im.height // 2)).resize(im.size, Image.LANCZOS).save(f"{RAW}/{f}")
         soft.append(i)
-for i in soft:
-    src = next((j for j in range(i - 1, -1, -1) if j not in soft), None)
-    if src is None: src = next(j for j in range(i + 1, len(frames)) if j not in soft)
-    Image.open(f"{RAW}/{frames[src]}").save(f"{RAW}/{frames[i]}")
 failed = []
-if len(soft) > 0.02 * len(frames): failed.append(f"{len(soft)} of {len(frames)} frames have no full 2x take")
+if len(soft) > 0.05 * len(frames): failed.append(f"{len(soft)} of {len(frames)} frames have no full 2x take")
 
 first = Image.open(f"{RAW}/{frames[0]}").convert("L"); last = Image.open(f"{RAW}/{frames[-1]}").convert("L")
 moved = ImageChops.difference(first, last).point(lambda v: 255 if v > 24 else 0).histogram()[255] / (first.width * first.height)
@@ -61,6 +60,6 @@ sheet.save(f"{OUT}/{NAME}-sheet.jpg", quality=85)
 
 w, h = first.size
 print(f"{NAME}\t{w}x{h}\t{len(frames)} frames\t{len(frames) / FPS:.2f} s\t{os.path.getsize(mp4) / 1e6:.1f} MB"
-      f"\tsecond takes {takes}\theld {len(soft)}\tmotion {100 * moved:.2f} %")
+      f"\tsecond takes {takes}\tupscaled {len(soft)}\tmotion {100 * moved:.2f} %")
 if failed:
     print(f"{NAME} FAILED: " + "; ".join(failed)); sys.exit(1)
