@@ -33,4 +33,6 @@ public sealed class SettingsKeys
     public const string DebugShowGridFit = "debug_show_grid_fit";
     // Prefix of one key per one-time hint ("hint_shown:faceplate"): how many times it has been shown, as an integer.
     public const string HintShownPrefix = "hint_shown:";
+    // The first-run tour's progress: `Status|stepId|chapter,chapter`; absent or unreadable = not started.
+    public const string TutorialProgress = "tutorial_progress";
 }

@@ -81,6 +81,8 @@ namespace Sholto.Interface.MainUI.Theming;
 ///   "tags":      { "chipBg", "chipFg", "indicatorBg", "indicatorFg",   // OPTIONAL
 ///                 "genreChipBg", "genreChipFg" },                  //   genre chips (a file genre, not a tag)
 ///   "faceplate": { "rest", "hover", "selected", "glow" },        // OPTIONAL
+///   "guide": { "pointer", "spotlight" },                          // OPTIONAL: the first-run guide's ring and
+///                                                                //   pointer, and its dim (#AARRGGBB)
 ///   "effectChipBg": "#AARRGGBB",                                  // OPTIONAL (held-effect chip)
 ///   "scrim": "#AARRGGBB", "shadow": "#AARRGGBB", "iconPlate": "#RRGGBB",  // OPTIONAL
 ///   "knob":      { "arc" }                                       // OPTIONAL: a settings knob's value arc
@@ -195,7 +197,8 @@ public sealed class SholtoThemeFactory(IWaveformPaletteFactory waveformPalettes,
                 Deck1:     Lookup(root, "load", "deck1"),
                 Deck2:     Lookup(root, "load", "deck2"),
                 TrackList: Lookup(root, "load", "trackList")),
-            EffectChipBg:    Lookup(root, "", "effectChipBg"));
+            EffectChipBg:    Lookup(root, "", "effectChipBg"),
+            Guide:           new GuidePalette(Lookup(root, "guide", "pointer"), Lookup(root, "guide", "spotlight")));
     }
 
     /// <summary>Theme JSON (<paramref name="section"/> object, or the root when empty) →
