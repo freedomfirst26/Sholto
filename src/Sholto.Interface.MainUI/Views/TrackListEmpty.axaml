@@ -1,8 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:tl="using:Sholto.Interface.MainUI.ViewModels"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.TrackListEmpty"
              x:DataType="tl:ITrackListViewModel"
+             guide:GuideTarget.Id="library.list"
              Focusable="False">
     <!-- The Track List while it holds no songs: an outlined add row above two faded rows (ghost rows), and the line that says how to fill it.
          Clicking the mark opens search. Shown while the list is empty. -->
