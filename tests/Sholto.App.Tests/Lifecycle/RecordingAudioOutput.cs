@@ -16,10 +16,14 @@ internal sealed class RecordingAudioOutput : IAudioOutput
     /// <summary>What the next start or switch reports instead of the default, e.g. a failed route.</summary>
     public MasterRoute? NextRoute { get; set; }
 
+    /// <summary>When set, starting the engine records the start and then throws this.</summary>
+    public Exception? StartFails { get; set; }
+
     public Task<MasterRoute> StartAsync(string? deviceName)
     {
         Started = true;
         StartedOn = deviceName;
+        if (StartFails is { } failure) return Task.FromException<MasterRoute>(failure);
         return Task.FromResult(Route(deviceName));
     }
 
