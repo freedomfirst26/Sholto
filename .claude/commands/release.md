@@ -64,7 +64,7 @@ git push origin vX.Y.Z-rc.1
 ```
 
 `release.yml` builds `vX.Y.Z-rc.1` as a prerelease using the `## vX.Y.Z` changelog section.
-Sebastian tests it on his decks. For each fix: commit on `release/vX.Y.Z`, push, tag `vX.Y.Z-rc.N+1`, push the tag, then merge the release branch into `develop` (PR `--base develop`).
+Sebastian tests it on his decks. For each fix: commit on `release/vX.Y.Z`, push, tag `vX.Y.Z-rc.N+1`, push the tag, then merge the release branch into `develop` yourself: open a PR `--base develop`, wait for CI green (`gh pr checks --watch`), and `gh pr merge --merge` it. Do not wait on Sebastian for this.
 
 # Promote a release candidate
 
