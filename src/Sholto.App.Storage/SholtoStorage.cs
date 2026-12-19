@@ -74,9 +74,12 @@ public sealed class SholtoStorage(
         }
     }
 
-    /// <summary>Default library database path: <c>~/.local/share/sholto/library.db</c>.</summary>
+    /// <summary>Default library database path: <c>%LOCALAPPDATA%\sholto\library.db</c> on
+    /// Windows, otherwise <c>~/.local/share/sholto/library.db</c>.</summary>
     public string DefaultDbPath()
     {
+        if (OperatingSystem.IsWindows())
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "sholto", "library.db");
         return Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             ".local", "share", "sholto", "library.db");

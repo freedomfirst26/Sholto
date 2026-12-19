@@ -14,7 +14,7 @@ namespace Sholto.App.BeatTracking;
 
 /// <summary>The one place the beat tracker's object graph is built, shared by the app and the Bench tool. The
 /// model file is looked up in <c>&lt;app folder&gt;/models</c>, then in the user data folder
-/// (<c>~/.local/share/sholto</c>).</summary>
+/// (<c>~/.local/share/sholto</c> on Linux, <c>%LOCALAPPDATA%\sholto</c> on Windows).</summary>
 public sealed class BeatAnalyzerFactory(HttpClient http) : IBeatAnalyzerFactory
 {
     private readonly HttpClient _http = http;

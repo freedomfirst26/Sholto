@@ -9,7 +9,7 @@ public sealed class StemsCommand : IStemsCommand
     {
         if (args.Length == 0) throw new ArgumentException("usage: stems <file> [--shift-offset N] [-d cpu|cuda|auto] [--threads N]");
         var worker = Environment.GetEnvironmentVariable("SHOLTO_STEMS")
-            ?? Path.Combine(AppContext.BaseDirectory, "sholto-stems");
+            ?? Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "sholto-stems.exe" : "sholto-stems");
         var scratch = Path.Combine(Path.GetTempPath(), $"sholto_bench_stems_{Guid.NewGuid():N}");
         var psi = new ProcessStartInfo(worker) { UseShellExecute = false };
         foreach (var a in new[] { "--timings", "--out", scratch, "--filename", "{stem}.{ext}" }) psi.ArgumentList.Add(a);

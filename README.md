@@ -124,7 +124,7 @@ Beat, tempo and key detection · stem separation, built in (drop the vocal, keep
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. More controllers are planned.
+Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; Windows and more controllers are planned.
 
 ## Documentation
 

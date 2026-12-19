@@ -7,12 +7,12 @@ namespace Sholto.App.ExternalTools;
 /// null) as a plain value; nothing downstream holds a reference to this type.
 ///
 /// Built from <see cref="ExternalToolOptions"/> rather than exposed as static
-/// methods: the search directories are platform facts
+/// methods: the search directories and the executable suffix are platform facts
 /// decided once at bootstrap (<see cref="ExternalToolOptions.ForCurrentPlatform"/>),
 /// not constants baked into the type.
 ///
 /// Search order: <c>~/.local/bin</c>, <c>/usr/local/bin</c>, <c>/usr/bin</c>, then
-/// <c>PATH</c> (on Linux).
+/// <c>PATH</c> (on Linux — see <see cref="ExternalToolOptions"/> for Windows).
 /// <c>sholto-deps.sh</c>'s <c>deps_find_binary</c> mirrors this order — the two must
 /// not drift.
 ///
@@ -23,6 +23,7 @@ namespace Sholto.App.ExternalTools;
 /// </summary>
 public sealed class ExternalToolFinder : IExternalToolFinder
 {
+    private readonly ExternalToolOptions _options;
     private readonly IEnumerable<string> _fixedDirs;
     private readonly string? _pathEnv;
 
@@ -35,6 +36,7 @@ public sealed class ExternalToolFinder : IExternalToolFinder
     /// instead of read from the real environment.</summary>
     public ExternalToolFinder(ExternalToolOptions options, IEnumerable<string> fixedDirs, string? pathEnv)
     {
+        _options = options;
         _fixedDirs = fixedDirs;
         _pathEnv = pathEnv;
     }
@@ -43,7 +45,7 @@ public sealed class ExternalToolFinder : IExternalToolFinder
     /// anywhere we look.</summary>
     public string? Locate(string name)
     {
-        var fileName = name;
+        var fileName = name + _options.ExecutableSuffix;
 
         foreach (var dir in _fixedDirs)
         {
@@ -60,9 +62,9 @@ public sealed class ExternalToolFinder : IExternalToolFinder
         return null;
     }
 
-    /// <summary>Locate <paramref name="name"/>, falling back to the bare
+    /// <summary>Locate <paramref name="name"/>, falling back to the (suffixed) bare
     /// name so the OS walks <c>PATH</c> itself. Use this where a command must be
     /// produced either way — it avoids writing the tool name twice, where a rename
     /// can update one and not the other.</summary>
-    public string LocateOrName(string name) => Locate(name) ?? name;
+    public string LocateOrName(string name) => Locate(name) ?? (name + _options.ExecutableSuffix);
 }
