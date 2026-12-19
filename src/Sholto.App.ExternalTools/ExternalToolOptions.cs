@@ -8,7 +8,8 @@ namespace Sholto.App.ExternalTools;
 /// <c>Microsoft.Extensions.Options</c> here; <c>Sholto.Interface.MainUI</c> wraps this the same way
 /// it wraps the controller mapping options (<c>DdjFlx4Options</c> in <c>Sholto.Interface.Controller.Mappings.DdjFlx4</c>), and unwraps before anything downstream sees it).
 ///
-/// Carries only machine facts — the fixed search directories, where the on-disk tool caches live
+/// Carries only machine facts — the fixed search directories, the executable suffix
+/// (<c>""</c> on Linux, <c>".exe"</c> on Windows), where the on-disk tool caches live
 /// — plus which tools exist (<see cref="Tools"/>, built from every name in
 /// <see cref="ExternalToolCatalog.All"/>). It deliberately does NOT carry per-tool
 /// policy: no "required" flag (that's <c>IToolDefinition.IsRequired</c> on each
@@ -21,6 +22,10 @@ public sealed class ExternalToolOptions
 {
     /// <summary>Fixed directories searched, in order, before falling back to <c>PATH</c>.</summary>
     public required IReadOnlyList<string> SearchDirectories { get; init; }
+
+    /// <summary>Appended to every tool name before resolving — <c>""</c> on Linux,
+    /// <c>".exe"</c> on Windows.</summary>
+    public required string ExecutableSuffix { get; init; }
 
     /// <summary>Root directory under which every tool's on-disk cache lives (each
     /// tool gets its own subfolder under this — see the composition root). A machine

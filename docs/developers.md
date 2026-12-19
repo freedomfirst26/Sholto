@@ -57,7 +57,7 @@ Builders can run in Claude Code cloud sessions (`claude --cloud`) instead of on 
 
 ## Beat model file
 
-Beat detection runs inside Sholto (`src/Sholto.App.BeatTracking`): an independent C# implementation of the Beat This! network (Foscarin, Schluter and Widmer, ISMIR 2024) that loads Beat This!'s MIT-licensed "final0" weights. The weights are not in git (`*.sbm` is ignored). Sholto looks for `beat-this-final0.sbm` in `<app folder>/models/`, then in `~/.local/share/sholto/models/`, and downloads it from the `models-v1` release asset on first use if neither has it. Release archives bundle it. `just beat-model` fetches it by hand and checks its SHA-256.
+Beat detection runs inside Sholto (`src/Sholto.App.BeatTracking`): an independent C# implementation of the Beat This! network (Foscarin, Schluter and Widmer, ISMIR 2024) that loads Beat This!'s MIT-licensed "final0" weights. The weights are not in git (`*.sbm` is ignored). Sholto looks for `beat-this-final0.sbm` in `<app folder>/models/`, then in `~/.local/share/sholto/models/` (Windows: `%LOCALAPPDATA%\sholto\models`), and downloads it from the `models-v1` release asset on first use if neither has it. Release archives bundle it. `just beat-model` fetches it by hand and checks its SHA-256.
 
 The format (.sbm, little-endian): ASCII `SHBM`, a uint32 version (1), a uint32 header length, a UTF-8 JSON header (`source`, `sourceSha256`, `license`, `hparams`, `tensors: [{name, shape, dtype: "f32", offset}]`), zero padding to the next 64-byte boundary, then raw float32 data; `offset` counts floats from the start of the data. Tensor names are the Beat This! state-dict names without the `model.` prefix; `num_batches_tracked` is skipped.
 

@@ -15,6 +15,7 @@ using Sholto.App.Analysis.Analyzers.Complement;
 using Sholto.App.Analysis.Analyzers.Keys;
 using Sholto.App.Analysis.Analyzers.Waveform;
 using Sholto.Interface.Controller.Mappings;
+using Sholto.Interface.Controller.WinMm;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 
 using Sholto.Interface.MainUI;
@@ -76,6 +77,7 @@ public sealed class SholtoOptions
     public IOptions<AudioOutputOptions> AudioOutput { get; }
     public IOptions<AnalysisFolderOptions> AnalysisFolder { get; }
     public IOptions<FoldersPanelOptions> FoldersPanel { get; }
+    public IOptions<WinMmMidiOptions> WinMmMidi { get; }
     public IOptions<ComplementOptions> Complement { get; }
     public IOptions<MixRecordingOptions> MixRecording { get; }
     public IOptions<VarispeedOptions> Varispeed { get; }
@@ -127,6 +129,7 @@ public sealed class SholtoOptions
         AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable).Create());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
+        WinMmMidi = Options.Create(new WinMmMidiOptions());
         Complement = Options.Create(new ComplementOptions());
         MixRecording = Options.Create(new MixRecordingOptions());
         Varispeed = Options.Create(new VarispeedOptions());

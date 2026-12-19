@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- The executable is named for what the app launches: sholto-stems. -->
+    <!-- The executable is named for what the app launches: sholto-stems (sholto-stems.exe on Windows). -->
     <AssemblyName>sholto-stems</AssemblyName>
     <RootNamespace>Sholto.StemWorker</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
@@ -24,7 +24,16 @@
        it is removed again below, because the CUDA and cuDNN libraries it needs are never shipped (NVIDIA
        licence): the optional GPU pack (sholto-deps) installs them, with the provider libraries, on the
        user's machine. Without the pack the same core library runs the CPU provider. -->
-  <ItemGroup>
+  <PropertyGroup>
+    <StemRid>$(RuntimeIdentifier)</StemRid>
+    <StemRid Condition="'$(StemRid)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</StemRid>
+    <StemRid Condition="'$(StemRid)' == ''">linux-x64</StemRid>
+  </PropertyGroup>
+
+  <ItemGroup Condition="$(StemRid.StartsWith('win'))">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Windows" Version="1.32.0" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(StemRid.StartsWith('win'))">
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.32.0" />
   </ItemGroup>
 
@@ -36,7 +45,7 @@
 
   <Target Name="RemoveGpuProviderLibraries" AfterTargets="ResolvePackageAssets">
     <ItemGroup>
-      <_GpuProviderItem Include="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_tensorrt'))" />
+      <_GpuProviderItem Include="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('libonnxruntime_providers_tensorrt')) Or $([System.String]::Copy('%(Filename)').StartsWith('onnxruntime_providers_cuda')) Or $([System.String]::Copy('%(Filename)').StartsWith('onnxruntime_providers_tensorrt'))" />
       <RuntimeTargetsCopyLocalItems Remove="@(_GpuProviderItem)" />
       <ReferenceCopyLocalPaths Remove="@(_GpuProviderItem)" />
     </ItemGroup>

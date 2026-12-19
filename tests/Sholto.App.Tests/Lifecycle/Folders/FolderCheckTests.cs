@@ -24,9 +24,12 @@ public class FolderCheckTests : IDisposable
         {
             try
             {
-                foreach (var sub in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories))
-                    File.SetUnixFileMode(sub, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-                File.SetUnixFileMode(dir, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                if (!OperatingSystem.IsWindows())
+                {
+                    foreach (var sub in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories))
+                        File.SetUnixFileMode(sub, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                    File.SetUnixFileMode(dir, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                }
                 Directory.Delete(dir, recursive: true);
             }
             catch (IOException) { }
@@ -90,6 +93,7 @@ public class FolderCheckTests : IDisposable
     {
         var music = NewDir();
         var locked = Directory.CreateDirectory(Path.Combine(NewDir(), "locked")).FullName;
+        if (OperatingSystem.IsWindows()) return;   // Unix permission bits do not exist there
         File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         if (CanWriteInto(locked)) return;   // running as root: permissions do not bind
 

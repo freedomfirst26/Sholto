@@ -18,7 +18,7 @@ changed at the decks, not which class moved.
 
 ### Housekeeping
 
-- **Windows builds are withdrawn for now; Sholto supports Linux only.**
+- **Windows builds return as a preview.** Each release again ships a Windows download with its PowerShell installers; the DDJ-FLX4 works over Windows MIDI, stems separate on Windows too, and your library lives in your Windows app-data folder. Still being checked on real decks: that the headphone cue stays off the master speakers on Windows.
 - Magnalock is now called MagneticLock.
 
 ## v1.4.2 — 2026-12-18
