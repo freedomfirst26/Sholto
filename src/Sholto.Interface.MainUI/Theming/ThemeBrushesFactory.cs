@@ -116,6 +116,10 @@ public sealed class ThemeBrushesFactory : IThemeBrushesFactory
         resources["SholtoFaceplateHover"]    = Solid(theme.Faceplate.Hover);
         resources["SholtoFaceplateSelected"] = Solid(theme.Faceplate.Selected);
         resources["SholtoFaceplateGlow"]     = Solid(theme.Faceplate.Glow);
+
+        // First-run guide: the ring and pointer round a target, and the dim over the rest.
+        resources["SholtoGuidePointer"]   = Solid(theme.Guide.Pointer);
+        resources["SholtoGuideSpotlight"] = Solid(theme.Guide.Spotlight);
         return resources;
     }
 }
