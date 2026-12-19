@@ -3,8 +3,8 @@
 Sholto itself is licensed under the [GNU GPL, version 3 or later](LICENSE) from v1.4.0 (v1.1.0 to v1.3.0 are under the PolyForm Shield License 1.0.0; v0.1.0 and v0.2.0 are under PolyForm Noncommercial 1.0.0 with a free grant for individuals; v0.3.0 and v1.0.0 are under the Business Source License 1.1).
 It depends on the software below, each under its own license. Nothing here is
 redistributed by Sholto unless the "Shipped" column says so — the external
-tools are installed separately by `install-deps.sh` (or `install-deps.ps1` on
-Windows) and invoked as processes.
+tools, and the optional NVIDIA GPU pack, are fetched and installed separately by
+the installer, `sholto-setup`, on Linux and Windows, and invoked as processes.
 
 ## Beat detection: Beat This! (built in)
 

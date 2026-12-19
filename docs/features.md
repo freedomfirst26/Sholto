@@ -49,7 +49,7 @@ More: [library.md](library.md).
 - A small progress bar shows a track being analysed, and a check mark when it's ready.
 - **A system report when something is missing** — if a helper Sholto uses for beats, stems or M4A/AAC playback isn't installed, a small amber dot appears at the top right. Click it for a report: a headline says at a glance whether everything is fine, and each feature shows an icon and **Ready**, **Fallback** or **Not available**. Each fix comes with the exact command and a **Copy** button; restart Sholto after installing.
 
-  ![The system report: an amber "Running with gaps" headline, beats ready on a fallback with an optional install command, stem separation not available with ./install.sh, and M4A / AAC ready](../pictures/system-report.webp)
+  ![The system report: an amber "Running with gaps" headline, beats, BPM and key ready, stem separation not available with "To fix: run this in the Sholto folder." and ./sholto-setup, and M4A / AAC playback ready](../pictures/system-report.webp)
 
 ## Playing and mixing
 - **Two decks** you can play, scrub, and mix independently.

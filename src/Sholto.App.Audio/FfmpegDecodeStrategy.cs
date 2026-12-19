@@ -9,7 +9,7 @@ namespace Sholto.App.Audio;
 /// <see cref="FallbackDecodeStrategy"/>) via an external ffmpeg process. No in-process decoder in the
 /// current dependency set handles AAC on Linux: NAudio's AAC path needs
 /// MediaFoundation (Windows-only), and SoundFlow/miniaudio has no AAC decoder either.
-/// ffmpeg is already a required runtime dependency (installed by install.sh), so this shells out to it rather than pulling in a new library —
+/// ffmpeg is already a required runtime dependency (installed by sholto-setup), so this shells out to it rather than pulling in a new library —
 /// the same subprocess pattern stem worker uses.
 /// ffmpeg decodes and resamples straight to the target format, so its stdout is
 /// already 48 kHz stereo float32 with no further conversion needed.
@@ -62,8 +62,7 @@ public sealed class FfmpegDecodeStrategy(
         catch (Win32Exception ex)
         {
             throw new InvalidOperationException(
-                "Couldn't launch ffmpeg to decode this file. Install ffmpeg " +
-                "(run install.sh, or `sudo apt install ffmpeg`) and try again.", ex);
+                "ffmpeg was not found. Run ./sholto-setup in the Sholto folder, or install ffmpeg, and try again.", ex);
         }
 
         using (proc)
