@@ -9,7 +9,7 @@ namespace Sholto.App.Audio;
 /// <see cref="FallbackDecodeStrategy"/>) via an external ffmpeg process. No in-process decoder in the
 /// current dependency set handles AAC on Linux: NAudio's AAC path needs
 /// MediaFoundation (Windows-only), and SoundFlow/miniaudio has no AAC decoder either.
-/// ffmpeg is already a required runtime dependency (installed by install.sh), so this shells out to it rather than pulling in a new library —
+/// ffmpeg is already a required runtime dependency (installed by sholto-setup), so this shells out to it rather than pulling in a new library —
 /// the same subprocess pattern stem worker uses.
 /// ffmpeg decodes and resamples straight to the target format, so its stdout is
 /// already 48 kHz stereo float32 with no further conversion needed.
@@ -21,12 +21,15 @@ namespace Sholto.App.Audio;
 public sealed class FfmpegDecodeStrategy(
     string ffmpegPath,
     IBackgroundCommandFactory? background = null,
-    IBatchRunContext? batch = null) : IAudioDecodeStrategy
+    IBatchRunContext? batch = null,
+    IProcessConfiner? confiner = null) : IAudioDecodeStrategy
 {
     // A decode inside a whole-library analysis runs at idle priority. A decode for a track the DJ is loading does not:
     // they are waiting on it.
     private readonly IBackgroundCommandFactory? _background = background;
     private readonly IBatchRunContext? _batch = batch;
+    // On Windows the batch decode is lowered after it starts; Linux's exec wrapper already lowered it.
+    private readonly IProcessConfiner _confiner = confiner ?? new NoProcessConfiner();
 
     // Resolved once at bootstrap (App.axaml.cs, via ExternalToolFinder) and handed
     // in as a plain value — this class does no lookup of its own.
@@ -44,9 +47,8 @@ public sealed class FfmpegDecodeStrategy(
             "-ar", AudioFileDecoder.TargetSampleRate.ToString(),
             "-",
         ];
-        IBackgroundCommandFactory commands = _background is not null && _batch is { InBatch: true }
-            ? _background
-            : new DirectCommandFactory();
+        bool inBackground = _background is not null && _batch is { InBatch: true };
+        IBackgroundCommandFactory commands = inBackground ? _background! : new DirectCommandFactory();
         var psi = commands.Create(_ffmpegPath, args);
         psi.RedirectStandardOutput = true;
         psi.RedirectStandardError = true;
@@ -60,11 +62,11 @@ public sealed class FfmpegDecodeStrategy(
         catch (Win32Exception ex)
         {
             throw new InvalidOperationException(
-                "Couldn't launch ffmpeg to decode this file. Install ffmpeg " +
-                "(run install.sh, or `sudo apt install ffmpeg`) and try again.", ex);
+                "ffmpeg was not found. Run ./sholto-setup in the Sholto folder, or install ffmpeg, and try again.", ex);
         }
 
         using (proc)
+        using (inBackground ? _confiner.Confine(proc) : null)
         {
             // Read stderr on its own task so a chatty stderr pipe can't fill up and
             // deadlock against stdout while we're still reading it.

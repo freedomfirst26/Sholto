@@ -1,10 +1,11 @@
 using System.Runtime.InteropServices;
+using Sholto.App.GpuPack;
 
 namespace Sholto.App.BeatTracking.Gpu;
 
-public sealed class OnnxRuntimeActivator(IBeatGpuPack pack) : IOnnxRuntimeActivator
+public sealed class OnnxRuntimeActivator(IGpuPackFolder pack) : IOnnxRuntimeActivator
 {
-    private readonly IBeatGpuPack _pack = pack;
+    private readonly IGpuPackFolder _pack = pack;
     private readonly object _gate = new();
     private bool? _active;
 

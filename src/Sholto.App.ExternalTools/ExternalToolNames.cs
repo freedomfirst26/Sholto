@@ -28,4 +28,8 @@ public static class ExternalToolNames
     /// <see cref="ExternalToolRunner"/>: it is a streaming decoder whose stdout is
     /// consumed as a live pipe.</summary>
     public const string Ffmpeg = "ffmpeg";
+
+    /// <summary>The installer and updater: the bundled <c>sholto-setup</c>, found beside the Sholto executable and also
+    /// published as its own release asset. The app points at it for installing tools and the GPU pack.</summary>
+    public const string Setup = "sholto-setup";
 }

@@ -250,7 +250,7 @@
             <button class="copybtn" type="button" data-copy="cmd"><span>Copy</span></button>
           </div>
           <ol class="steps">
-            <li><span class="n">1</span>Finds the newest release on GitHub and downloads it into <code>~/sholto</code>.</li>
+            <li><span class="n">1</span>Fetches the installer, <code>sholto-setup</code>, which finds the newest release on GitHub and downloads it into <code>~/sholto</code>.</li>
             <li><span class="n">2</span>Installs ffmpeg, and offers to set up real-time audio so the music does not drop out. It asks for your password once. Stems run natively (htdemucs through ONNX Runtime); Meta's weights download on first use. Beat finding is built in.</li>
             <li><span class="n">3</span>Adds Sholto to your app menu and starts it. It scans your Music folder; press 1 or 2 to load a track.</li>
           </ol>
@@ -262,7 +262,7 @@
             <pre>mkdir -p ~/sholto
 tar -xzf ~/Downloads/sholto-linux-x64.tar.gz -C ~/sholto
 cd ~/sholto
-bash install-deps.sh
+./sholto-setup
 ./Sholto</pre>
           </details>
           <details class="alt">
@@ -306,7 +306,7 @@ dotnet run -c Release --project src/Sholto.Host</pre>
         <details><summary>Will two tracks stay in sync?</summary><div><p>Yes, if they were made to a steady tempo, as most electronic music is. Once Magnalock holds, the decks stay together until you take one back. Sholto gives each track one tempo, so a track with a live drummer (disco, funk, rock) drifts from its grid and needs nudging by hand.</p></div></details>
         <details><summary>Does it run on Windows?</summary><div><p>Not yet; it is on the way.</p></div></details>
         <details><summary>What music does it play?</summary><div><p>mp3, FLAC, WAV, AIFF and M4A/AAC from your own music folder. It analyses each track once for beats, tempo and key, then remembers.</p></div></details>
-        <details><summary>Something did not install. How do I check?</summary><div><p>On Linux, run <code>bash install-deps.sh --verify</code> in <code>~/sholto</code>. It runs each tool for real and tells you which one is broken and what you lose without it. In the app, the status dot turns amber and lists the same.</p></div></details>
+        <details><summary>Something did not install. How do I check?</summary><div><p>On Linux, run <code>./sholto-setup verify</code> in <code>~/sholto</code>. It runs each tool for real and tells you which one is broken and what you lose without it. In the app, the status dot turns amber and lists the same.</p></div></details>
         <details><summary>How do I update?</summary><div><p>Run the same install command again. It skips the download if you already have the newest release, and keeps the app-menu entry up to date.</p></div></details>
       </div>
     </div>

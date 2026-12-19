@@ -26,8 +26,7 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
     /// environment behaves exactly as before.
     ///
     /// Deliberately NOT extended to <c>StemWorkerTool.ModelDir</c> or the stem filenames —
-    /// those are the stem worker's own pinned output contract (mirrored by
-    /// <c>sholto-deps.sh</c>), not a machine fact. A settable knob there would be a
+    /// those are the stem worker's own pinned output contract, not a machine fact. A settable knob there would be a
     /// silent-failure mode, not a convenience.</summary>
     public ExternalToolOptions FromEnvironment()
     {
@@ -44,6 +43,7 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
             ExecutableSuffix = defaults.ExecutableSuffix,
             CacheRoot = cacheRoot ?? defaults.CacheRoot,
             Tools = defaults.Tools,
+            SetupCommand = defaults.SetupCommand,
         };
     }
 
@@ -52,8 +52,8 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
         OperatingSystem.IsWindows() ? Windows() : Linux();
 
     /// <summary>Search order: <c>~/.local/bin</c>, <c>/usr/local/bin</c>, <c>/usr/bin</c>,
-    /// then <c>PATH</c>. <c>sholto-deps.sh</c>'s <c>deps_find_binary</c> mirrors this
-    /// order — the two must not drift.</summary>
+    /// then <c>PATH</c>. The installer, <c>sholto-setup</c>, searches through <see cref="ExternalToolFinder"/>
+    /// itself, so its search cannot drift from the app's.</summary>
     public ExternalToolOptions Linux() => new()
     {
         SearchDirectories =
@@ -66,6 +66,7 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
         ExecutableSuffix = "",
         Tools = _catalog.All,
         CacheRoot = DefaultCacheRoot(),
+        SetupCommand = "./" + ExternalToolNames.Setup,
     };
 
     /// <summary>The folder of the running executable first (the stem worker ships beside it), then `%USERPROFILE%\.local\bin`.
@@ -80,6 +81,7 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
         ExecutableSuffix = ".exe",
         Tools = _catalog.All,
         CacheRoot = DefaultCacheRoot(),
+        SetupCommand = ".\\" + ExternalToolNames.Setup + ".exe",
     };
 
     private string DefaultCacheRoot() =>

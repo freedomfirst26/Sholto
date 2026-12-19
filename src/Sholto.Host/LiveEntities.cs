@@ -121,7 +121,8 @@ public sealed class LiveEntities(
         var deck1ViewModel = deckViewModels.Create(0);
         var deck2ViewModel = deckViewModels.Create(1);
         var deckClocks = new DeckViewModelClockSource(deck1ViewModel, deck2ViewModel);
-        var motion = new DesktopMotionPreference(Environment.GetEnvironmentVariable, new GsettingsAnimationSetting());
+        IDesktopAnimationSetting animation = OperatingSystem.IsWindows() ? new WindowsAnimationSetting() : new GsettingsAnimationSetting();
+        var motion = new DesktopMotionPreference(Environment.GetEnvironmentVariable, animation);
         var glanceHeader = new GlanceHeaderViewModel(deckClocks, _clock, _subscriber, new DeckSlotFactory(deckClocks, motion, l.GlanceView));
         var glance = new GlanceViewModelFactory(_sender, _asker, _subscriber, _appThread, _clock, rows, l.TagRecency, glanceHeader, motion, l.GlanceView, _logs).Create();
         var loadFeedback = new LoadFeedbackViewModel(_sender, _subscriber);

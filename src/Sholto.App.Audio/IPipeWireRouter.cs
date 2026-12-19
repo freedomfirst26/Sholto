@@ -11,6 +11,10 @@ public interface IPipeWireRouter
     /// (returns null/false/empty) when this is false.</summary>
     bool IsAvailable();
 
+    /// <summary>Why master stays on the controller when <see cref="IsAvailable"/> is false: on Linux, that
+    /// <c>pw-link</c> is missing; elsewhere, that a separate master speaker needs PipeWire, which is Linux only.</summary>
+    string UnavailableReason { get; }
+
     /// <summary>All playback sinks except the controller's own sound card
     /// (<paramref name="exclude"/>) — i.e. the master-speaker choices
     /// the user is allowed to pick from. Returns empty (never throws) if

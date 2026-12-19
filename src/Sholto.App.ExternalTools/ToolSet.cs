@@ -28,6 +28,7 @@ public sealed class ToolSet
     private readonly string _executableSuffix;
     private readonly IExternalToolCatalog _catalog;
     private readonly IRealtimeAudioProbe? _realtimeProbe;
+    private readonly string? _setupCommand;
 
     public ToolSet(ExternalToolOptions options, IExternalToolRunner runner, IExternalToolCatalog catalog, IExternalToolFinder finder, IRealtimeAudioProbe? realtimeProbe = null)
     {
@@ -35,6 +36,7 @@ public sealed class ToolSet
         _runner = runner;
         _catalog = catalog;
         _executableSuffix = options.ExecutableSuffix;
+        _setupCommand = options.SetupCommand.Length > 0 ? options.SetupCommand : null;
 
         // The finder is handed in by the composition root (ExternalToolStackFactory);
         // resolving availability happens here, once, so "resolve once" stays true.
@@ -63,10 +65,12 @@ public sealed class ToolSet
 
     /// <summary>Names the boot-time probe this constructor already ran and reports
     /// its result — built purely by reading <see cref="_resolvedPaths"/>, no finder,
-    /// no filesystem access, no re-resolving.</summary>
+    /// no filesystem access, no re-resolving. Every catalog tool carries
+    /// <see cref="ExternalToolOptions.SetupCommand"/> as its install command (none when it is empty):
+    /// <c>sholto-setup</c> installs ffmpeg and repairs the stem worker's GPU pack.</summary>
     public SystemCheck Check() =>
         new(_catalog.Descriptors
-            .Select(d => new ToolPresence(d.Name, d.Capability, d.Required, _resolvedPaths.GetValueOrDefault(d.Name)))
+            .Select(d => new ToolPresence(d.Name, d.Capability, d.Required, _resolvedPaths.GetValueOrDefault(d.Name), _setupCommand))
             .ToList(),
             _realtimeProbe?.Probe());
 }

@@ -9,6 +9,7 @@ using Sholto.App.BeatTracking.Logging;
 using Sholto.App.BeatTracking.Model;
 using Sholto.App.BeatTracking.Tracking;
 using Sholto.App.BeatTracking.Weights;
+using Sholto.App.GpuPack;
 
 namespace Sholto.App.BeatTracking;
 
@@ -26,9 +27,8 @@ public sealed class BeatAnalyzerFactory(HttpClient http) : IBeatAnalyzerFactory
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "sholto"));
         var networks = new BeatNetworkFactory(new Gemm(), math, new AttentionKernel(math), new RotaryTableFactory());
         var log = new ConsoleBeatLog();
-        // The GPU pack folder is the one the stems worker uses (SHOLTO_GPU_DIR overrides it).
-        var pack = new BeatGpuPack(Environment.GetEnvironmentVariable("SHOLTO_GPU_DIR"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "sholto", "gpu"));
+        // The GPU pack folder is the one sholto-setup installs to and the stems worker reads (SHOLTO_GPU_DIR overrides it).
+        var pack = new GpuPackFolderFactory().Create(new GpuPackManifestFactory().Create(new GpuPackManifestResource().Read()));
         var gpu = new GpuBeatNetworkFactory(new OnnxRuntimeActivator(pack), options, log, AppContext.BaseDirectory);
         var loader = new BeatNetworkLoader(
             locator, new BeatModelDownloader(_http), new BeatModelFileReader(),

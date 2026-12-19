@@ -7,8 +7,7 @@ public sealed record StemPaths(string Vocals, string Drums, string Bass, string 
 
     /// <summary>The stem worker output subfolder stem worker itself creates under <c>--out</c>
     /// (named after the separation model, <c>htdemucs</c> by default — pinned, not a
-    /// machine fact). This is a real contract: <c>sholto-deps.sh</c> asserts the exact
-    /// same <c>htdemucs/&lt;stem&gt;.wav</c> layout, and <see cref="StemFilePresence"/>
+    /// machine fact). This is a real contract: <see cref="StemFilePresence"/>
     /// builds every cached stem path from this value — changing it orphans every
     /// existing user's cache.
     ///

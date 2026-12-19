@@ -373,11 +373,12 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         if (target == "SystemReport")
         {
             // A degraded boot-time probe, the usual real-world mix (beat model there, stem worker missing, ffmpeg there),
-            // then the amber dot's own entry point.
+            // then the amber dot's own entry point. The catalog tools carry the installer's command, as ToolSet.Check gives them.
+            var setup = "./" + ExternalToolNames.Setup;
             _publisher.Publish(new SystemCheck([
                 new ToolPresence("beat-model", "beats", true, "/home/demo/.local/share/sholto/models/beat-this-final0.sbm", "just beat-model"),
-                new ToolPresence(ExternalToolNames.StemWorker, "stems", false, null),
-                new ToolPresence(ExternalToolNames.Ffmpeg, "transcode", false, "/usr/bin/ffmpeg")]).ToReported());
+                new ToolPresence(ExternalToolNames.StemWorker, "stems", false, null, setup),
+                new ToolPresence(ExternalToolNames.Ffmpeg, "transcode", false, "/usr/bin/ffmpeg", setup)]).ToReported());
             _vm.OpenSystemReport();
             Dispatcher.UIThread.RunJobs();
             return;
