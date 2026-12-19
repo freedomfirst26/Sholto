@@ -5,6 +5,8 @@ public sealed class BeatGpuPack(string? overrideFolder, string defaultFolder) : 
     // Load order: each library only needs ones earlier in the list.
     private readonly string[] _linux =
         ["libcudart.so.*", "libnvJitLink.so.*", "libcublasLt.so.*", "libcublas.so.*", "libcufft.so.*", "libcurand.so.*", "libcudnn.so.*"];
+    private readonly string[] _windows =
+        ["cudart64_*.dll", "nvJitLink_*.dll", "cublasLt64_*.dll", "cublas64_*.dll", "cufft64_*.dll", "curand64_*.dll", "cudnn64_*.dll"];
 
     private readonly string _folder = string.IsNullOrEmpty(overrideFolder) ? defaultFolder : overrideFolder;
 
@@ -25,13 +27,13 @@ public sealed class BeatGpuPack(string? overrideFolder, string defaultFolder) : 
         {
             if (Folder is null) return [];
             var found = new List<string>();
-            foreach (var pattern in _linux)
+            foreach (var pattern in OperatingSystem.IsWindows() ? _windows : _linux)
                 found.AddRange(Directory.GetFiles(Folder, pattern).OrderBy(p => p, StringComparer.Ordinal).Take(1));
             return found;
         }
     }
 
-    private const string ProviderName = "libonnxruntime_providers_cuda.so";
+    private string ProviderName => OperatingSystem.IsWindows() ? "onnxruntime_providers_cuda.dll" : "libonnxruntime_providers_cuda.so";
 
-    private const string CoreName = "libonnxruntime.so";
+    private string CoreName => OperatingSystem.IsWindows() ? "onnxruntime.dll" : "libonnxruntime.so";
 }

@@ -2,15 +2,16 @@
 
 ## Todo
 
-- [ ] **Windows comeback.** About 1 day of reverts of `d455aea` (strip Windows support): WinMM
-      MIDI (`WinMm/` + NAudio.Midi), `.exe` tool lookup, the ONNX Runtime Windows package in
-      `Sholto.StemWorker.csproj` (it now references only `Gpu.Linux`, so a win-x64 build has no stems even
-      on the CPU), the `%LOCALAPPDATA%` library path, WinExe/manifest/icon and the installers, and a
-      windows CI leg that runs only on PRs into `main`. The unproven part is cue-on-master routing
-      (headphone cue ch3-4 leaking onto master ch1-2 on WASAPI, where `PipeWireRouter` is a no-op);
-      Sebastian tests it on his Windows PC with the FLX4. The audit behind this is the
-      "Sholto: which third-party pieces would not work on Windows today" plan (items B1-B12, C1-C8,
-      findings at its end).
+- [ ] **Windows comeback: prove cue-on-master on real hardware.** The revert of `d455aea` is done
+      (WinMM MIDI + NAudio.Midi, `.exe` tool lookup, `Microsoft.ML.OnnxRuntime.Gpu.Windows` in
+      `Sholto.StemWorker.csproj` for win-* RIDs, `%LOCALAPPDATA%` library path, WinExe/manifest/icon,
+      the PowerShell installers, the win-x64 release leg, and a `windows` CI job that runs only on PRs
+      into `main`, pushes to `release/**` and by hand). Built on Linux with `-r win-x64` only; never run
+      on Windows. Left unproven: cue-on-master routing (headphone cue ch3-4 leaking onto master ch1-2
+      on WASAPI, where `PipeWireRouter` is a no-op). It stays as code; Sebastian tests it on his
+      Windows PC with the FLX4 before the next release, and the docs keep saying "Windows is on the way"
+      until he has. The audit behind this is the "Sholto: which third-party pieces would not work on
+      Windows today" plan (items B1-B12, C1-C8, findings at its end).
 
 - [ ] **Decide whether the library scan should include .aac/.mp4.** `TrackScanner.cs:10` omits
       them although the decoder handles them.

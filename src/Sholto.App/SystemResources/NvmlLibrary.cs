@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Sholto.App.SystemResources;
 
-/// <summary>NVML loaded by name at run time (<c>libnvidia-ml.so.1</c>, which ships with the
+/// <summary>NVML loaded by name at run time (<c>libnvidia-ml.so.1</c> on Linux, <c>nvml.dll</c> on Windows; both ship with the
 /// NVIDIA driver, so there is nothing to bundle). This is the one place that talks to native code: the exports are bound as
 /// delegates on an instance, so there is no static P/Invoke surface and a missing driver is just a false from
 /// <see cref="TryInitialize"/>. The delegates are bound once; a call allocates nothing.</summary>

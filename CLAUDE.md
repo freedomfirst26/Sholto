@@ -1,8 +1,11 @@
 # Sholto — project guide for Claude
 
 Sholto is a 2-deck DJ application: .NET 10 + AvaloniaUI 11, targeting the Pioneer
-DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio). Local library, offline analysis, no cloud.
-Separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
+DDJ-FLX4 controller, running on 64-bit Linux (PipeWire/OSS audio) and 64-bit Windows 10/11
+(FLX4 MIDI over WinMM through NAudio.Midi, `src/Sholto.Interface.Controller/WinMm/`).
+Local library, offline analysis, no cloud. On Windows the library database is at
+`%LOCALAPPDATA%\sholto\library.db` and user themes at `%APPDATA%\sholto\themes`;
+separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 
 ## Repository layout
 
@@ -10,7 +13,7 @@ Separate-speaker master routing (`PipeWireRouter`) is Linux/PipeWire only.
 
 | Project | Role |
 |---|---|
-| `src/Sholto.Host` | The exe (`Exe`, assembly `Sholto.dll`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s build everything; `SholtoOptions` registers the options. References every other `src/` project. |
+| `src/Sholto.Host` | The exe (`WinExe`, assembly `Sholto.dll`) and composition root: `Program`, `SholtoStartup`, `AppStackFactory` and the `*StackFactory`s build everything; `SholtoOptions` registers the options. References every other `src/` project. |
 | `src/Sholto.Interface.MainUI` | Avalonia UI **library** (not an exe): `Views/` (`.axaml` + `.axaml.cs`), `ViewModels/`, custom-drawn `Controls/`, `Theming/`, `Themes/`. |
 | `src/Sholto.Data` | The bus: Commands, Queries, Events, `IAppThread`, `IFrameClock`. References nothing. |
 | `src/Sholto.App` | Headless core: decks (`DeckSession`), command handlers, mixer, Glance search, cue routing; the per-area `*Options` (`ScratchOptions`, `MagnetismOptions`, `GlanceOptions`). |
@@ -203,7 +206,7 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 
 ## Keep the README and docs in sync
 
-`README.md` is a short landing page that sells Sholto to a **non-technical Linux user**:
+`README.md` is a short landing page that sells Sholto to a **non-technical Linux or Windows user**:
 hero image, install steps, feature pictures with one-line captions, licence, links. The
 detail lives in `docs/`: the full feature list in `docs/features.md`, install and
 dependencies in `docs/install.md`, the on-screen guide and keyboard table in
@@ -293,10 +296,11 @@ one or two lines, no class or file names. Internal-only refactors don't get a li
 4. **Merge back:** merge `main` into `develop`, delete `release/vX.Y.Z`.
 5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
 
-`.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file
-linux-x64 build (README + LICENSE + THIRD-PARTY-NOTICES + docs/license.md + install-deps.sh,
-sholto-deps.sh, get-sholto.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a version-less alias
-(`sholto-linux-x64.tar.gz`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
+`.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file build per
+platform: linux-x64 (README + LICENSE + THIRD-PARTY-NOTICES + docs/license.md + install-deps.sh,
+sholto-deps.sh, get-sholto.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`) and win-x64 (the same docs +
+install-deps.ps1, sholto-deps.ps1, get-sholto.ps1 into `sholto-vX.Y.Z-windows-x64.zip`), each also as a
+version-less alias (`sholto-linux-x64.tar.gz`, `sholto-windows-x64.zip`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
 body, and creates the GitHub Release with both archives attached. If the section is missing it warns
 and falls back to GitHub's auto-generated commit list.
 

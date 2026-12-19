@@ -6,11 +6,11 @@ using Sholto.Data;
 namespace Sholto.Host;
 
 /// <summary>Constructs the mapping registry, the controller sound card and the MIDI
-/// manager, in that order. The MIDI manager opens its ports through <paramref name="opener"/>.</summary>
-public sealed class ControllerStackFactory(ILogFactory logs, IMidiPortOpener opener) : IControllerStackFactory
+/// manager, in that order. The MIDI manager gets the opener for this OS from <paramref name="openers"/>.</summary>
+public sealed class ControllerStackFactory(ILogFactory logs, IMidiPortOpenerFactory openers) : IControllerStackFactory
 {
     private readonly ILogFactory _logs = logs;
-    private readonly IMidiPortOpener _opener = opener;
+    private readonly IMidiPortOpenerFactory _openers = openers;
 
     public ControllerStack Build(ControllerMappingsOptions options)
     {
@@ -19,7 +19,7 @@ public sealed class ControllerStackFactory(ILogFactory logs, IMidiPortOpener ope
         // tell the controller's own sound card apart from ordinary speakers.
         var soundCard = new ControllerSoundCard(mappingRegistry.Mappings.SelectMany(m => m.AudioDeviceNameMatches).ToList());
 
-        var midi = new MidiManager(mappingRegistry, _opener, _logs)
+        var midi = new MidiManager(mappingRegistry, _openers.Create(), _logs)
         {
             LogAllMessages = Environment.GetEnvironmentVariable("SHOLTO_MIDI_LOG") == "1",
         };

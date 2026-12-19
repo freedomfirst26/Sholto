@@ -107,8 +107,8 @@ public sealed class AppStackFactory : IAppStackFactory
         var cpuMonitor = new ResourceMonitor(resourceSampler, new ResourceLevelClassifier(options.Resources), bus, appThread,
             TimeProvider.System, options.Resources);
         // The NVIDIA GPU's load for the system report (not the top bar), through NVML; no driver, no row.
-        IGpuSource gpuSource = OperatingSystem.IsLinux()
-            ? new NvmlGpuSource(new NvmlLibrary("libnvidia-ml.so.1"))
+        IGpuSource gpuSource = OperatingSystem.IsLinux() || OperatingSystem.IsWindows()
+            ? new NvmlGpuSource(new NvmlLibrary(OperatingSystem.IsWindows() ? "nvml.dll" : "libnvidia-ml.so.1"))
             : new NullGpuSource();
         var gpuMonitor = new GpuMonitor(gpuSource, stack.ToolStack.StemDevice, bus, appThread, TimeProvider.System, options.Resources);
         IResourceMonitor resourceMonitor = new CompositeResourceMonitor([cpuMonitor, gpuMonitor]);
@@ -146,7 +146,7 @@ public sealed class AppStackFactory : IAppStackFactory
         var entities = new LiveEntities(bus, bus, bus, bus, frameClock, appThread, iconFactory, logs);
         return new AppStack(entities, entities, stack, options,
             coreFactory, lifecycleFactory, new LifecyclePromptsFactory(bus, bus, appThread, logs),
-            new ThemeStackFactory(logs), new ControllerStackFactory(logs, new AlsaRawMidiOpener(logs)),
+            new ThemeStackFactory(logs), new ControllerStackFactory(logs, new MidiPortOpenerFactory(options.WinMmMidi, TimeProvider.System, logs)),
             new InputStackFactory(bus, bus, bus, bus, bus, new CommandHandlersFactory(appThread, bus, hintCounter, options.Glance, logs, options.BeatJump, mixRecording), new PerformanceFactory(logs, bus),
                 new ControllerInputFactory(), new KeyboardInputFactory()),
             masterCueOutput, mixRecording, resourceMonitor, xrunMonitor, frameClock, appThread, bus, new TrayFactory(iconFactory, logs), logs);

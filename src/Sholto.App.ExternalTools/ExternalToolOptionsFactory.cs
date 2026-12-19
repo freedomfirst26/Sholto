@@ -5,8 +5,9 @@ namespace Sholto.App.ExternalTools;
 /// overrides on top of them.
 ///
 /// Split out so the options type is a plain value: a POCO that carries settings and
-/// decides nothing. Knowing what a Linux box looks like and which environment
-/// variables may override it is a separate job from being the settings — and it is a job that happens exactly once,
+/// decides nothing. Knowing what a Linux box looks like, what a Windows box looks
+/// like, which one we are on, and which environment variables may override it, is a
+/// separate job from being the settings — and it is a job that happens exactly once,
 /// at the composition root.
 /// </summary>
 public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : IExternalToolOptionsFactory
@@ -40,14 +41,15 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
             SearchDirectories = toolPath is null
                 ? defaults.SearchDirectories
                 : new[] { toolPath }.Concat(defaults.SearchDirectories).ToList(),
+            ExecutableSuffix = defaults.ExecutableSuffix,
             CacheRoot = cacheRoot ?? defaults.CacheRoot,
             Tools = defaults.Tools,
         };
     }
 
-    /// <summary>Defaults for the platform this process is running on (Linux).</summary>
+    /// <summary>Defaults for the platform this process is actually running on.</summary>
     public ExternalToolOptions ForCurrentPlatform() =>
-        Linux();
+        OperatingSystem.IsWindows() ? Windows() : Linux();
 
     /// <summary>Search order: <c>~/.local/bin</c>, <c>/usr/local/bin</c>, <c>/usr/bin</c>,
     /// then <c>PATH</c>. <c>sholto-deps.sh</c>'s <c>deps_find_binary</c> mirrors this
@@ -61,6 +63,21 @@ public sealed class ExternalToolOptionsFactory(IExternalToolCatalog catalog) : I
             "/usr/local/bin",
             "/usr/bin",
         ],
+        ExecutableSuffix = "",
+        Tools = _catalog.All,
+        CacheRoot = DefaultCacheRoot(),
+    };
+
+    /// <summary>The folder of the running executable first (the stem worker ships beside it), then `%USERPROFILE%\.local\bin`.
+    /// ffmpeg is left to <c>PATH</c>: Windows has no convention of dropping a bare executable into a well-known root.</summary>
+    public ExternalToolOptions Windows() => new()
+    {
+        SearchDirectories =
+        [
+            AppContext.BaseDirectory,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin"),
+        ],
+        ExecutableSuffix = ".exe",
         Tools = _catalog.All,
         CacheRoot = DefaultCacheRoot(),
     };

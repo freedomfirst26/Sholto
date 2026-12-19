@@ -11,6 +11,8 @@ namespace Sholto.App.ExternalTools;
 /// find them, and what to do with each is <see cref="ExternalToolOptions"/> and the
 /// composition root's job, not this type's.
 ///
+/// <para><b>Windows:</b> these are bare names with no <c>.exe</c> suffix.</para>
+///
 /// <para><c>pactl</c> and <c>pw-link</c> are deliberately absent: <c>PipeWireRouter</c>
 /// still runs them through its own private helpers, and folding it into this layer
 /// changes argument quoting on the audio path, so it is a separate follow-up.</para>
