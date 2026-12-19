@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -16,7 +17,8 @@ public sealed class MainViewModelFactory(
     IWaveformStyleViewModel waveformStyle, ILayoutWizardViewModel layoutWizard, ISettingsViewModel settings,
     IFoldersViewModel folders,
     ISystemReportViewModel systemReport, ICollapseToIconSequence faceplateDock, ITrackListViewModel trackList,
-    IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null)
+    IOptions<DropoutDisplayOptions>? dropoutDisplay = null, ISearchColumnWidths? searchColumns = null,
+    ITutorialViewModelFactory? tutorial = null)
     : IMainViewModelFactory
 {
     private readonly IOptions<DropoutDisplayOptions> _dropoutDisplay = dropoutDisplay ?? Options.Create(new DropoutDisplayOptions());
@@ -40,21 +42,28 @@ public sealed class MainViewModelFactory(
     private readonly ICollapseToIconSequence _faceplateDock = faceplateDock;
     private readonly ITrackListViewModel _trackList = trackList;
     private readonly ISearchColumnWidths? _searchColumns = searchColumns;
+    private readonly ITutorialViewModelFactory? _tutorial = tutorial;
 
-    /// <summary>Call once: the handed-in view models are wired by each call.</summary>
-    public MainViewModel Create() => new(
-        _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
-        _waveformStyle, _layoutWizard, _settings, _folders, _trackList,
-        new ToastViewModel(_appThread, new ToastDelay()),
-        new MixRecordingViewModel(_sender, _subscriber),
-        new ResourcesViewModel(_subscriber),
-        new DropoutViewModel(_subscriber, _appThread, TimeProvider.System, _dropoutDisplay),
-        new TrackActionsCoordinator(_overlays, _trackActions),
-        new SystemReportCoordinator(_systemReport),
-        new FaceplateGuideCoordinator(_faceplateDock),
-        new PhaseMeterViewModel(_subscriber),
-        new VocalClashViewModel(_subscriber))
+    /// <summary>Call once: the handed-in view models are wired by each call. The tour, when a factory is given, watches
+    /// the same search, decks and faceplate coordinator the window shows.</summary>
+    public MainViewModel Create()
     {
-        SearchColumns = _searchColumns,
-    };
+        var faceplate = new FaceplateGuideCoordinator(_faceplateDock);
+        return new(
+            _themes, _rows, _sender, _subscriber, _glance, _loadFeedback, _outputPicker, _deck1, _deck2,
+            _waveformStyle, _layoutWizard, _settings, _folders, _trackList,
+            new ToastViewModel(_appThread, new ToastDelay()),
+            new MixRecordingViewModel(_sender, _subscriber),
+            new ResourcesViewModel(_subscriber),
+            new DropoutViewModel(_subscriber, _appThread, TimeProvider.System, _dropoutDisplay),
+            new TrackActionsCoordinator(_overlays, _trackActions),
+            new SystemReportCoordinator(_systemReport),
+            faceplate,
+            new PhaseMeterViewModel(_subscriber),
+            new VocalClashViewModel(_subscriber))
+        {
+            SearchColumns = _searchColumns,
+            Tutorial = _tutorial?.Create(new TutorialStage(_glance, _deck1, _deck2, faceplate, new FaceplateStepDriverFactory())),
+        };
+    }
 }
