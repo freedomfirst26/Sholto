@@ -82,7 +82,9 @@ public sealed class SystemReportViewModel : ISystemReportViewModel, IEventHandle
     /// <summary>Asks the App for the audio callback's timing so far; close and reopen the report to refresh it.</summary>
     private void ReadAudioTiming()
     {
-        _audio = _asker.Ask<GetAudioTiming, AudioTimingReading>(new GetAudioTiming());
+        var reading = _asker.Ask<GetAudioTiming, AudioTimingReading>(new GetAudioTiming());
+        if (reading == _audio) return;
+        _audio = reading;
         Notify(nameof(HasAudioTiming));
         Notify(nameof(AudioTimingHasMisses));
         Notify(nameof(AudioTimingClean));
