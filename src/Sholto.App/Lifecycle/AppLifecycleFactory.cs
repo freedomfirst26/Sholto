@@ -91,6 +91,6 @@ public sealed class AppLifecycleFactory(
                 core.Library, _database, _appThread, _publisher, _musicOverride, _analysisOverride, _legacyAnalysisRoot,
                 _logs.Create("Library"), _logs.Create("Folders")),
             new OutputDeviceChooser(_outputEnumerator, audio, controllerSoundCard, _outputDevicePreference, _appThread, _publisher, _logs.Create("")),
-            audio, _systemCheck, _appThread, _publisher);
+            audio, _systemCheck, _appThread, _publisher, _logs.Create(""));
     }
 }

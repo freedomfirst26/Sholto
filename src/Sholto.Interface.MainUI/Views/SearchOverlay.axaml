@@ -7,6 +7,7 @@
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:controls="using:Sholto.Interface.MainUI.Controls"
              xmlns:chips="using:Sholto.Interface.MainUI.Controls.Chips"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
              x:Class="Sholto.Interface.MainUI.Views.SearchOverlay"
              x:DataType="vm:MainViewModel"
              IsVisible="{Binding IsSearchOpen}"
@@ -575,7 +576,7 @@
                 <!-- Header strip: the two decks, wide. A click on a deck loads the highlighted song there. -->
                 <Border Grid.Row="0" Background="{DynamicResource SholtoSurface}"
                         BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,0,0,1"
-                        Padding="11,10" DataContext="{Binding Glance.Header}" x:DataType="glance:IGlanceHeaderViewModel">
+                        Padding="11,10" guide:GuideTarget.Id="search.slots" DataContext="{Binding Glance.Header}" x:DataType="glance:IGlanceHeaderViewModel">
                     <ItemsControl ItemsSource="{Binding Slots}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
@@ -690,7 +691,8 @@
 
                 <!-- Query row: the box plus what the query was understood as. -->
                 <Border Grid.Row="1" Padding="12,8" BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,0,0,1">
-                    <Border Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
+                    <Border guide:GuideTarget.Id="search.query"
+                            Background="{DynamicResource SholtoBgDeep}" BorderBrush="{DynamicResource SholtoBorder}"
                             BorderThickness="1" CornerRadius="6" Padding="10,0">
                         <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
                             <TextBlock Grid.Column="0" Text="🔍" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0"
@@ -756,7 +758,7 @@
                         <Grid RowDefinitions="Auto,*">
                         <!-- New crate / new tag from the "+" beside a heading: the name field opens above the list. -->
                         <v:NewNameField x:Name="RailNameField" Grid.Row="0" DataContext="{Binding Glance.NewName}" IsVisible="{Binding IsOpen}"/>
-                        <ListBox x:Name="RailList" Grid.Row="1" Classes="rail" Background="Transparent" BorderThickness="0"
+                        <ListBox x:Name="RailList" guide:GuideTarget.Id="search.rail" Grid.Row="1" Classes="rail" Background="Transparent" BorderThickness="0"
                                  Focusable="False" Padding="0,6" SelectionChanged="OnRailSelectionChanged">
                             <ListBox.DataTemplates>
                                 <DataTemplate DataType="glance:GlanceRailHeader" x:DataType="glance:GlanceRailHeader">
@@ -1016,7 +1018,7 @@
 
                         <!-- The table is a virtualised ListBox filling its row: it is its own scroller, so only the
                              visible rows exist however many tracks the library has. -->
-                        <ListBox x:Name="ResultsList" Grid.Row="1" Classes="table"
+                        <ListBox x:Name="ResultsList" guide:GuideTarget.Id="search.results" Grid.Row="1" Classes="table"
                                  Background="Transparent" BorderThickness="0" Focusable="False" Padding="0"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  SelectionChanged="OnResultsSelectionChanged"

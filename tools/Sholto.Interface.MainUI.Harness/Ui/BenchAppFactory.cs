@@ -13,6 +13,7 @@ using Sholto.Interface.Faceplate.Devices.DdjFlx4;
 using Sholto.Interface.Faceplate.Model;
 using Sholto.Interface.Faceplate.Views;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -70,6 +71,8 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(options.WaveformStyle).Create(), sender);
         var themeViewModel = new ThemeViewModel(themeContext, themeCatalog, sender, _logs);
         var overlays = new OverlayViewModelFactory(tagRecency, asker, sender, subscriber, appThread);
+        var tour = new TutorialViewModelFactory(new TutorialScriptLoader(new TutorialScriptFactory()), sender, asker,
+            subscriber, appThread, uiClock, motion, options.Tutorial, options.Guide, new TourMenuViewModelFactory());
         var vm = new MainViewModelFactory(
             themeViewModel,
             overlays,
@@ -93,7 +96,7 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new CollapseToIconSequenceFactory(uiClock, motion)
                 .Create(new CollapseToIconOptions("faceplate", Slowed(new CollapseToIconTimingsFactory().Standard())),
                     new HintPolicyFactory(asker, sender, _logs).Always()),
-            new TrackListViewModel(sender, subscriber)).Create();
+            new TrackListViewModel(sender, subscriber), tutorial: tour).Create();
 
         var device = new DdjFlx4Faceplate();
         var overlay = new FaceplateOverlayFactory(new FaceplateDocLoader(), sender, subscriber).Create(device);

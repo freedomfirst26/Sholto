@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Options;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
+using Sholto.Interface.MainUI.Controls.Guide;
 using Sholto.Interface.MainUI.Controls.Knob;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Data;
@@ -12,6 +14,7 @@ using Sholto.App;
 using Sholto.App.Decks;
 using Sholto.Interface.MainUI.Controls.WaveformStyles;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 using Sholto.Interface.MainUI.Views;
@@ -48,8 +51,12 @@ public sealed class LiveEntities(
     IFrameClock clock,
     IAppThread appThread,
     IAppIconFactory iconFactory,
+    IOptions<TutorialOptions> tutorial,
+    IOptions<GuideOptions> guide,
     ILogFactory logs) : ISholtoEntities, ILiveEntitySeeds
 {
+    private readonly IOptions<TutorialOptions> _tutorial = tutorial;
+    private readonly IOptions<GuideOptions> _guide = guide;
     private readonly ILogFactory _logs = logs;
     private readonly ICommandSender _sender = sender;
     private readonly IQueryAsker _asker = asker;
@@ -126,6 +133,8 @@ public sealed class LiveEntities(
             new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
             new HintPolicyFactory(_asker, _sender, _logs).FirstDismissals("faceplate", 3));
         var overlays = new OverlayViewModelFactory(l.TagRecency, _asker, _sender, _subscriber, _appThread);
+        var tour = new TutorialViewModelFactory(new TutorialScriptLoader(new TutorialScriptFactory()), _sender, _asker,
+            _subscriber, _appThread, _clock, motion, _tutorial, _guide, new TourMenuViewModelFactory());
         return new MainViewModelFactory(
             themes,
             overlays,
@@ -141,7 +150,7 @@ public sealed class LiveEntities(
             new SystemReportViewModel(_subscriber, _asker),
             faceplateDock,
             new TrackListViewModel(_sender, _subscriber), l.DropoutDisplay,
-            new SearchColumnWidths(l.SearchColumns)).Create();
+            new SearchColumnWidths(l.SearchColumns), tutorial: tour).Create();
     }
 
     public IKeyboard CreateKeyboard() => Window;

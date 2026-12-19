@@ -18,6 +18,8 @@ public class CommandHandlersFactoryTests
             registry, bus, rig.Core, cue, new InspectMode(bus), rig.Platter, new Sholto.App.Lifecycle.NullAppLifecycle());
         // BEAT SYNC is registered by the host's input stack (it needs the performance stack's magnet), not by the factory above.
         registry.Register<SyncDeck>(new Sholto.App.Performance.SyncCommandHandler(new F9FakeMagnetSnap()));
+        // Tour progress is saved by the App's progress store, which the host registers on the bus, not the factory above.
+        registry.Register<SaveTutorialProgress>(new NullTutorialProgressSaver());
         return (registry, bus);
     }
 
@@ -40,7 +42,7 @@ public class CommandHandlersFactoryTests
         var commands = typeof(ICommand).Assembly.GetTypes()
             .Where(t => t.IsValueType && typeof(ICommand).IsAssignableFrom(t))
             .ToHashSet();
-        Assert.Equal(80, commands.Count);
+        Assert.Equal(81, commands.Count);
         Assert.Equal(commands, registry.Registered);
     }
 

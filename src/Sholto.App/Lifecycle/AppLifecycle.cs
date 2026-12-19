@@ -45,7 +45,8 @@ public sealed class AppLifecycle(
     IAudioOutput audioOutput,
     SystemCheck systemCheck,
     IAppThread appThread,
-    IEventPublisher publisher) : IAppLifecycle
+    IEventPublisher publisher,
+    ILog log) : IAppLifecycle
 {
     private readonly ILibraryDatabase _database = database;
     private readonly ILibrarySession _library = library;
@@ -60,6 +61,7 @@ public sealed class AppLifecycle(
     private readonly SystemCheck _systemCheck = systemCheck;
     private readonly IAppThread _appThread = appThread;
     private readonly IEventPublisher _publisher = publisher;
+    private readonly ILog _log = log;
     // Completed once the startup folders question is settled (answered, cancelled, or never needed), so the output
     // device picker is never open at the same time as the Folders panel.
     private readonly TaskCompletionSource _foldersSettled = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -90,7 +92,23 @@ public sealed class AppLifecycle(
 
         // Pick audio output device (ask the user on first run or if the saved device is gone), once the folders
         // question is settled.
-        _ = _outputDevice.StartAudioAsync(_foldersSettled.Task);
+        _ = SettleStartupAsync();
+    }
+
+    // The startup questions are over once audio has started (or failed to): tell the interfaces, once, on the
+    // app thread, whether or not it worked.
+    private async Task SettleStartupAsync()
+    {
+        try
+        {
+            await _outputDevice.StartAudioAsync(_foldersSettled.Task);
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"starting audio failed: {ex.Message}");
+        }
+
+        await _appThread.InvokeAsync(() => _publisher.Publish(new StartupSettled()));
     }
 
     public void Stop()

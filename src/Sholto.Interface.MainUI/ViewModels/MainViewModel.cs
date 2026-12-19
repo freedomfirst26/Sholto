@@ -5,6 +5,7 @@ using Sholto.Data;
 using Sholto.Interface.MainUI.Controls.CollapseToIcon;
 using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Theming;
+using Sholto.Interface.MainUI.Tutorial;
 using Sholto.Interface.MainUI.ViewModels.Glance;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -297,13 +298,14 @@ public sealed class MainViewModel :
     public IFoldersViewModel Folders { get; }
 
     /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
-    /// picker, system report, layout wizard, settings, folders, track actions. The tag editor and crate picker are
-    /// built lazily with the library, so they are skipped until then. Built on each read.</summary>
+    /// picker, system report, layout wizard, settings, folders, track actions, and last the tour menu when there is a
+    /// tour. The tag editor and crate picker are built lazily with the library, so they are skipped until then. Built
+    /// on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(8) { OutputPicker };
+            var modals = new List<IModal>(9) { OutputPicker };
             if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
@@ -311,8 +313,64 @@ public sealed class MainViewModel :
             modals.Add(Settings);
             modals.Add(Folders);
             modals.Add(TrackActions);
+            if (Tutorial is not null) modals.Add(Tutorial.Menu);
             return modals;
         }
+    }
+
+    // ---- The first-run tour ------------------------------------------------------
+
+    private readonly ITutorialViewModel? _tutorial;
+
+    /// <summary>The tour; null when the host builds none. Setting it wires <see cref="ShowGuide"/> and
+    /// <see cref="IsGuideBlocked"/> to the tour and to every modal.</summary>
+    public ITutorialViewModel? Tutorial
+    {
+        get => _tutorial;
+        init
+        {
+            _tutorial = value;
+            WireTutorial();
+        }
+    }
+
+    /// <summary>A modal is open, so the guide layer hides and keys go to the modal. The Faceplate is not a modal and
+    /// does not block.</summary>
+    public bool IsGuideBlocked => Modals.Any(modal => modal.IsOpen);
+
+    /// <summary>A tour step is on screen and nothing covers it.</summary>
+    public bool ShowGuide => Tutorial is { IsShowing: true } && !IsGuideBlocked;
+
+    private readonly HashSet<IModal> _guideWatchedModals = new(ReferenceEqualityComparer.Instance);
+
+    private void WireTutorial()
+    {
+        if (_tutorial is null) return;
+        _tutorial.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ITutorialViewModel.IsShowing)) NotifyGuide();
+        };
+        // The tag editor and crate picker appear with the library; watch them once they exist.
+        _trackActions.PropertyChanged += (_, _) => WatchGuideModals();
+        WatchGuideModals();
+    }
+
+    private void WatchGuideModals()
+    {
+        foreach (var modal in Modals)
+        {
+            if (!_guideWatchedModals.Add(modal)) continue;
+            modal.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(IModal.IsOpen)) NotifyGuide();
+            };
+        }
+    }
+
+    private void NotifyGuide()
+    {
+        Notify(nameof(IsGuideBlocked));
+        Notify(nameof(ShowGuide));
     }
 
     public void OpenSettings() => Settings.Open();

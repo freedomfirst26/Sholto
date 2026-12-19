@@ -6,6 +6,7 @@
         xmlns:fp="using:Sholto.Interface.Faceplate.Views"
         xmlns:cti="using:Sholto.Interface.MainUI.Controls.CollapseToIcon"
         xmlns:modal="using:Sholto.Interface.MainUI.Controls.Modal"
+        xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
         xmlns:media="using:Avalonia.Media"
         x:Class="Sholto.Interface.MainUI.Views.MainWindow"
         Title="Sholto"
@@ -36,6 +37,7 @@
         <!-- Resources dot: CPU and memory headroom. Green fine, amber busy or low memory, red nearly out. Hidden until
              the App reports a reading (Linux only today); the hover shows the numbers; a click opens the System Report. Sits right beside the controller dot. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                guide:GuideTarget.Id="topbar.resources"
                 CornerRadius="10" Padding="8,3" Cursor="Hand"
                 PointerPressed="OnStatusDotPressed"
                 IsVisible="{Binding ResourceHealth.IsAvailable}"
@@ -61,6 +63,7 @@
              reconnect supervisor keeps retrying; if it stays red, the device is
              fully gone and needs an unplug/replug. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                guide:GuideTarget.Id="topbar.health"
                 CornerRadius="10" Padding="8,3" Cursor="Hand"
                 ToolTip.Tip="Click for the system report"
                 Classes.degraded="{Binding SystemDegraded}"
@@ -115,6 +118,7 @@
         <!-- Dropout indicator: a grey bolt while the audio is clean; lit red for a moment when it tears, with the last
              minute's count beside it. The hover gives the count and the time of the last one. -->
         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                guide:GuideTarget.Id="topbar.dropouts"
                 CornerRadius="10" Padding="8,3" Background="Transparent"
                 Classes.flash="{Binding Dropouts.IsFlashing}"
                 Classes.recent="{Binding Dropouts.HasRecent}"
@@ -136,7 +140,7 @@
              MixRecordingChanged; the click only asks the App to start or stop. -->
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6"
                     VerticalAlignment="Center" Margin="0,0,12,0">
-            <Button x:Name="RecordMixButton" Command="{Binding MixRecording.Toggle}"
+            <Button x:Name="RecordMixButton" guide:GuideTarget.Id="topbar.record" Command="{Binding MixRecording.Toggle}"
                     Classes.recording="{Binding MixRecording.IsRecording}"
                     Background="Transparent" BorderThickness="0" Padding="2"
                     Cursor="Hand" ToolTip.Tip="Record the mix" VerticalAlignment="Center">
@@ -162,7 +166,7 @@
              deliberately no keyboard shortcut. A mini controller, white outline (a
              stroke, no fill) so it reads as chrome rather than competing with the
              amber the guide itself uses. -->
-        <Button x:Name="FaceplateButton" ClipToBounds="False" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+        <Button x:Name="FaceplateButton" guide:GuideTarget.Id="topbar.faceplate" ClipToBounds="False" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0"
                 Background="Transparent" BorderThickness="0" Padding="0"
                 Cursor="Hand" ToolTip.Tip="Controller guide"
                 Click="OnFaceplateButtonClick">
@@ -196,7 +200,8 @@
         </Button>
         <Menu Background="Transparent"
               Foreground="{DynamicResource SholtoTextBright}">
-            <MenuItem Header="Settings">
+            <MenuItem Header="Settings" guide:GuideTarget.Id="topbar.settings">
+                <MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>
                 <MenuItem Header="Theme" x:Name="ThemesMenu"/>
                 <MenuItem Header="Folders…" Click="OnFoldersClick"/>
                 <MenuItem Header="Output device…" Click="OnOutputDeviceClick"/>
@@ -221,13 +226,13 @@
                                IsVisible="{Binding !$parent[Grid].DataContext.ShowTrackListEmpty}"/>
 
             <!-- Column header -->
-            <Grid Name="ColumnHeaders" Grid.Row="1" IsVisible="{Binding !ShowTrackListEmpty}"
+            <Grid Name="ColumnHeaders" guide:GuideTarget.Id="library.headers" Grid.Row="1" IsVisible="{Binding !ShowTrackListEmpty}"
                   ColumnDefinitions="22,80,50,240,*,150,80,80,80,104"
                   Background="{DynamicResource SholtoSurfaceRaised}">
-                <TextBlock Grid.Column="1" Text="ANALYZED"
+                <TextBlock Grid.Column="1" Text="ANALYZED" guide:GuideTarget.Id="library.col.analysed"
                            Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Text="TAGS"
+                <TextBlock Grid.Column="2" Text="TAGS" guide:GuideTarget.Id="library.col.tags"
                            Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
@@ -255,7 +260,7 @@
                     <TextBlock Text="{Binding TrackList.BpmSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
-                            Margin="8,8" VerticalAlignment="Center" Tag="Key"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Key" guide:GuideTarget.Id="library.col.key"
                             ToolTip.Tip="Sort by key" PointerPressed="OnColumnHeaderPressed">
                     <TextBlock Text="KEY" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
                     <TextBlock Text="{Binding TrackList.KeySortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
@@ -267,7 +272,7 @@
                     <TextBlock Text="{Binding TrackList.TimeSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="4" Background="Transparent" Cursor="Hand"
-                            Margin="8,8" VerticalAlignment="Center" Tag="Rating"
+                            Margin="8,8" VerticalAlignment="Center" Tag="Rating" guide:GuideTarget.Id="library.col.rating"
                             ToolTip.Tip="Sort by rating" PointerPressed="OnColumnHeaderPressed">
                     <TextBlock Text="RATING" Foreground="{DynamicResource SholtoTextMuted}" FontWeight="Bold" FontSize="11"/>
                     <TextBlock Text="{Binding TrackList.RatingSortMark}" Foreground="{DynamicResource SholtoAccent}" FontSize="9" VerticalAlignment="Center"/>
@@ -309,6 +314,7 @@
 
             <ListBox Grid.Row="2"
                      Name="TrackList"
+                     guide:GuideTarget.Id="library.list"
                      ItemsSource="{Binding Tracks}"
                      SelectedIndex="{Binding SelectedTrackIndex, Mode=TwoWay}"
                      SelectionChanged="OnTrackSelectionChanged"
@@ -575,19 +581,20 @@
             </Border.Background>
         </Border>
 
-        <v:DeckView Grid.Row="2" DataContext="{Binding Deck1}"/>
-        <v:DeckView Grid.Row="4" DataContext="{Binding Deck2}"/>
+        <v:DeckView Grid.Row="2" guide:GuideTarget.Deck="0" DataContext="{Binding Deck1}"/>
+        <v:DeckView Grid.Row="4" guide:GuideTarget.Deck="1" DataContext="{Binding Deck2}"/>
 
         <!-- The sync strip between the decks: the chain (off, open when the tempos match, closed on a green disc when
              locked), the phase meter (a beat counter per deck and the offset gauge) and the offset in ms. The columns
              are symmetric so the gauge centre lands on the window centre, which is where both waveforms draw their playhead. -->
-        <Border x:Name="SyncStrip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
+        <Border x:Name="SyncStrip" guide:GuideTarget.Id="sync.strip" Grid.Row="3" Background="{DynamicResource SholtoBgDeep}"
                 BorderBrush="{DynamicResource SholtoBorder}" BorderThickness="0,1">
             <Grid ColumnDefinitions="*,360,*" IsVisible="{Binding PhaseMeter.ShowMeter}">
                 <Border Grid.Column="0" Width="22" Height="22"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
                         RenderTransformOrigin="50%,50%"
                         Classes="magnet"
+                        guide:GuideTarget.Id="sync.magnet"
                         Classes.shown="{Binding IsMagnetShown}"
                         Classes.locked="{Binding IsMagnetLocked}">
                     <Border.Styles>
@@ -643,7 +650,7 @@
                         </Panel>
                     </Panel>
                 </Border>
-                <pm:PhaseMeterControl Grid.Column="1" Width="360" Height="28" VerticalAlignment="Center"
+                <pm:PhaseMeterControl Grid.Column="1" guide:GuideTarget.Id="sync.phase" Width="360" Height="28" VerticalAlignment="Center"
                                       DataContext="{Binding PhaseMeter}"
                                       Deck1BeatInBar="{Binding Deck1BeatInBar}" Deck1BeatsPerBar="{Binding Deck1BeatsPerBar}"
                                       Deck2BeatInBar="{Binding Deck2BeatInBar}" Deck2BeatsPerBar="{Binding Deck2BeatsPerBar}"
@@ -660,7 +667,7 @@
                                FontSize="11" Foreground="{DynamicResource SholtoTextMuted}"/>
                     <!-- The vocal-clash badge: an icon first, then the words; the full sentence is the tooltip. Amber ahead,
                          red when soon (1 Hz pulse) or under way (2 Hz pulse), hollow when a vocal is muted, grey with no vocal map. -->
-                    <Border x:Name="VocalClashBadge" Width="228" Height="26" CornerRadius="13" Margin="14,0,0,0"
+                    <Border x:Name="VocalClashBadge" guide:GuideTarget.Id="sync.clash" Width="228" Height="26" CornerRadius="13" Margin="14,0,0,0"
                             VerticalAlignment="Center" Padding="8,0" BorderThickness="2"
                             DataContext="{Binding VocalClash}" IsVisible="{Binding IsShown}"
                             ToolTip.Tip="{Binding Tooltip}"
@@ -780,6 +787,10 @@
     <modal:ModalShell Modal="{Binding OutputPicker}" IsBodyFlush="True">
         <modal:ModalShell.Body><v:OutputPickerOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
+    <!-- Settings ▸ Tour… (F1), and the welcome at first start: the tour's chapters, resume and replay. -->
+    <modal:ModalShell Modal="{Binding Tutorial.Menu}">
+        <modal:ModalShell.Body><v:TourMenuOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
 
     <!-- The load warning outside the overlay, so a controller LOAD onto a playing deck still shows it. -->
     <Border IsVisible="{Binding ShowLoadWarning}"
@@ -802,5 +813,12 @@
         <TextBlock Text="{Binding Toast}" FontSize="14" FontWeight="SemiBold"
                    Foreground="{DynamicResource SholtoTextBright}"/>
     </Border>
+
+    <!-- The tour's spotlight, pointer and card. The LAST child, so it paints over everything; hidden while any modal
+         is open (ShowGuide). A child of a hidden parent never gets an IsVisible change of its own, so the layer binds
+         its OWN IsVisible to the host's, as FaceplateHost's overlay does. -->
+    <Panel x:Name="GuideHost" IsVisible="{Binding ShowGuide}">
+        <v:GuideLayer DataContext="{Binding Tutorial}" IsVisible="{Binding #GuideHost.IsVisible}"/>
+    </Panel>
     </Grid>
 </Window>

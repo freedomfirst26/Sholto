@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:Sholto.Interface.MainUI.Tutorial"
+             x:Class="Sholto.Interface.MainUI.Views.TourMenuOverlay"
+             x:DataType="t:ITourMenuViewModel"
+             Focusable="False">
+
+    <!-- The tour menu's body: one row per chapter. ModalShell supplies the scrim, panel, eyebrow, headline, the
+         Close / Start the tour buttons and the key hint; keys are routed from MainWindow (ModalKeyRouter). The row
+         the arrows reached carries the "highlighted" class (code-behind); a click on a row plays that chapter. -->
+    <UserControl.Styles>
+        <Style Selector="Border.tourRow">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.tourRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SholtoSurfaceRaised}"/>
+        </Style>
+        <Style Selector="ContentPresenter.highlighted > Border.tourRow">
+            <Setter Property="Background" Value="{DynamicResource SholtoAccentBg}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer MaxHeight="440">
+        <ItemsControl x:Name="Rows" ItemsSource="{Binding Chapters}" Margin="4,0">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="t:TourChapterRow">
+                    <Border Classes="tourRow" CornerRadius="6" Padding="12,6" Cursor="Hand"
+                            Tapped="OnRowTapped">
+                        <Grid ColumnDefinitions="Auto,22,*,Auto,Auto">
+                            <!-- Picture first: the chapter's icon, then the essential dot before the title. -->
+                            <Path x:Name="ChapterGlyph" Grid.Column="0"
+                                  Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"
+                                  Fill="{DynamicResource SholtoTextBright}"
+                                  DataContextChanged="OnChapterGlyphContext"/>
+                            <Path x:Name="EssentialGlyph" Grid.Column="1"
+                                  Data="{StaticResource TourEssentialGlyph}"
+                                  Width="8" Height="8" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Fill="{DynamicResource SholtoGuidePointer}"
+                                  IsVisible="{Binding IsEssential}"
+                                  ToolTip.Tip="Part of the essentials"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Title}"
+                                       FontSize="15" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource SholtoTextBright}"/>
+                            <TextBlock Grid.Column="3" Text="{Binding StepCount, StringFormat='{}{0} steps'}"
+                                       FontSize="12" Margin="12,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SholtoTextMuted}"/>
+                            <Path x:Name="StatusGlyph" Grid.Column="4"
+                                  Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                                  DataContextChanged="OnStatusGlyphContext"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</UserControl>

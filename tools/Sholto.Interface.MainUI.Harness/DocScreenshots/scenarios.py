@@ -126,3 +126,29 @@ write("record-mix",a)
 a=[{"action":"scan","dir":LIB},{"action":"controller","on":True}]+apply_theme(hero)
 a+=[{"action":"click","target":"SystemReport"},{"action":"wait","seconds":0.6},shot("system-report")]
 write("system-report",a)
+# The first-run tour's proof shots, 2x unless noted, on base() so both decks are loaded. "Tutorial:…" click targets
+# drive the tour as its menu and cards do; "Tutorial:Step:<id>" plays the step's chapter and presses Next until it shows.
+# Esc on a read step pauses the tour (it takes keys first), so a second Esc then reaches the tuner or search under it.
+# The menu shot is last: finishing chapters leaves the tour in a state the other shots do not want.
+TOUR=json.load(open(f"{HERE}/../../../src/Sholto.Interface.MainUI/Tutorial/tutorial.json"))
+def tour(target): return {"action":"click","target":f"Tutorial:{target}"}
+def tour_finish(chapter):
+    steps=next(c["steps"] for c in TOUR["chapters"] if c["id"]==chapter)
+    return [tour(f"Chapter:{chapter}")]+[tour("Next")]*len(steps)
+esc={"action":"key","key":"Escape"}
+a=base()
+a+=[tour("Welcome"),{"action":"wait","seconds":0.6},shot("tour-welcome"),esc]
+a+=[tour("Step:library.headers"),{"action":"wait","seconds":0.6},shot("tour-library"),shot("tour-1x",1)]
+a+=[tour("Step:load.pick"),{"action":"wait","seconds":0.6},shot("tour-try")]
+a+=[tour("Step:mixing.mute"),{"action":"wait","seconds":0.6},shot("tour-deck2")]
+a+=[tour("Step:settings.keys"),{"action":"wait","seconds":0.6},shot("tour-centred")]
+# The tuner and search are opened by the DJ, not the tour: open them first, then show the step that points inside.
+a+=[{"action":"key","key":"G"},{"action":"wait","seconds":0.6},tour("Step:tuner.half"),{"action":"wait","seconds":0.6},
+    shot("tour-tuner"),esc,esc]
+a+=[{"action":"key","key":"Space"},{"action":"wait","seconds":1.0},tour("Step:search.fit"),{"action":"wait","seconds":0.6},
+    shot("tour-search"),esc,esc]
+# Bare mode: the controller guide open (its button, as controller.open asks), then the step that lights PLAY / PAUSE.
+a+=[{"action":"click","target":"FaceplateButton"},{"action":"wait","seconds":0.6},tour("Step:controller.play"),
+    {"action":"wait","seconds":0.6},shot("tour-controller"),esc]
+a+=tour_finish("screen")+tour_finish("library")+[tour("Menu"),{"action":"wait","seconds":0.6},shot("tour-menu")]
+write("tour",a)
