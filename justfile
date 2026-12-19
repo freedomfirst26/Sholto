@@ -2,7 +2,7 @@ build:
     dotnet build
 
 # Fetch the converted Beat This! weights (81 MB) that beat detection needs, and check their SHA-256.
-# Saved where Sholto looks for them: ~/.local/share/sholto/models (Windows: %LOCALAPPDATA%\sholto\models).
+# Saved where Sholto looks for them: ~/.local/share/sholto/models.
 beat-model:
     #!/usr/bin/env bash
     set -euo pipefail

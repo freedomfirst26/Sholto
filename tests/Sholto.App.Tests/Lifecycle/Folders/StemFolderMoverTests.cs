@@ -25,9 +25,8 @@ public class StemFolderMoverTests : IDisposable
         {
             try
             {
-                if (!OperatingSystem.IsWindows())
-                    foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
-                        File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+                    File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.UserWrite);
                 Directory.Delete(dir, recursive: true);
             }
             catch (IOException) { }
@@ -92,7 +91,6 @@ public class StemFolderMoverTests : IDisposable
         var first = _stems.Add(from, "aaaa");
         var second = _stems.Add(from, "bbbb");
         var unreadable = Path.Combine(second, "htdemucs", "other.wav");
-        if (OperatingSystem.IsWindows()) return;   // Unix permission bits do not exist there
         File.SetUnixFileMode(unreadable, UnixFileMode.None);
         if (CanRead(unreadable)) return;   // running as root: permissions do not bind
         var committed = false;

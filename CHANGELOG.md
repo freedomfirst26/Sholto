@@ -7,6 +7,10 @@ changed at the decks, not which class moved.
 
 ## Unreleased
 
+### Housekeeping
+
+- **Windows builds are withdrawn for now; Sholto supports Linux only.**
+
 ## v1.4.2 — 2026-12-18
 
 ### Added

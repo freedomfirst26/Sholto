@@ -21,9 +21,6 @@ public class SholtoThemeLoaderLogTests
     [Fact]
     public void A_user_theme_named_like_a_bundled_one_is_skipped_with_a_Themes_warning()
     {
-        // The user themes folder is %APPDATA% on Windows, which the test must not write into.
-        if (OperatingSystem.IsWindows()) return;
-
         AvaloniaTestApp.EnsureStarted();
         var theme = new ThemeStackFactory(new RecordingLogFactory()).Build().Catalog.All[0];
         var config = Directory.CreateTempSubdirectory("sholto-theme-log-");

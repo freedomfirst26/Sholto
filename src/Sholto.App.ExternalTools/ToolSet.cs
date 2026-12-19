@@ -25,7 +25,6 @@ public sealed class ToolSet
 {
     private readonly IExternalToolRunner _runner;
     private readonly IReadOnlyDictionary<string, string?> _resolvedPaths;
-    private readonly string _executableSuffix;
     private readonly IExternalToolCatalog _catalog;
     private readonly IRealtimeAudioProbe? _realtimeProbe;
 
@@ -34,7 +33,6 @@ public sealed class ToolSet
         _realtimeProbe = realtimeProbe;
         _runner = runner;
         _catalog = catalog;
-        _executableSuffix = options.ExecutableSuffix;
 
         // The finder is handed in by the composition root (ExternalToolStackFactory);
         // resolving availability happens here, once, so "resolve once" stays true.
@@ -52,14 +50,14 @@ public sealed class ToolSet
         new ConfiguredTool(_runner, _resolvedPaths.GetValueOrDefault(toolName));
 
     /// <summary>The resolved path for <paramref name="toolName"/>, or its bare
-    /// (suffixed) name so the OS resolves it via <c>PATH</c> itself — for the one
+    /// name so the OS resolves it via <c>PATH</c> itself — for the one
     /// tool consumed as a plain string rather than through <see cref="For"/>:
     /// ffmpeg, which <c>FfmpegDecodeStrategy</c> takes directly because it's a
     /// streaming decoder, not run through <see cref="IExternalToolRunner"/>. Mirrors
     /// <c>ExternalToolFinder.LocateOrName</c> without needing a second
     /// finder to get it.</summary>
     public string PathOrName(string toolName) =>
-        _resolvedPaths.GetValueOrDefault(toolName) ?? (toolName + _executableSuffix);
+        _resolvedPaths.GetValueOrDefault(toolName) ?? toolName;
 
     /// <summary>Names the boot-time probe this constructor already ran and reports
     /// its result — built purely by reading <see cref="_resolvedPaths"/>, no finder,
