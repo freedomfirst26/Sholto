@@ -191,6 +191,7 @@ public sealed class EffectResetTests(ITestOutputHelper output)
         Assert.True(MaxAbs(o, 0, 1) < 1f);
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public void Reset_state_cost_is_measured()
     {

@@ -16,6 +16,19 @@ beat-model:
 test:
     dotnet test
 
+# Run one test project by folder name, e.g. just test-project Sholto.App.Audio.Tests
+test-project name:
+    dotnet test tests/{{name}}
+
+# Quick run: no wall-clock Timing tests, and none of the slow Golden / BeatTracking assemblies
+test-fast:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for p in tests/*Tests; do
+        case "$p" in *Golden*|*BeatTracking*) continue;; esac
+        dotnet test "$p" --filter "Category!=Timing"
+    done
+
 run:
     dotnet run --project src/Sholto.Host/Sholto.Host.csproj
 

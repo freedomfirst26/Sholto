@@ -198,6 +198,7 @@ public class MinimapControlTests
         Assert.Equal(Avalonia.Media.Imaging.BitmapInterpolationMode.None, RenderOptions.GetBitmapInterpolationMode(c));
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public void A_resize_frame_costs_the_ui_thread_under_2_ms_and_the_inline_bake_it_replaces_cost_far_more()
     {

@@ -48,4 +48,46 @@ jobs:
         run: dotnet build Sholto.slnx -nologo
 
       - name: Test
-        run: dotnet test Sholto.slnx --no-build --nologo --blame-hang-timeout 5m
+        run: |
+          # Longest assemblies first, so they are not left to the end of the run: MainUI and Audio.Tests take the
+          # longest. Four at a time (the runner has 4 vCPUs). The Timing category (wall-clock tests) runs alone in the next step.
+          mkdir -p TestResults
+          run_one() {
+            name="$1"
+            start=$(date +%s)
+            echo "::notice::start $name at $(date +%T)"
+            set +e
+            dotnet test "tests/$name" --no-build --nologo --blame-hang-timeout 5m \
+              --filter "Category!=Timing" \
+              --logger "trx;LogFileName=$name.trx" --results-directory TestResults \
+              --logger "console;verbosity=minimal" > "TestResults/$name.log" 2>&1
+            code=$?
+            echo "::group::$name (exit $code, $(( $(date +%s) - start )) s)"
+            cat "TestResults/$name.log"
+            echo "::endgroup::"
+            echo "step-timing $name $(( $(date +%s) - start )) s exit $code"
+            exit $code
+          }
+          export -f run_one
+          { printf '%s\n' Sholto.App.Audio.Tests Sholto.Interface.MainUI.Tests
+            ls tests | grep -E '\.(Tests|Golden)$' | grep -vxF -e Sholto.App.Audio.Tests -e Sholto.Interface.MainUI.Tests
+          } | xargs -P 4 -I{} bash -c 'run_one {}'
+
+      # Tests that assert or log wall-clock time run alone, one assembly and one test at a time, so other tests
+      # do not take their CPU.
+      - name: Test (Timing)
+        run: |
+          for name in Sholto.App.Tests Sholto.Interface.MainUI.Tests Sholto.App.Audio.Tests; do
+            dotnet test "tests/$name" --no-build --nologo --blame-hang-timeout 5m \
+              --filter "Category=Timing" \
+              --logger "trx;LogFileName=$name.timing.trx" --results-directory TestResults \
+              -- xUnit.ParallelizeAssembly=false xUnit.ParallelizeTestCollections=false
+          done
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-trx
+          path: TestResults/*.trx
+          if-no-files-found: ignore
