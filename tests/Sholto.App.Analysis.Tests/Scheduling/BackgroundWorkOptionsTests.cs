@@ -15,5 +15,7 @@ public class BackgroundWorkOptionsTests
         Assert.True(options.UseSystemdScope);
         Assert.Equal(1, options.CpuWeight);
         Assert.Equal(1, options.IoWeight);
+        Assert.Equal(1, options.JobCpuWeight);
+        Assert.Equal(1, options.PausedJobCpuRate);
     }
 }
