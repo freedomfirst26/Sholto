@@ -8,6 +8,7 @@ using Sholto.App.Analysis.ToolBoundary;
 using Sholto.Data;
 using Sholto.App.Audio;
 using Sholto.App.Audio.Dropouts;
+using Sholto.App.Audio.Output;
 using Sholto.App.Audio.Recording;
 using Sholto.App.ExternalTools;
 using Sholto.App.Storage;
@@ -135,7 +136,9 @@ public sealed class AppStackFactory : IAppStackFactory
             stack.WaveformStylePreference, stack.BackspinTimePreference, stack.BackspinDistancePreference, stack.LegacyShortlistPreference,
             stack.TrackListPreference, new SavedTrackListCodec(),
             stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, audioPromoter), logs, mixRecorder,
-                options.AudioOutput, timingReporter), [stack.FlacStrategy],
+                options.AudioOutput, timingReporter,
+                new ChannelLayoutCheck(OperatingSystem.IsWindows() ? new WasapiEndpointFormatProbe(new ChannelMaskReader()) : new NoEndpointFormatProbe())),
+                [stack.FlacStrategy],
             stack.PipeWireRouter, stack.DeckFormat, masterCueOutput, stack.ToolStack.Check, appThread, bus,
             // The two environment overrides and the legacy default stem root, read here and nowhere else.
             Environment.GetEnvironmentVariable("SHOLTO_MUSIC_DIR"),

@@ -123,10 +123,10 @@ public sealed class SholtoOptions
         // The one place the SHOLTO_LOOP_* environment overrides are read.
         Loop = Options.Create(new LoopOptionsFactory(Environment.GetEnvironmentVariable, logs).Create());
         AudioTiming = Options.Create(new AudioTimingOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY and SHOLTO_AUDIO_PERIOD_MS are read.
+        // The one place SHOLTO_BACKGROUND_PRIORITY, SHOLTO_AUDIO_PRIORITY, SHOLTO_AUDIO_PERIOD_MS and SHOLTO_AUDIO_SHARE_MODE are read.
         BackgroundWork = Options.Create(new BackgroundWorkOptionsFactory(Environment.GetEnvironmentVariable).Create());
         AudioPriority = Options.Create(new AudioPriorityOptionsFactory(Environment.GetEnvironmentVariable).Create());
-        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable).Create());
+        AudioOutput = Options.Create(new AudioOutputOptionsFactory(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows()).Create());
         AnalysisFolder = Options.Create(new AnalysisFolderOptions());
         FoldersPanel = Options.Create(new FoldersPanelOptions());
         WinMmMidi = Options.Create(new WinMmMidiOptions());
