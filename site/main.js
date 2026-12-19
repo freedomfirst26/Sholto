@@ -17,6 +17,7 @@
     ['Before you install','#faq','faq']
   ];
   var input = document.getElementById('jump'), hits = document.getElementById('hits'), sel = 0, shown = [];
+  if (input && hits) {   // the jump box lives on the home page only
   function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,''); }
   function initials(s){ return norm(s).split(/\s+/).filter(Boolean).map(function(w){return w[0];}).join(''); }
   function render(){
@@ -45,6 +46,7 @@
     var tag = (e.target.tagName||'').toLowerCase();
     if (e.code==='Space' && tag!=='input' && tag!=='textarea' && tag!=='button' && tag!=='summary' && tag!=='a'){ e.preventDefault(); input.focus(); }
   });
+  }
 
 
   // Below-the-fold videos: fetch and play only when scrolled near, never for reduced motion.

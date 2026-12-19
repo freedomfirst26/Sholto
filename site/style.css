@@ -228,3 +228,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 footer a{color:var(--muted)}
 footer .s{font-size:26px}
+
+/* ---------- guide pages (site/*/index.html) ---------- */
+.crumbs{flex:1;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs a{color:var(--mint)}
+.cmpwrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.cmp caption{caption-side:bottom;text-align:left;padding:10px 14px;font-size:13px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid var(--border)}
+.cmp thead th{border-top:0;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cmp tbody th{font-weight:600;color:var(--muted);width:24%}
+footer nav[aria-label="Guides"] a{color:var(--mint)}
+.bar .crumbs+.lk{margin-left:auto}

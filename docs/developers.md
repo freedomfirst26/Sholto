@@ -109,6 +109,12 @@ It rebuilds each track's grid the way a deck does (cached analysis plus any save
 
 Tracks without markers or without a cached analysis are listed as skipped. The yardsticks (tolerances, the warning distance) are in `PhraseMetricsOptions`. The analyser itself is untouched: the command only watches it through `IPhraseSectionObserver`, which the app never sets.
 
+## The website (`site/`)
+
+The static site GitHub Pages serves at https://freedomfirst26.github.io/sholto/ (published by the Pages workflow when a release goes out). `index.html` is the home page; each guide page aimed at a search (`stem-separation-on-linux/`, `ddj-flx4-on-linux/`, `rekordbox-on-linux/`, `sholto-and-mixxx/`) is a folder with its own `index.html` that reuses `style.css`, `main.js` and the files in `assets/` through `../` links. Every page carries Open Graph and Twitter card tags pointing at `assets/social-preview.jpg`; rebuild that card from `pictures/sholto-hero.webp` with `bash tools/site/make-social-preview.sh`. The same image is the one to upload as the GitHub repo's social preview (repo Settings, by hand). A new page goes into `sitemap.xml` too.
+
+Run `python3 site/check.py` before pushing a site change: it checks every page's links, anchors and weight budgets, the link-preview tags, and that the sitemap lists every page.
+
 ## Running tests
 
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.

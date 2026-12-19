@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://freedomfirst26.github.io/sholto/sitemap.xml

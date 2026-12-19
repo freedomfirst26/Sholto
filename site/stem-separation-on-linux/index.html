@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stem separation on Linux: a DJ app with stems built in | Sholto</title>
+<meta name="description" content="Sholto is a free Linux DJ app that splits any track into vocals, instrumental and drums by itself, then lets you mute, solo or fade each stem live. No pre-made stem files, no other app.">
+<link rel="canonical" href="https://freedomfirst26.github.io/sholto/stem-separation-on-linux/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sholto">
+<meta property="og:url" content="https://freedomfirst26.github.io/sholto/stem-separation-on-linux/">
+<meta property="og:title" content="Stem separation on Linux">
+<meta property="og:description" content="Sholto is a free Linux DJ app that splits any track into vocals, instrumental and drums by itself, then lets you mute, solo or fade each stem live. No pre-made stem files, no other app.">
+<meta property="og:image" content="https://freedomfirst26.github.io/sholto/assets/social-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Sholto, the Linux DJ app with stems built in: a deck with its section map, 3-BAND waveform and stem chips">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stem separation on Linux">
+<meta name="twitter:description" content="Sholto is a free Linux DJ app that splits any track into vocals, instrumental and drums by itself, then lets you mute, solo or fade each stem live. No pre-made stem files, no other app.">
+<meta name="twitter:image" content="https://freedomfirst26.github.io/sholto/assets/social-preview.jpg">
+<meta name="twitter:image:alt" content="Sholto, the Linux DJ app with stems built in: a deck with its section map, 3-BAND waveform and stem chips">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@800&family=JetBrains+Mono:wght@500;700&family=Saira+Semi+Condensed:wght@600;700;800&display=swap">
+<meta name="theme-color" content="#0B0412">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Sholto home"><span class="s" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span><span class="name">Sholto</span></a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Stem separation on Linux</span></nav>
+    <a class="lk sm" href="../#install"><span>⤓ <span class="label">Install</span></span></a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="kcs"><span class="kc">SHIFT</span>+<span class="kc">HI</span><span class="kc">MID</span><span class="kc">LOW</span></span> Stems</div>
+        <h1>The Linux DJ app with stems built&nbsp;in</h1>
+        <p class="lede">Sholto splits every track in your library into vocals, instrumental and drums by itself. Drop the vocal, keep the drums, live, on Linux. <em>Free and open source.</em></p>
+        <div class="ctas">
+          <a class="lk" href="../#install"><span>⤓ Install</span></a>
+          <a class="lk ghost" href="https://github.com/freedomfirst26/sholto"><span>Source on GitHub</span></a>
+        </div>
+        <div class="facts" aria-label="At a glance"><span class="kc">64-bit Linux</span><span class="kc">stems built in</span><span class="kc">free, GPL-3.0</span><span class="kc">DDJ-FLX4 optional</span></div>
+      </div>
+      <figure class="shot" style="margin:0">
+        <video autoplay muted loop playsinline width="720" height="280" poster="../assets/stemeq-still.webp" aria-label="Deck 1 with SHIFT held: turning HI fades the vocals out and back, turning LOW fades the drums out and back">
+          <source src="../assets/stemeq.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap">SHIFT + HI fades the vocals, SHIFT + LOW the drums. The chips under the disc dim as the level drops.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <article class="feat" id="how">
+      <div class="fcopy">
+        <h2 class="split">Can I separate stems on Linux while I DJ?</h2>
+        <p>Yes. Load a track in Sholto and it makes the stems itself, in the background, with the htdemucs separation model running inside the app. You do not need stem files made somewhere else, a second program or an internet service. Your music stays on your computer.</p>
+        <p>Once a track is split, its stems are kept on disk (about 175&nbsp;MB per track), so it loads with stems straight away next time.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <video data-lazyplay muted loop playsinline preload="none" width="960" height="236" poster="../assets/stems-still.webp" aria-label="Deck 1: the VOX chip goes hollow, then DRMS, then both come back">
+          <source src="../assets/stems.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap">Mute the vocals, then the drums. Hollow means muted.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feat flip" id="control">
+      <div class="fcopy">
+        <h2 class="split">How do I control the stems?</h2>
+        <p><strong>From the knobs.</strong> On a Pioneer DDJ-FLX4, hold SHIFT and the deck’s EQ knobs become stem faders: HI rides the vocals, MID the instrumental, LOW the drums.</p>
+        <p><strong>From the pads.</strong> SAMPLER pads 1 to 3 mute a stem and pads 5 to 7 solo one.</p>
+        <p>The three chips under each disc, <span class="mono">VOX</span>, <span class="mono">INST</span> and <span class="mono">DRMS</span>, show what you can hear.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="../assets/sholto-faceplate.webp" width="1000" height="625" loading="lazy" alt="The DDJ-FLX4 drawn on screen in Sholto, with a panel explaining the selected control">
+        <figcaption class="cap">The on-screen controller guide explains every button, including the SHIFT combinations.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feat" id="speed">
+      <div class="fcopy">
+        <h2 class="split">How long does separation take?</h2>
+        <p>With an NVIDIA graphics card and the optional GPU pack, a few seconds per track. Without one it runs on the processor and takes from half a minute to a few minutes per track, once.</p>
+        <p>The first time, Sholto downloads Meta’s separation weights (84&nbsp;MB). They are never bundled with Sholto.</p>
+        <h2 class="split" style="margin-top:28px">What else do the stems give me?</h2>
+        <p>A vocal clash warning: when both decks’ vocals are about to sing over each other, the stretch is hatched red on both waveforms and a badge counts the bars down to it.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="../assets/waveform-3band.webp" width="1000" height="242" loading="lazy" alt="A deck in Sholto with its section map above the 3-BAND waveform">
+        <figcaption class="cap">Every deck also gets a section map: INTRO, DROP, BREAK and BUILD, with their length in bars.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feat flip" id="limits">
+      <div class="fcopy">
+        <h2 class="split">What are the limits?</h2>
+        <p>You get three stems to play with: vocals, instrumental (everything else) and drums.</p>
+        <p>It runs on 64-bit Linux only. The one-line installer is for Ubuntu, Mint, Pop!_OS and Debian; on other distributions you can download the release by hand.</p>
+        <p>Like every separation model, htdemucs is not perfect: on a dense mix you can hear a little of the vocal in the instrumental, and the other way round.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="../assets/magnet-snap.webp" width="760" height="431" loading="lazy" alt="Two decks on the same downbeat, with the phase meter centred and the chain closed between the discs">
+        <figcaption class="cap">Two decks locked bar to bar, ready to swap the vocal of one over the drums of the other.</figcaption>
+      </figure>
+    </article>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="panel final">
+        <div style="display:flex;gap:18px;align-items:center"><span class="s" style="font-size:64px" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span><h2>Try it on your own music</h2></div>
+        <a class="lk" href="../#install"><span>⤓ Install on Linux</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="s" aria-hidden="true"><i>S</i><i>S</i><i>S</i></span>
+    <nav aria-label="Guides">
+      <a href="../stem-separation-on-linux/" aria-current="page">Stem separation on Linux</a>
+      <a href="../ddj-flx4-on-linux/">DDJ-FLX4 on Linux</a>
+      <a href="../rekordbox-on-linux/">Rekordbox on Linux</a>
+      <a href="../sholto-and-mixxx/">Sholto and Mixxx</a>
+    </nav>
+    <nav aria-label="Footer">
+      <a href="https://github.com/freedomfirst26/sholto">GitHub</a>
+      <a href="https://github.com/freedomfirst26/sholto/tree/main/docs">The guide</a>
+      <a href="https://github.com/freedomfirst26/sholto/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/freedomfirst26/sholto/blob/main/docs/license.md">Licence</a>
+    </nav>
+    <span style="margin-left:auto">GPL-3.0-or-later · free for everyone. Pioneer, DDJ-FLX4 and rekordbox are trademarks of their owners; Sholto is not made or endorsed by them.</span>
+  </div>
+</footer>
+
+<script src="../main.js" defer></script>
+</body>
+</html>
