@@ -26,6 +26,7 @@ using Sholto.Interface.MainUI.Views;
 
 using Sholto.Interface.MainUI;
 using Sholto.Interface.Controller.Gestures;
+using Sholto.Host.Platform;
 
 namespace Sholto.Host;
 
@@ -48,18 +49,21 @@ public sealed class AppStackFactory : IAppStackFactory
         // The analysis folder, late-bound: it has no root until LibraryFolders settles it at startup, and stems fail
         // closed until then.
         var analysisFolder = new AnalysisFolder();
+        // Every OS choice (scheduling, pausing, confinement, audio priority, resources, endpoint probe) in one place.
+        var kind = OperatingSystem.IsLinux() ? PlatformKind.Linux
+            : OperatingSystem.IsWindows() ? PlatformKind.Windows
+            : PlatformKind.Other;
+        var platform = new PlatformServicesFactory(options.AudioPriority, options.BackgroundWork,
+            Environment.GetEnvironmentVariable, logs).Create(kind);
         // Priority ranking: the audio thread real-time, analysis at idle priority and paused while a deck plays.
-        var linux = OperatingSystem.IsLinux();
-        IThreadScheduling threadScheduling = linux ? new LinuxThreadScheduling() : new NullThreadScheduling();
+        var threadScheduling = platform.ThreadScheduling;
         var backgroundWork = new BackgroundWork(options.BackgroundWork, threadScheduling);
         var playbackActivity = new PlaybackActivity();
         var batchContext = new BatchRunContext();
-        IBackgroundCommandFactory backgroundCommands = new BackgroundCommandFactory(
-            options.BackgroundWork, linux ? new LinuxBackgroundToolProbe(Environment.GetEnvironmentVariable) : new NoBackgroundToolProbe());
+        IBackgroundCommandFactory backgroundCommands = new BackgroundCommandFactory(options.BackgroundWork, platform.ToolProbe);
         var batchPauser = new BatchProcessPauser(playbackActivity, batchContext,
-            linux ? new LinuxProcessTreeSignaller() : new NullProcessTreeSignaller(), options.BackgroundWork, logs.Create("Batch"));
-        var audioPromoter = new AudioThreadPromoter(threadScheduling,
-            linux ? new RtkitRealtimeKit() : new NullRealtimeKit(), options.AudioPriority, logs.Create("AudioPriority"));
+            platform.TreeSignaller, options.BackgroundWork, logs.Create("Batch"));
+        var audioPromoter = platform.AudioPromoter;
         // Beat detection runs in process: the Beat This! network (MIT weights) in src/Sholto.App.BeatTracking.
         var beatTracking = new BeatAnalyzerFactory(new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
             .Create(options.BeatTracker, detectedBeats, batchContext, backgroundWork);
@@ -73,7 +77,8 @@ public sealed class AppStackFactory : IAppStackFactory
                 analysisFolder,
                 logs,
                 backgroundCommands,
-                batchPauser),
+                batchPauser,
+                platform.Confiner),
             new AnalysisStackFactory(keyFactory, beatTempoFitter, options.GridHealth, options.WaveformBands, options.WaveformDetail, options.KeyAnalysis, backgroundWork, logs),
             beatTracking.Analyzer,
             new SholtoStorage(new DatabaseStackFactory(keyFactory, logs), new SholtoDbContextOptionsFactory(), new LibraryBackup(), logs),
@@ -82,7 +87,8 @@ public sealed class AppStackFactory : IAppStackFactory
             backgroundWork,
             batchContext,
             backgroundCommands,
-            logs);
+            logs,
+            platform.Confiner);
         var stack = stackFactory.Build();
         // The one bus: the App side publishes onto it, the interfaces subscribe to it.
         var bus = new DataBus(new ConsoleHandlerFailureSink(logs));
@@ -100,11 +106,9 @@ public sealed class AppStackFactory : IAppStackFactory
         var mixRecording = new MixRecording(mixRecorder, new StereoSampleRingFactory(options.MixRecording),
             new MixRecordingPaths(options.MixRecording), new WavSinkFactory(), new MixRecordingWriterFactory(options.MixRecording),
             bus, frameClock, logs, options.MixRecording);
-        // CPU and memory headroom for the top bar's resources dot. Only Linux can be read today; elsewhere the
-        // null sampler never reports and the dot stays hidden.
-        IResourceSampler resourceSampler = OperatingSystem.IsLinux()
-            ? new ProcResourceSampler("/proc/stat", "/proc/meminfo")
-            : new NullResourceSampler();
+        // CPU and memory headroom for the top bar's resources dot (Linux and Windows); elsewhere the null sampler never
+        // reports and the dot stays hidden.
+        var resourceSampler = platform.ResourceSampler;
         var cpuMonitor = new ResourceMonitor(resourceSampler, new ResourceLevelClassifier(options.Resources), bus, appThread,
             TimeProvider.System, options.Resources);
         // The NVIDIA GPU's load for the system report (not the top bar), through NVML; no driver, no row.
@@ -137,7 +141,7 @@ public sealed class AppStackFactory : IAppStackFactory
             stack.TrackListPreference, new SavedTrackListCodec(),
             stack.OutputEnumerator, new AudioEngineFactory(new CueOutputRouterFactory(options.AudioTiming, audioPromoter), logs, mixRecorder,
                 options.AudioOutput, timingReporter,
-                new ChannelLayoutCheck(OperatingSystem.IsWindows() ? new WasapiEndpointFormatProbe(new ChannelMaskReader()) : new NoEndpointFormatProbe())),
+                new ChannelLayoutCheck(platform.EndpointProbe)),
                 [stack.FlacStrategy],
             stack.PipeWireRouter, stack.DeckFormat, masterCueOutput, stack.ToolStack.Check, appThread, bus,
             // The two environment overrides and the legacy default stem root, read here and nowhere else.

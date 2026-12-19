@@ -36,8 +36,10 @@ public sealed class SholtoStackFactory(
     IBackgroundWork background,
     IBatchRunContext batchContext,
     IBackgroundCommandFactory backgroundCommands,
-    ILogFactory logs) : ISholtoStackFactory
+    ILogFactory logs,
+    IProcessConfiner confiner) : ISholtoStackFactory
 {
+    private readonly IProcessConfiner _confiner = confiner;
     private readonly IBackgroundWork _background = background;
     private readonly IBatchRunContext _batchContext = batchContext;
     private readonly IBackgroundCommandFactory _backgroundCommands = backgroundCommands;
@@ -82,7 +84,7 @@ public sealed class SholtoStackFactory(
             Format = SampleFormat.F32,
         };
         var flacStrategy = new FlacDecodeStrategy(deckFormat);
-        var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext);
+        var ffmpegStrategy = new FfmpegDecodeStrategy(toolStack.FfmpegPath, _backgroundCommands, _batchContext, _confiner);
         var decoder = new AudioFileDecoder(
         [
             // MP3: ffmpeg decodes a 3:45 file in ~0.6 s vs NLayer's ~2.2 s; NLayer
