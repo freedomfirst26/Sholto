@@ -42,7 +42,4 @@ public sealed class StemWorkerOptions
 
     /// <summary>Length of the generated clip the self-test separates.</summary>
     public TimeSpan SelfTestLength { get; set; } = TimeSpan.FromSeconds(10);
-
-    /// <summary>Overrides the GPU pack folder when set (an environment variable name, read once at start).</summary>
-    public string GpuPackVariable { get; set; } = "SHOLTO_GPU_PACK";
 }

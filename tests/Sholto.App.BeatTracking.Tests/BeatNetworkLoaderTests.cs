@@ -33,7 +33,7 @@ public sealed class BeatNetworkLoaderTests
         var loader = new BeatNetworkLoader(new MissingLocator(), downloader, new BeatModelFileReader(),
             new BeatModelWeightsFactory(new PackedLinearFactory()), new BeatNetworkFactory(new Kernels.Gemm(), new Kernels.VectorMath(),
                 new Kernels.AttentionKernel(new Kernels.VectorMath()), new RotaryTableFactory()),
-            new Gpu.GpuBeatNetworkFactory(new Gpu.OnnxRuntimeActivator(new Gpu.BeatGpuPack(null, "/nowhere/gpu")), Options.Create(new BeatTrackerOptions()), new Logging.ConsoleBeatLog(), "/nowhere"),
+            new Gpu.GpuBeatNetworkFactory(new Gpu.OnnxRuntimeActivator(new Sholto.App.GpuPack.GpuPackFolder(new Sholto.App.GpuPack.GpuPackManifestFactory().Create(new Sholto.App.GpuPack.GpuPackManifestResource().Read()).Linux, "/nowhere/gpu")), Options.Create(new BeatTrackerOptions()), new Logging.ConsoleBeatLog(), "/nowhere"),
             new Logging.ConsoleBeatLog(), Options.Create(new BeatTrackerOptions()));
 
         Assert.Throws<BeatModelUnavailableException>(() => loader.Load(CancellationToken.None));
