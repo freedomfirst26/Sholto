@@ -2,8 +2,26 @@
 
 ## Todo
 
-C249, C252 and C253 run in that order, after the v1.2.0 release (C248).
+- [ ] **Fix THIRD-PARTY-NOTICES.md: ffmpeg is not "fallback only".** It is the only M4A/AAC
+      decoder and the first choice for MP3 (`SholtoStackFactory.cs` ~84-92); NLayer is the MP3 backup.
 
+- [ ] **Decide whether the library scan should include .aac/.mp4.** `TrackScanner.cs:10` omits
+      them although the decoder handles them.
+
+- [ ] **Third-party audit of the analysis code.** Read `src/Sholto.App.Analysis`, BeatTracking and
+      StemWorker for ported algorithms/models (htdemucs, Beat This!) and check licences and notices.
+
+- [ ] **CI follow-ups.** Cache the beat model by sha and key the NuGet cache on packages (cache at
+      6.3/10 GB); smoke-run the published binary on rc tags; harden wall-clock-risk tests
+      (`RankTracksScopeTests`, `RankTracksHandlerTests`, `MinimapControlTests`, `EffectResetTests`).
+      Test parallelism plan: `~/.claude/plans/sholto-test-parallelism.md`.
+
+- [ ] **Phrase markers can land 4 bars late (seen 2026-12-18).** Audit and verification plan in
+      `~/.claude/plans/sholto-phrasing-audit.md`.
+
+- [ ] **`docs/developers.md` project list is stale** ("ten projects").
+
+- [ ] **DBus AppMenu logs a false "crash" on every start.**
 
 ## Waiting on you
 
@@ -148,6 +166,9 @@ C249, C252 and C253 run in that order, after the v1.2.0 release (C248).
          deck positions, playhead, channel/master gain, crossfader, tempo, beatgrid
          confidence, which analysis steps completed or failed. JSON on demand. This alone
          replaces most screenshot-reading, because it gives numbers instead of pixels.
+         Partly there: `tools/Sholto.Interface.Bench` has a `state` subcommand
+         (`BenchCli.cs:62`, `State/BenchState.cs`) for offline Bench decks, but the
+         running app still has no live state dump.
       2. **Hands — a control channel.** A Unix domain socket or loopback HTTP endpoint,
          dev builds only, behind an env var (e.g. `SHOLTO_CONTROL_SOCKET`), accepting the
          same gestures the controller sends: load deck N, play, cue, nudge, set fader,
@@ -165,16 +186,6 @@ C249, C252 and C253 run in that order, after the v1.2.0 release (C248).
 
       Worth building before the next audio-path change, not after: it is the difference
       between a fix that is confirmed and a fix that is hoped for.
-
-- [ ] **Scratch stage of the `Deck` decomposition.** The other clusters are out of `Deck.cs`
-      (loop, beatgrid, mixer output, pitch/tempo, transport, loading, stems). What remains is
-      the audio-side scratch cluster in `Deck.cs` — `CanScratch`, `ScratchRate`, `EndScratch`,
-      `VarispeedProvider`. It is the riskiest, most timing-sensitive code in the app and the
-      backspin complaint has never been reproduced or ruled out, so it is held until a human
-      can listen: volume/crossfader for zipper noise, EQ and filter sweeps for clicks, echo
-      tail across a tempo change, cue bus isolation, a loop seam at speed, a backspin.
-      Follow the existing pattern (component holds the logic, `Deck` delegates one line per
-      member, no back-reference to `Deck`). Do it alone, on its own branch.
 
 - [ ] **Audit class cohesion and propose a folder structure (run LAST, after the refactor).**
       Deliberately sequenced at the end: folder structure should follow the boundaries the
@@ -225,23 +236,13 @@ C249, C252 and C253 run in that order, after the v1.2.0 release (C248).
       No allocation, negligible cost. This turns every item below into a 20-minute A/B
       instead of an argument. Nothing else here should be changed before it exists.
 
-      **1. `<ServerGarbageCollection>` is ON and its justification is factually wrong.**
-      `src/Sholto.App/Sholto.App.csproj:13`, with a comment (lines 10-12) claiming
-      "workstation GC pauses every managed thread... server + concurrent keeps pauses short".
-      **Both** modes suspend every managed thread for gen0/gen1; concurrent GC only affects
-      gen2. What Server GC actually changes is the trade — a larger gen0 budget means RARER
-      BUT LONGER pauses, plus up to 12 GC threads on this 12-core box contending with the
-      audio and render threads. Backwards for a deadline app. Confirmed live:
-      `System.GC.Server: true` in the emitted `Sholto.App.runtimeconfig.json`.
-      → Set `false`, keep `<ConcurrentGarbageCollection>true`. Fix the comment too.
-
-      **2. `PublishReadyToRun=true`.** The risk is not tier-0 being slow in general — it is
+      **1. `PublishReadyToRun=true`.** The risk is not tier-0 being slow in general — it is
       COLD JIT ON THE AUDIO THREAD the first time a loop, effect or stem path is reached
       mid-set. R2R removes that. Caveat: never combine with
       `EnableCompressionInSingleFile`, which defeats R2R's mapped-code path. Costs binary
       size and build time.
 
-      **3. `GCSettings.LatencyMode = SustainedLowLatency` while playing.** Small, real,
+      **2. `GCSettings.LatencyMode = SustainedLowLatency` while playing.** Small, real,
       gen2-only.
 
       **The bigger wins are in the CODE, not the config:**
