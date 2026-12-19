@@ -124,11 +124,12 @@ public sealed class LiveEntities(
         var faceplateDock = docks.Create(
             new CollapseToIconOptions("faceplate", new CollapseToIconTimingsFactory().Standard()),
             new HintPolicyFactory(_asker, _sender, _logs).FirstDismissals("faceplate", 3));
+        var overlays = new OverlayViewModelFactory(l.TagRecency, _asker, _sender, _subscriber, _appThread);
         return new MainViewModelFactory(
             themes,
-            new OverlayViewModelFactory(l.TagRecency, _asker, _sender, _subscriber, _appThread),
+            overlays,
             rows, _sender, _subscriber, _appThread,
-            glance, loadFeedback, new TrackActionsViewModel(), new OutputPickerViewModel(),
+            glance, loadFeedback, new TrackActionsViewModel(overlays.NewName()), new OutputPickerViewModel(),
             deck1ViewModel, deck2ViewModel,
             waveformStyle,
             new LayoutWizardViewModel(waveformStyle, new WaveformStyleOptionFactory(), new WaveformPreviewRenderer(),

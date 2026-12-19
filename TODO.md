@@ -19,11 +19,6 @@
 
 - [ ] **DBus AppMenu logs a false "crash" on every start.**
 
-- [ ] **Move the remaining overlays onto `ModalShell`.** Still on their own backdrop, Esc and
-      frame: `TrackActionsOverlay`, `OutputPickerOverlay` and `TagEditorView`
-      (`src/Sholto.Interface.MainUI/Views/`). Users get one consistent way out of every overlay
-      and the duplicated backdrop and key handling goes. Shell: `Controls/Modal/ModalShell.axaml`.
-
 ## Waiting on you
 
 ## Parked

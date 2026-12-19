@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Avalonia.Input;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls.Modal;
 using Sholto.Interface.MainUI.Models;
 
 namespace Sholto.Interface.MainUI.ViewModels;
@@ -9,11 +11,10 @@ namespace Sholto.Interface.MainUI.ViewModels;
 /// <summary>The tag editor: a track's tags as chips, a typed input with suggestions. It reads through
 /// queries (a track's tags, suggestions) and edits through commands (<see cref="AddTagToTrack"/>,
 /// <see cref="RemoveTagFromTrack"/>); the outcome of an add comes back as <see cref="TagAddAttempted"/>,
-/// which is what adds the chip and sets the status line.</summary>
-public sealed class TagEditorViewModel : INotifyPropertyChanged, IEventHandler<TagAddAttempted>
+/// which is what adds the chip and sets the status line. Hosted in a <see cref="ModalShell"/>.</summary>
+public sealed class TagEditorViewModel : IModalContent, IEventHandler<TagAddAttempted>
 {
     public event PropertyChangedEventHandler? PropertyChanged;
-    public event Action? RequestClose;
 
     private readonly IQueryAsker _asker;
     private readonly ICommandSender _sender;
@@ -31,7 +32,45 @@ public sealed class TagEditorViewModel : INotifyPropertyChanged, IEventHandler<T
     public Guid TrackId { get; private set; }
     public string TrackArtist { get; private set; } = "";
     public string TrackTitle  { get; private set; } = "";
-    public string Title => $"Tags — {TrackArtist} — {TrackTitle}";
+    public string Title => $"{TrackArtist} — {TrackTitle}";
+
+    private bool _isOpen;
+    public bool IsOpen
+    {
+        get => _isOpen;
+        private set { if (_isOpen == value) return; _isOpen = value; Notify(); }
+    }
+
+    public string Eyebrow => "🏷  TAGS";
+    public ModalTone Tone => ModalTone.Accent;
+    public string? Subtitle => null;
+    public string KeyHint => "Tab add · Enter add & close · Esc close · Backspace remove last";
+    public ModalWidth Width => ModalWidth.Regular;
+    public ModalButtons Buttons { get; } = new("Close", null, "Done");
+    public ModalScrimClick ScrimClick => ModalScrimClick.Dismisses;
+    public bool CapturesText => true;
+    public bool CanGoBack => false;
+    public bool CanConfirm => true;
+
+    public void Dismiss() => Close();
+    public void Back() { }
+
+    /// <summary>Enter and the Done button: tag with what is typed or highlighted, then close.</summary>
+    public void Confirm() => _ = CommitAndCloseAsync();
+
+    /// <summary>Tab adds, ↑ ↓ move through the suggestions, Backspace in an empty box removes the last chip. Every
+    /// other key is the input box's; Enter and Esc are the router's.</summary>
+    public bool HandleKey(Key key, KeyModifiers modifiers)
+    {
+        switch (key)
+        {
+            case Key.Tab: _ = CommitAsync(); return true;
+            case Key.Up: MoveSuggestion(-1); return true;
+            case Key.Down: MoveSuggestion(+1); return true;
+            case Key.Back when string.IsNullOrEmpty(_input): _ = RemoveLastChipAsync(); return true;
+            default: return false;
+        }
+    }
 
     public ObservableCollection<string> Chips { get; } = new();
     public ObservableCollection<string> Suggestions { get; } = new();
@@ -81,6 +120,7 @@ public sealed class TagEditorViewModel : INotifyPropertyChanged, IEventHandler<T
         Notify(nameof(Input));
         StatusMessage = null;
         await RefreshSuggestionsAsync();
+        IsOpen = true;
     }
 
     /// <summary>Tag the track with the highlighted suggestion, or what was typed. The input clears at once;
@@ -133,10 +173,11 @@ public sealed class TagEditorViewModel : INotifyPropertyChanged, IEventHandler<T
         }
     }
 
-    public async Task CommitAndCloseAsync()
+    public Task CommitAndCloseAsync()
     {
-        await CommitAsync();
-        RequestClose?.Invoke();
+        var commit = CommitAsync();
+        Close();
+        return commit;
     }
 
     public Task RemoveChipAsync(string name)
@@ -152,7 +193,7 @@ public sealed class TagEditorViewModel : INotifyPropertyChanged, IEventHandler<T
         return RemoveChipAsync(Chips[^1]);
     }
 
-    public void Close() => RequestClose?.Invoke();
+    public void Close() => IsOpen = false;
 
     public void MoveSuggestion(int delta)
     {

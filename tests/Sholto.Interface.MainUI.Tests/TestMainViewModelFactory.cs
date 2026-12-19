@@ -71,7 +71,7 @@ internal sealed class TestMainViewModelFactory
             appThread,
             glance,
             new LoadFeedbackViewModel(bus, bus),
-            new TrackActionsViewModel(),
+            new TrackActionsViewModel(new OverlayViewModelFactory(tagRecency, bus, bus, bus, appThread).NewName()),
             new OutputPickerViewModel(),
             deck1ViewModel,
             deck2ViewModel,

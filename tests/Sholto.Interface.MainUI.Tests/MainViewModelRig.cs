@@ -50,7 +50,7 @@ internal sealed class MainViewModelRig
             appThread,
             glance,
             new LoadFeedbackViewModel(Bus, Bus),
-            new TrackActionsViewModel(),
+            new TrackActionsViewModel(new OverlayViewModelFactory(recency, Bus, Bus, Bus, appThread).NewName()),
             new OutputPickerViewModel(),
             deck1,
             deck2,

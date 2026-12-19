@@ -123,7 +123,7 @@ public class CratePickerViewModelTests
         await _picker.OpenAsync(_row);
         _picker.Move(1);
         var closed = 0;
-        _picker.RequestClose += () => closed++;
+        _picker.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CratePickerViewModel.IsOpen) && !_picker.IsOpen) closed++; };
 
         await _picker.CommitAsync();
 
@@ -142,7 +142,7 @@ public class CratePickerViewModelTests
         await _picker.OpenAsync(_row);
         _picker.Query = "  Fresh ";
         var closed = 0;
-        _picker.RequestClose += () => closed++;
+        _picker.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CratePickerViewModel.IsOpen) && !_picker.IsOpen) closed++; };
 
         await _picker.CommitAsync();
 
@@ -159,7 +159,7 @@ public class CratePickerViewModelTests
     public async Task Committing_before_a_track_is_opened_sends_nothing_and_does_not_close()
     {
         var closed = 0;
-        _picker.RequestClose += () => closed++;
+        _picker.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CratePickerViewModel.IsOpen) && !_picker.IsOpen) closed++; };
 
         await _picker.CommitAsync();
 
@@ -173,7 +173,7 @@ public class CratePickerViewModelTests
         _crates.Clear();
         await _picker.OpenAsync(_row);
         var closed = 0;
-        _picker.RequestClose += () => closed++;
+        _picker.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CratePickerViewModel.IsOpen) && !_picker.IsOpen) closed++; };
 
         await _picker.CommitAsync();
 
@@ -183,10 +183,11 @@ public class CratePickerViewModelTests
     }
 
     [Fact]
-    public void Close_raises_RequestClose()
+    public async Task Close_closes_and_announces_IsOpen()
     {
+        await _picker.OpenAsync(_row);
         var closed = 0;
-        _picker.RequestClose += () => closed++;
+        _picker.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CratePickerViewModel.IsOpen) && !_picker.IsOpen) closed++; };
 
         _picker.Close();
 

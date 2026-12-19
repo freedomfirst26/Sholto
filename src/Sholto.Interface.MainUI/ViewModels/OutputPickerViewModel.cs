@@ -1,17 +1,60 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Avalonia.Input;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
 /// <summary>Drives the in-window "Choose Audio Output" picker. <see cref="AskAsync"/> opens it and the
-/// returned task completes with the chosen device name, or null if the user cancelled.</summary>
+/// returned task completes with the chosen device name, or null if the user cancelled. A press outside the panel
+/// cancels only when the user asked for the picker (the current device is connected); when the App needs an answer
+/// (first run, the saved device missing) it does nothing, the same rule as the Folders panel.</summary>
 public sealed class OutputPickerViewModel : IOutputPickerViewModel
 {
     public event PropertyChangedEventHandler? PropertyChanged;
-    public event Action? Opened;
-    public event Action? RequestClose;
+
+    private bool _isOpen;
+    public bool IsOpen
+    {
+        get => _isOpen;
+        private set { if (_isOpen == value) return; _isOpen = value; Notify(); }
+    }
+
+    public string Eyebrow => "🔊  AUDIO OUTPUT";
+    public ModalTone Tone => ModalTone.Accent;
+    public string Title => Headline;
+    public string? Subtitle => Subtext;
+    public string KeyHint => "↑↓ move · Enter use · Esc cancel";
+    public ModalWidth Width => ModalWidth.Narrow;
+    public ModalButtons Buttons { get; } = new("Cancel", null, "Use device");
+
+    private ModalScrimClick _scrimClick = ModalScrimClick.Ignored;
+    public ModalScrimClick ScrimClick
+    {
+        get => _scrimClick;
+        private set { if (_scrimClick == value) return; _scrimClick = value; Notify(); }
+    }
+
+    public bool CapturesText => false;
+    public bool CanGoBack => false;
+    public bool CanConfirm => Devices.Count > 0;
+
+    public void Dismiss() => Cancel();
+    public void Back() { }
+    public void Confirm() => Commit();
+
+    /// <summary>↑ ↓ move the highlight. Enter and Esc are the router's.</summary>
+    public bool HandleKey(Key key, KeyModifiers modifiers)
+    {
+        switch (key)
+        {
+            case Key.Up: Move(-1); return true;
+            case Key.Down: Move(+1); return true;
+            default: return false;
+        }
+    }
 
     public ObservableCollection<OutputDeviceRow> Devices { get; } = new();
 
@@ -19,14 +62,14 @@ public sealed class OutputPickerViewModel : IOutputPickerViewModel
     public string Headline
     {
         get => _headline;
-        private set { if (_headline == value) return; _headline = value; Notify(); }
+        private set { if (_headline == value) return; _headline = value; Notify(); Notify(nameof(Title)); }
     }
 
     private string _subtext = "";
     public string Subtext
     {
         get => _subtext;
-        private set { if (_subtext == value) return; _subtext = value; Notify(); }
+        private set { if (_subtext == value) return; _subtext = value; Notify(); Notify(nameof(Subtitle)); }
     }
 
     private int _selectedIndex;
@@ -78,6 +121,9 @@ public sealed class OutputPickerViewModel : IOutputPickerViewModel
             Headline = "Output device";
             Subtext = "Where the master mix plays.";
         }
+        // Asked from the menu: a press outside cancels. Asked by the App: it needs an answer.
+        ScrimClick = known ? ModalScrimClick.Dismisses : ModalScrimClick.Ignored;
+        Notify(nameof(CanConfirm));
 
         int index = Devices.ToList().FindIndex(r => r.IsCurrent);
         if (index < 0) index = Devices.ToList().FindIndex(r => r.IsDefault);
@@ -86,7 +132,7 @@ public sealed class OutputPickerViewModel : IOutputPickerViewModel
 
         _pending = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var task = _pending.Task;
-        Opened?.Invoke();
+        IsOpen = true;
         return task;
     }
 
@@ -119,7 +165,7 @@ public sealed class OutputPickerViewModel : IOutputPickerViewModel
     {
         var pending = _pending;
         _pending = null;
-        RequestClose?.Invoke();
+        IsOpen = false;
         pending?.TrySetResult(result);
     }
 

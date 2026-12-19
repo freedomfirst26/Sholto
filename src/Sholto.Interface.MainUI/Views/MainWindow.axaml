@@ -734,16 +734,13 @@
     <!-- Spacebar search overlay. Sibling of DockPanel inside the top-level
          Grid so it z-orders ABOVE the entire app when its IsVisible flips on. -->
     <v:SearchOverlay/>
-    <Panel x:Name="TagEditorHost" IsVisible="{Binding IsTagEditorOpen}">
-        <!-- The view binds its own IsVisible to the host so its code-behind sees
-             the change and focuses the input box (a child of a hidden parent
-             never gets an IsVisible change of its own). -->
-        <v:TagEditorView DataContext="{Binding TagEditor}"
-                         IsVisible="{Binding #TagEditorHost.IsVisible}"/>
-    </Panel>
-    <!-- Controller guide overlay. Same hidden-parent trap as the tag editor above:
-         the child binds its OWN IsVisible to the host rather than relying on the
-         parent Panel's, so its code-behind actually sees the change. -->
+    <!-- Enter ▸ Tag: the tag editor. Null until the library database is up; the shell hides itself until then. -->
+    <modal:ModalShell Modal="{Binding TagEditor}">
+        <modal:ModalShell.Body><v:TagEditorView/></modal:ModalShell.Body>
+    </modal:ModalShell>
+    <!-- Controller guide overlay. A child of a hidden parent never gets an IsVisible
+         change of its own, so the child binds its OWN IsVisible to the host rather than
+         relying on the parent's, so its code-behind actually sees the change. -->
     <cti:IconDockedContainer x:Name="FaceplateHost" Sequence="{Binding FaceplateDock}" Target="{Binding #FaceplateIcon}">
         <!-- Empty on purpose: the FaceplateOverlay needs a doc and a device layout, which
              XAML cannot supply, so the composition root builds it and MainWindow's
@@ -752,7 +749,9 @@
              into the top-bar icon. -->
     </cti:IconDockedContainer>
     <!-- Enter-mode action menu + add-to-crate picker. Above everything. -->
-    <v:TrackActionsOverlay/>
+    <modal:ModalShell Modal="{Binding TrackActions}" IsBodyFlush="True">
+        <modal:ModalShell.Body><v:TrackActionsOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
     <modal:ModalShell Modal="{Binding CratePicker}" IsBodyFlush="True">
         <modal:ModalShell.Body><v:CratePickerOverlay/></modal:ModalShell.Body>
     </modal:ModalShell>
@@ -778,7 +777,9 @@
 
     <!-- Audio output picker (the App asks at first run, when the saved device is missing, or from
          Settings ▸ Output device…). Declared after every modal so it paints on top; it also gets keys first. -->
-    <v:OutputPickerOverlay/>
+    <modal:ModalShell Modal="{Binding OutputPicker}" IsBodyFlush="True">
+        <modal:ModalShell.Body><v:OutputPickerOverlay/></modal:ModalShell.Body>
+    </modal:ModalShell>
 
     <!-- The load warning outside the overlay, so a controller LOAD onto a playing deck still shows it. -->
     <Border IsVisible="{Binding ShowLoadWarning}"
