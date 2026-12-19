@@ -18,6 +18,8 @@
     <AvaloniaResource Include="Assets\**" />
     <!-- Theme JSON + manifest, loaded by SholtoThemeLoader (parsed by SholtoThemeFactory) via avares:// at startup. -->
     <AvaloniaResource Include="Themes\**" />
+    <!-- The first-run tour's steps, loaded by TutorialScriptLoader (parsed by TutorialScriptFactory) via avares://. -->
+    <AvaloniaResource Include="Tutorial\tutorial.json" />
   </ItemGroup>
 
   <ItemGroup>
