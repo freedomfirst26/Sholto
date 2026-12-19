@@ -1,14 +1,15 @@
 using System.Runtime.InteropServices;
 using Microsoft.ML.OnnxRuntime;
+using Sholto.App.GpuPack;
 
 namespace Sholto.StemWorker.Inference;
 
 /// <summary>One graph for both devices: with the GPU pack present and loadable the CUDA provider is appended, and any
 /// <see cref="OnnxRuntimeException"/> from that means the CPU provider instead.</summary>
-public sealed class StemSessionFactory(StemWorkerOptions options, IGpuPackLocator pack, IOnnxRuntimeLoader loader) : IStemSessionFactory
+public sealed class StemSessionFactory(StemWorkerOptions options, IGpuPackFolder pack, IOnnxRuntimeLoader loader) : IStemSessionFactory
 {
     private readonly StemWorkerOptions _options = options;
-    private readonly IGpuPackLocator _pack = pack;
+    private readonly IGpuPackFolder _pack = pack;
     private readonly IOnnxRuntimeLoader _loader = loader;
 
     public bool CudaAvailable()

@@ -1,3 +1,5 @@
+using SoundFlow.Backends.MiniAudio.Enums;
+
 namespace Sholto.App.Audio;
 
 /// <summary>The buffer the output device is asked for, supplied via <c>IOptions&lt;AudioOutputOptions&gt;</c>. The Host can override
@@ -13,4 +15,9 @@ public sealed class AudioOutputOptions
 
     /// <summary>How many periods the device buffers.</summary>
     public int Periods { get; set; } = 3;
+
+    /// <summary>How the playback device is opened. Exclusive asks the driver for miniaudio's own channel layout, so a
+    /// 4-channel controller is not remixed by Windows; a refused exclusive open falls back to shared. The Host sets it
+    /// from <c>SHOLTO_AUDIO_SHARE_MODE</c>, read on Windows only.</summary>
+    public ShareMode ShareMode { get; set; } = ShareMode.Shared;
 }

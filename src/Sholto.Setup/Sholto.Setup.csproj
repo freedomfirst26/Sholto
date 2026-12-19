@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- sholto-setup: the installer, one console program for Linux and Windows. Never trimmed and never NativeAOT
+       (built-in COM for the Start-menu shortcut; win-x64 cross-publishes from ubuntu). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The executable is named for what the app, the release and the docs call it: sholto-setup (sholto-setup.exe on Windows). -->
+    <AssemblyName>sholto-setup</AssemblyName>
+    <RootNamespace>Sholto.Setup</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationIcon>..\Sholto.Host\Assets\sholto.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Sholto.App.Setup.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sholto.App.Setup\Sholto.App.Setup.csproj" />
+  </ItemGroup>
+
+</Project>

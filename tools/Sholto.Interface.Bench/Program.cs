@@ -87,6 +87,7 @@ internal static class Program
             new InputLatencyBenchmark(headlessHost),
             new Beats.BeatsCommand(beatDecoder, beatTracking.Analyzer),
             new Stems.StemsCommand(),
-            phrases).Run(args);
+            phrases,
+            new Channels.ChannelTestCommand(new Channels.SingleChannelToneFactory(), Console.Out)).Run(args);
     }
 }

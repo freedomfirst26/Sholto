@@ -57,7 +57,7 @@ More: [library.md](library.md).
 - **Filter knob** per deck — sweep from a low-pass to a high-pass for that classic build-up-and-drop feel.
 - **Headphone cue** — pre-listen a track in your headphones while the crowd still hears the other deck.
 - **Beat loops** — set a loop on the beat and halve or double its length on the fly.
-- **MagneticLock** (magnetic beat-snap) — when both decks are playing and the beats drift close together, the jog wheel gently "holds" on the beat and both waveforms glow green; let go and the deck locks to the other one's grid. No button to arm — it just happens. More: [deck.md](deck.md#magneticlock).
+- **Magnalock** (magnetic beat-snap) — when both decks are playing and the beats drift close together, the jog wheel gently "holds" on the beat and both waveforms glow green; let go and the deck locks to the other one's grid. No button to arm — it just happens. More: [deck.md](deck.md#magnalock).
 - **Phase meter** — a strip between the decks with a beat counter per deck and a gauge of how far apart their beats are, in milliseconds, so you can see whether two tracks are really in time. The chain icon beside it closes on a green disc when the decks are locked. More: [deck.md](deck.md#phase-meter).
 - Pick which speakers or headphones Sholto plays to (it asks on first start, or **Settings ▸ Output device…**), and it remembers your choice. Your connected controller is listed first, as "Controller (<card name>)", so you can send the master mix back to it after picking speakers.
 - Sholto shows its icon in the system tray; click it to bring the window back.

@@ -65,4 +65,30 @@ public class ExternalToolOptionsTests
         var options = _optionsFactory.Linux();
         Assert.Equal(new ExternalToolCatalog().All, options.Tools);
     }
+
+    [Fact]
+    public void Linux_setup_command_runs_from_the_sholto_folder() =>
+        Assert.Equal("./sholto-setup", _optionsFactory.Linux().SetupCommand);
+
+    [Fact]
+    public void Windows_setup_command_is_the_exe() =>
+        Assert.Equal(".\\sholto-setup.exe", _optionsFactory.Windows().SetupCommand);
+
+    [Fact]
+    public void Environment_overrides_keep_the_setup_command()
+    {
+        var before = Environment.GetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable);
+        Environment.SetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable, Path.GetTempPath());
+        try
+        {
+            var options = _optionsFactory.FromEnvironment();
+            Assert.Equal(Path.GetTempPath(), options.CacheRoot);
+            Assert.Equal(_optionsFactory.ForCurrentPlatform().SetupCommand, options.SetupCommand);
+            Assert.NotEqual("", options.SetupCommand);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(ExternalToolOptionsFactory.CacheRootVariable, before);
+        }
+    }
 }

@@ -32,6 +32,7 @@ namespace Sholto.Interface.Bench;
 /// <param name="deckAdvance">Advances deck position without rendering.</param>
 /// <param name="headlessHost">Builds the headless graph and runs scenarios against it.</param>
 /// <param name="crossfade">The crossfade curve the scenario runner applies.</param>
+/// <param name="channelTest">Plays a tone on one output channel of a 4-channel device.</param>
 internal sealed class BenchCli(
     IScenarioFactory scenarioFactory,
     IOfflineRenderer offlineRenderer,
@@ -43,7 +44,8 @@ internal sealed class BenchCli(
     IInputLatencyBenchmark latency,
     IBeatsCommand beats,
     Stems.IStemsCommand stems,
-    IPhrasesCommand phrases)
+    IPhrasesCommand phrases,
+    Channels.IChannelTestCommand channelTest)
 {
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
@@ -67,6 +69,7 @@ internal sealed class BenchCli(
                 "beats" => beats.Run(args[1..]),
                 "stems" => stems.Run(args[1..]),
                 "phrases" => phrases.Run(args[1..]),
+                "channel-test" => channelTest.Run(args[1..]),
                 "-h" or "--help" => Usage(),
                 _ => Unknown(args[0]),
             };
@@ -103,6 +106,8 @@ internal sealed class BenchCli(
               phrases    [--crate NAME] [--db PATH]   (measures the phrase-section analyser against your Memory markers in a crate,
                           default phrase-truth; opens the library read-only; prints a row per label, the detections with
                           no label, hit rates, bar-error and phase-error histograms and the warning metric)
+              channel-test --channel <1-4> [--device "<name>"] [--seconds 3] [--exclusive]   (plays 440 Hz on that output channel only of
+                          a 4-channel device, default the first reporting 4+ channels; prints the device and share mode)
               latency    (10,000 jog turns controller -> command -> platter accumulation + per-frame
                           flush, and app event -> controller LED; prints ns/op and bytes/op)
 

@@ -1,0 +1,61 @@
+{
+  "id": "ort-1.32.0+cuda-13.5.76+cudnn-9.29.0.40",
+  "minDriverMajor": 580,
+  "onnxRuntimeVersion": "1.32.0",
+  "components": [
+    { "name": "nvidia-cuda-runtime", "version": "13.5.76" },
+    { "name": "nvidia-nvjitlink", "version": "13.5.79" },
+    { "name": "nvidia-cublas", "version": "13.11.0.59" },
+    { "name": "nvidia-cufft", "version": "12.5.0.65" },
+    { "name": "nvidia-curand", "version": "10.4.5.76" },
+    { "name": "nvidia-cudnn-cu13", "version": "9.29.0.40" }
+  ],
+  "linux": {
+    "onnxRuntime": {
+      "name": "onnxruntime-gpu",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime.gpu.linux/1.32.0/microsoft.ml.onnxruntime.gpu.linux.1.32.0.nupkg",
+      "sha256": "3d01949bc846d41961b37988d1e63d782a6effcb93b650a6e0577fef982d38b5"
+    },
+    "onnxRuntimeEntries": [
+      "runtimes/linux-x64/native/libonnxruntime.so",
+      "runtimes/linux-x64/native/libonnxruntime_providers_cuda.so",
+      "runtimes/linux-x64/native/libonnxruntime_providers_shared.so"
+    ],
+    "wheels": [
+      { "name": "nvidia-cuda-runtime", "url": "https://files.pythonhosted.org/packages/88/50/3e587a53bc63b696945a9d40b61c30d4bf96d811883fd84f0b745a3981ce/nvidia_cuda_runtime-13.5.76-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", "sha256": "9b23c3a1cfd00e47ab730c5f74c5ae75521feb803bf4e65b7870e8b6bbff5f13" },
+      { "name": "nvidia-nvjitlink", "url": "https://files.pythonhosted.org/packages/b6/09/fe593f429d7ebd80c48f62c2f15b8d73020dff8323e7894aa6daec09653a/nvidia_nvjitlink-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", "sha256": "a5921ccc7a3b110952e60bfac6b4886d296f526d51c07beeef7e51113651dcf0" },
+      { "name": "nvidia-cublas", "url": "https://files.pythonhosted.org/packages/04/00/2e4c5fea10635a4c722f5d6e6b854ab6846ece521c0f78c6fe873a84e937/nvidia_cublas-13.11.0.59-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", "sha256": "f174229685d908a1c98313d1ac6c9acb7e5072d6c8c3830c237deb8ea3789ad8" },
+      { "name": "nvidia-cufft", "url": "https://files.pythonhosted.org/packages/ed/fc/8a5998eb1f67f170f761589ae9b353edc0ae4ebb7ff5270d8a25db4c23f5/nvidia_cufft-12.5.0.65-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", "sha256": "f56d38bf5c3bd3cb31328384f4070700fd145cce6e62efc3e39f587855cae4bc" },
+      { "name": "nvidia-curand", "url": "https://files.pythonhosted.org/packages/ba/87/2019ee052c035e2e7d41bfd2c9eee424972b547113d6f2583d5ffb52dd95/nvidia_curand-10.4.5.76-py3-none-manylinux_2_27_x86_64.whl", "sha256": "7a1dc0a6779b2a2f16822b420f36b2c6b1e67efb9f498af913cd21a8acfda16b" },
+      { "name": "nvidia-cudnn-cu13", "url": "https://files.pythonhosted.org/packages/b7/93/026d80a7faa58a6df3e2fbefb68f8951362d62d91ef9a7f2cea3d586612f/nvidia_cudnn_cu13-9.29.0.40-py3-none-manylinux_2_27_x86_64.whl", "sha256": "281e8733cf5fa4b43c062d39b4286a053567ac21f786de87a7c1794bd5e92c82" }
+    ],
+    "wheelLibraryPattern": "nvidia/**/lib/*.so*",
+    "coreLibrary": "libonnxruntime.so",
+    "providerLibrary": "libonnxruntime_providers_cuda.so",
+    "loadOrder": [ "libcudart.so.*", "libnvJitLink.so.*", "libcublasLt.so.*", "libcublas.so.*", "libcufft.so.*", "libcurand.so.*", "libcudnn.so.*" ]
+  },
+  "windows": {
+    "onnxRuntime": {
+      "name": "onnxruntime-gpu",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime.gpu.windows/1.32.0/microsoft.ml.onnxruntime.gpu.windows.1.32.0.nupkg",
+      "sha256": "485c1af4e5719d7336c2f1cdf6d3342a3fcec88d3bad9621e33a283fff77c4c7"
+    },
+    "onnxRuntimeEntries": [
+      "runtimes/win-x64/native/onnxruntime.dll",
+      "runtimes/win-x64/native/onnxruntime_providers_cuda.dll",
+      "runtimes/win-x64/native/onnxruntime_providers_shared.dll"
+    ],
+    "wheels": [
+      { "name": "nvidia-cuda-runtime", "url": "https://files.pythonhosted.org/packages/37/8c/a1a67a5279c74ee8c81645b7525f20fe9a7470015d5af6c6a0146a9b6977/nvidia_cuda_runtime-13.5.76-py3-none-win_amd64.whl", "sha256": "424d690b162ede9cfca058fb9f48a195d34cd67a424040a75fceb467b5caf9c8" },
+      { "name": "nvidia-nvjitlink", "url": "https://files.pythonhosted.org/packages/8c/e0/386cbba6ed9cf24475c44c4e85275c5e3c07fdc7a398c5dc6468cacadb39/nvidia_nvjitlink-13.5.79-py3-none-win_amd64.whl", "sha256": "999db16f69b485ca0ce1c81fbdd28a308137662d8f6585790ab75b49510c83b8" },
+      { "name": "nvidia-cublas", "url": "https://files.pythonhosted.org/packages/a9/c8/1cffcc871945b15f841dc38b0667cc9c47581e355765f6a334e5718bdf5f/nvidia_cublas-13.11.0.59-py3-none-win_amd64.whl", "sha256": "d588500dea1bbb55139862456cfb9d869c984ffd408a28f04351a47f19eec3b0" },
+      { "name": "nvidia-cufft", "url": "https://files.pythonhosted.org/packages/29/cc/bcf51cdb1086e551c63af58ec0cd2d2bdf97c1e7319f7f751ef7cd028375/nvidia_cufft-12.5.0.65-py3-none-win_amd64.whl", "sha256": "4c14de5c90208d5d50c1e2edaa2be6777d9bc7938974a55add94606c0ce20ef7" },
+      { "name": "nvidia-curand", "url": "https://files.pythonhosted.org/packages/49/96/71bef818c70455998976d4d45e1d270e1d231e65fa849c681564600ec2fd/nvidia_curand-10.4.5.76-py3-none-win_amd64.whl", "sha256": "8f74e097b9e3670f5caebf6fe244e89966bbbfb8c1b622da87f0be1b5e9adf1a" },
+      { "name": "nvidia-cudnn-cu13", "url": "https://files.pythonhosted.org/packages/72/1f/be49a32a69014d8fb1d11542928deb9bb23c187c8164a3b4d091d33986a4/nvidia_cudnn_cu13-9.29.0.40-py3-none-win_amd64.whl", "sha256": "62d58751d449331dd064c94935a8c89b39c8812b27c10b793e1c457f7a87b0c5" }
+    ],
+    "wheelLibraryPattern": "nvidia/**/bin/**/*.dll",
+    "coreLibrary": "onnxruntime.dll",
+    "providerLibrary": "onnxruntime_providers_cuda.dll",
+    "loadOrder": [ "cudart64_*.dll", "nvJitLink_*.dll", "cublasLt64_*.dll", "cublas64_*.dll", "cufft64_*.dll", "curand64_*.dll", "cudnn64_*.dll" ]
+  }
+}

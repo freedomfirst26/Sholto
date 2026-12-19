@@ -198,6 +198,13 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - The desktop does only what needs Sebastian's PC: the live music library and its data, audio
   hardware, the DDJ-FLX4 controller, and Windows testing.
 
+**Before your final push** (every builder, cloud or local), in this order:
+
+1. `CHANGELOG.md` line under `## Unreleased` for any user-visible change ([Releases and the changelog](#releases-and-the-changelog)).
+2. README and docs updated ([Keep the README and docs in sync](#keep-the-readme-and-docs-in-sync)).
+3. Full test suite once, pass/fail counts in the commit body (above).
+4. Merge the latest `develop` in, then merge your branch into `develop` (or the feature branch you were given) ([Git conventions](#git-conventions)).
+
 ## Git conventions
 
 - Remote `origin` = `git@github-freedomfirst26:freedomfirst26/sholto.git` (SSH host

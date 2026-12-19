@@ -56,6 +56,8 @@
     <!-- The stem worker runs as its own process, found beside the Sholto executable; referencing it puts it there in a dev build (dotnet run). -->
     <!-- Not when publishing: the release workflow publishes the worker itself, single-file, into the same folder. -->
     <ProjectReference Include="..\Sholto.StemWorker\Sholto.StemWorker.csproj" Condition="'$(_IsPublishing)' != 'true'" />
+    <!-- The installer, sholto-setup, sits beside Sholto the same way: a dev build has it there; the release publishes it itself. -->
+    <ProjectReference Include="..\Sholto.Setup\Sholto.Setup.csproj" Condition="'$(_IsPublishing)' != 'true'" />
   </ItemGroup>
 
   <!-- The worker project removes the CUDA/TensorRT provider libraries (never shipped); the reference copies them back, so remove them here too. -->

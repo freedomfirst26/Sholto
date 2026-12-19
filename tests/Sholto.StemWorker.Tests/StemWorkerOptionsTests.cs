@@ -19,6 +19,5 @@ public sealed class StemWorkerOptionsTests
         Assert.Equal("ffmpeg", o.FfmpegPath);
         Assert.Equal(TimeSpan.FromMinutes(15), o.DownloadTimeout);
         Assert.Equal(TimeSpan.FromSeconds(10), o.SelfTestLength);
-        Assert.Equal("SHOLTO_GPU_PACK", o.GpuPackVariable);
     }
 }
