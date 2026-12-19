@@ -17,7 +17,7 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 | **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
 | **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars. |
 | **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
-| **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. |
+| **MagneticLock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. |
 | **Stems, built in** | Splits each track into vocals, instrumental and drums; hold SHIFT and the EQ knobs fade them. |
 | **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
 | **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
@@ -98,13 +98,13 @@ Try every theme on the whole app before you keep it: **Settings ▸ Layout Wizar
 
 Rekordbox's 3-BAND: bass blue, mids amber, highs white, every kick a blue block with a hard front. [More](docs/waveforms.md).
 
-## Magnalock: beats that snap together
+## MagneticLock: beats that snap together
 
 ![Two real tracks on the same downbeat: green marks on the beat and a chain-link icon between the decks](pictures/magnet-snap.webp)
 
-Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm. That is **Magnalock**. [How it works](docs/deck.md#magnalock).
+Bring two tracks close and the jog wheel holds on the beat; let go and they lock. Nothing to arm. That is **MagneticLock**. [How it works](docs/deck.md#magneticlock).
 
-**Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (Magnalock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
+**Known limitation.** Sholto's beat grids assume a constant tempo: each track gets one BPM, fitted as a straight line through its beats. Sync (MagneticLock and BEAT SYNC) matches tempo and beat phase once. Once locked, the decks stay together until you take one back, but the grid itself is one tempo, so electronic tracks produced to a fixed grid stay locked. Tracks with a live drummer (disco, funk, rock) wander in tempo and will drift, and need nudging by hand. Rekordbox handles these with a "dynamic" beat grid; Sholto has no equivalent yet.
 
 ## Stems on the EQ knobs
 

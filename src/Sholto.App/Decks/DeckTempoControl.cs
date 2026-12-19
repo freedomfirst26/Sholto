@@ -171,7 +171,7 @@ public sealed class DeckTempoControl(ITrackLoading loading, IDeckTempo tempo, IL
         Changed?.Invoke(DeckChange.Tempo);
     }
 
-    /// <summary>Change the fader's span without changing the tempo: the playing pitch (and a Magnalock) is kept
+    /// <summary>Change the fader's span without changing the tempo: the playing pitch (and a MagneticLock) is kept
     /// exactly, even if it lies outside the new range. The fader no longer sits at that pitch, so soft takeover is
     /// armed: it ignores the fader until it reaches or crosses the position that pitch has in the new range (the end
     /// of travel, if the pitch is out of range).</summary>

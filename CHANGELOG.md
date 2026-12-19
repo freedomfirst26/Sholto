@@ -19,6 +19,7 @@ changed at the decks, not which class moved.
 ### Housekeeping
 
 - **Windows builds return as a preview.** Each release again ships a Windows download with its PowerShell installers; the DDJ-FLX4 works over Windows MIDI, stems separate on Windows too, and your library lives in your Windows app-data folder. Still being checked on real decks: that the headphone cue stays off the master speakers on Windows.
+- Magnalock is now called MagneticLock.
 
 ## v1.4.2 — 2026-12-18
 
@@ -71,7 +72,7 @@ changed at the decks, not which class moved.
 ### Fixed
 
 - **Holding CUE starts a track that has not played yet.** On a freshly loaded song, holding CUE plays from the first beat while you hold it and returns and pauses when you let go (press PLAY while holding to keep it playing), instead of only setting a cue point.
-- **Changing the tempo range no longer changes the tempo.** Shift + BEAT SYNC steps the range (6, 10, 16, wide) and the deck keeps its exact BPM, a Magnalock included. The fader is ignored until you move it across the current tempo, then it takes over again.
+- **Changing the tempo range no longer changes the tempo.** Shift + BEAT SYNC steps the range (6, 10, 16, wide) and the deck keeps its exact BPM, a MagneticLock included. The fader is ignored until you move it across the current tempo, then it takes over again.
 - **The magnet lock comes back.** If a jog touch or a tempo-fader move broke the lock while the decks were still in time, it stayed off; it now re-locks once you let go. A single-step wobble of the tempo fader no longer breaks it, and the green "in time" light agrees with the phase meter.
 - **BEAT SYNC no longer rewinds when pressed repeatedly.** It moves the shortest way to the other deck's bar, does nothing when already in time, and only matches tempo when the other deck is paused.
 - **BEAT arrows retime a held Roll at once,** without letting go and pressing again.
@@ -112,22 +113,22 @@ changed at the decks, not which class moved.
 
 ### Improved
 
-- The held magnet lock between the decks is now called **Magnalock** in the tooltips, the controller guide and the docs.
+- The held magnet lock between the decks is now called **MagneticLock** in the tooltips, the controller guide and the docs.
 - The 3-BAND waveform has smooth, anti-aliased tops while the kick fronts stay sharp and vertical.
 - **Beat detection is built in.** No Python install is needed for beats any more, and analysis is faster on computers without an NVIDIA card. The beat model (81 MB) comes with the download, or is fetched the first time it is needed.
 - **The jog wheel is now 1:1.** A full turn of the platter moves the music by one turn of a 33⅓ rpm record (1.8 seconds), where before it moved about 4.5 times as far, and letting go of a spin no longer adds a boosted fling: the deck just carries on from where your hand left it. The Backspin time and distance knobs no longer do anything.
 - Holding Shift on either deck now lets the EQ knobs fade the stem volumes (vocals, instrumental, drums) on whichever deck you turn.
 - The strip between the decks (chain, bar counters and timing gauge) now shows only while both tracks are playing, so it no longer distracts when they are not.
-- Magnalock now holds its lock: once the decks snap, the follower stays slaved to the other deck's tempo and gently stays in phase, and the phase meter stays green until you grab the jog, move its tempo fader, pause, loop, or beat-jump only one deck.
-- **Magnalock snaps by itself in the middle.** When the phase meter's centre dot stays within about 40 ms of the downbeat for a moment, the decks snap bar to bar with no jog release needed.
-- **Magnalock snaps more easily.** Tempos within 4% (was 1%) now count as close enough, the chain icon opens at the same 4%, the beats may be up to half a beat apart, and the snap fires 150 ms after you let go of the jog (was 180 ms).
+- MagneticLock now holds its lock: once the decks snap, the follower stays slaved to the other deck's tempo and gently stays in phase, and the phase meter stays green until you grab the jog, move its tempo fader, pause, loop, or beat-jump only one deck.
+- **MagneticLock snaps by itself in the middle.** When the phase meter's centre dot stays within about 40 ms of the downbeat for a moment, the decks snap bar to bar with no jog release needed.
+- **MagneticLock snaps more easily.** Tempos within 4% (was 1%) now count as close enough, the chain icon opens at the same 4%, the beats may be up to half a beat apart, and the snap fires 150 ms after you let go of the jog (was 180 ms).
 - The 3-BAND waveform has smooth, anti-aliased tops while the kick fronts stay sharp and vertical.
 - **The jog wheel is now 1:1.** A full turn of the platter moves the music by one turn of a 33⅓ rpm record (1.8 seconds), where before it moved about 4.5 times as far, and letting go of a spin no longer adds a boosted fling: the deck just carries on from where your hand left it. The Backspin time and distance knobs no longer do anything.
 - Holding Shift on either deck now lets the EQ knobs fade the stem volumes (vocals, instrumental, drums) on whichever deck you turn.
 - The strip between the decks (chain, bar counters and timing gauge) now shows only while both tracks are playing, so it no longer distracts when they are not.
-- Magnalock now holds its lock: once the decks snap, the follower stays slaved to the other deck's tempo and gently stays in phase, and the phase meter stays green until you grab the jog, move its tempo fader, pause, loop, or beat-jump only one deck.
-- **Magnalock snaps by itself in the middle.** When the phase meter's centre dot stays within about 40 ms of the downbeat for a moment, the decks snap bar to bar with no jog release needed.
-- **Magnalock snaps more easily.** Tempos within 4% (was 1%) now count as close enough, the chain icon opens at the same 4%, the beats may be up to half a beat apart, and the snap fires 150 ms after you let go of the jog (was 180 ms).
+- MagneticLock now holds its lock: once the decks snap, the follower stays slaved to the other deck's tempo and gently stays in phase, and the phase meter stays green until you grab the jog, move its tempo fader, pause, loop, or beat-jump only one deck.
+- **MagneticLock snaps by itself in the middle.** When the phase meter's centre dot stays within about 40 ms of the downbeat for a moment, the decks snap bar to bar with no jog release needed.
+- **MagneticLock snaps more easily.** Tempos within 4% (was 1%) now count as close enough, the chain icon opens at the same 4%, the beats may be up to half a beat apart, and the snap fires 150 ms after you let go of the jog (was 180 ms).
 - The 3-BAND deck waveform is drawn pixel-sharp and zoomed in to Rekordbox's scale (one slice per screen pixel), so each kick is a solid blue block with a hard front to line the grid up to.
 - **The deck waveform now looks like Rekordbox's 3Band: bass blue, mids amber, highs white, and every kick a blue triangle with a sharp front, so you can line the beat grid up by eye.** This is the 3-BAND style, the only one you can pick for now.
 - **Beat grids line up with the kicks.** Tempo is now measured from every beat in the track, not an average that stray detections pulled up by 0.2 to 0.3 BPM, so the grid no longer slides off the music. Tracks are re-analysed the next time you load them. Grid shifts you made by hand were made against the old grids and are no longer applied: re-check those tracks.
