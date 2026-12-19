@@ -3,6 +3,14 @@
 The full feature list. For what each part of the screen means, see
 [the guide](README.md).
 
+## The tour
+
+- **A tour at first start.** The first time Sholto starts, once your folders and sound output are set, it offers a short tour of the essentials (about five minutes). An amber ring and pointer show each part of the real screen; where a move is safe, you try it and the tour moves on by itself. **Not now** means it is never offered by itself again.
+- **F1, or Settings ▸ Tour…** opens the tour's menu at any time. On a card, **Enter** goes on, **Backspace** goes back and **Esc** (or the ×) pauses where you are; F1 brings it back.
+- **Eleven chapters, replay any of them.** The menu lists every chapter (the screen, your library, search, crates and tags, load and play, the waveform, the tempo tuner, stems, mixing, settings, your controller) with a mark for the essential ones and for which you have done. Resume where you stopped, or play any chapter again. The controller chapter opens the controller guide and lights each real button as you press it.
+
+![The tour pointing at the Track List's column headings, with its card below explaining how to sort](../pictures/tour-library.webp)
+
 ## Your library
 - Finds every track in your music folder — **mp3, FLAC, WAV, AIFF, and M4A/AAC** — and reads the artist, title, and other tags automatically.
 - Shows everything in a sortable list: **Artist · Track · BPM · Key · Time**.
@@ -129,5 +137,6 @@ device's button layout in one place.
 - **C** — send Deck 1 to your headphones (cue), or take it off again; hold **Shift** for Deck 2. Same as the controller's headphone buttons.
 - **Esc** — close the tuner.
 - **F11** — toggle fullscreen.
+- **F1** — open the tour's menu, or pause the tour while it plays.
 
 The full table, with the Shift variants, is in [the guide](README.md#keyboard-at-a-glance).

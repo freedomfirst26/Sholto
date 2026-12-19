@@ -22,6 +22,7 @@ There are two decks. Deck 1 is the upper pair (4–7), Deck 2 the lower one.
 
 ## Top bar
 
+- **Settings → Tour…** (**F1**) — the guided tour: an amber pointer shows each part of the screen and you try the moves. Start it, resume it or replay any chapter. See [features.md](features.md#the-tour).
 - **Settings → Theme** — pick a colour theme; each entry shows its own colour swatches. See [themes.md](themes.md).
 - **Settings → Layout Wizard…** — try every theme on the whole app, then choose the waveform style (3-BAND or RGB). See [themes.md](themes.md) and [waveforms.md](waveforms.md).
 - **Settings → Folders…** — choose the folder Sholto scans for music (**Music folder**) and the folder it keeps the separated stems in (**Analysis folder**). See [library.md](library.md#folders).
@@ -61,6 +62,7 @@ Transport is controller-only: nothing on screen starts, stops, or jumps the musi
 | **← / →** (tuner open) | Slide the grid ±10 ms — hold **Shift** for ±1 beat |
 | **Esc** | Close the tuner |
 | **F11** | Toggle fullscreen |
+| **F1** | The tour: open its menu, or pause it |
 
 ## Themes
 
