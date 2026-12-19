@@ -79,8 +79,7 @@ internal sealed class CueOutputRouter : SoundComponent
 
     /// <summary>Records how long the callback that started at <paramref name="started"/> took. No-op when timing is off.</summary>
     private void FinishTiming(long started, int frames) => _timing?.Finished(started, Stopwatch.GetTimestamp(), frames);
-
-(Span<float> buffer, int channels)
+    protected override void GenerateAudio(Span<float> buffer, int channels)
     {
         if (!_announced)
         {
