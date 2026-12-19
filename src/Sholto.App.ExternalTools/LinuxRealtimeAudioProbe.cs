@@ -6,21 +6,35 @@ namespace Sholto.App.ExternalTools;
 /// means policy 1 (SCHED_FIFO) or 2 (SCHED_RR). When it is not, the fix is the group the distro's PipeWire limits
 /// file (<c>/etc/security/limits.d/*pw*rlimits*</c>, a line <c>@group - rtprio N</c>) grants real-time to, so the
 /// command names the group that file really names (pipewire on Ubuntu/Debian, audio or realtime elsewhere).
+/// The limits-file read is <see cref="IPipeWireRealtimeGroup"/>, shared with sholto-setup's offer.
 /// Reads files only; the roots are parameters so a test can point them at a fake tree.
 /// </summary>
-public sealed class LinuxRealtimeAudioProbe(string procRoot, string limitsDir, string groupFile, string userName) : IRealtimeAudioProbe
+public sealed class LinuxRealtimeAudioProbe : IRealtimeAudioProbe
 {
     private const int SchedFifo = 1;
     private const int SchedRr = 2;
 
-    private readonly string _procRoot = procRoot;
-    private readonly string _limitsDir = limitsDir;
-    private readonly string _groupFile = groupFile;
-    private readonly string _userName = userName;
+    private readonly string _procRoot;
+    private readonly IPipeWireRealtimeGroup _group;
+    private readonly string _groupFile;
+    private readonly string _userName;
 
     public LinuxRealtimeAudioProbe()
         : this("/proc", "/etc/security/limits.d", "/etc/group", Environment.UserName)
     {
+    }
+
+    public LinuxRealtimeAudioProbe(string procRoot, string limitsDir, string groupFile, string userName)
+        : this(procRoot, new PipeWireRealtimeGroup(limitsDir), groupFile, userName)
+    {
+    }
+
+    public LinuxRealtimeAudioProbe(string procRoot, IPipeWireRealtimeGroup group, string groupFile, string userName)
+    {
+        _procRoot = procRoot;
+        _group = group;
+        _groupFile = groupFile;
+        _userName = userName;
     }
 
     public RealtimeAudioReport Probe()
@@ -30,7 +44,7 @@ public sealed class LinuxRealtimeAudioProbe(string procRoot, string limitsDir, s
             var policies = DataLoopPolicies().ToList();
             if (policies.Count == 0) return new(RealtimeAudioState.NotApplicable);
             if (policies.Any(p => p is SchedFifo or SchedRr)) return new(RealtimeAudioState.Realtime);
-            return new(RealtimeAudioState.NotRealtime, FixCommandFor(LimitsGroup()));
+            return new(RealtimeAudioState.NotRealtime, FixCommandFor(_group.Find()));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -72,20 +86,6 @@ public sealed class LinuxRealtimeAudioProbe(string procRoot, string limitsDir, s
         return line?.Split('\t', StringSplitOptions.RemoveEmptyEntries).Skip(1).FirstOrDefault();
     }
 
-    /// <summary>The group a limits file grants <c>rtprio</c> to, from a line such as <c>@pipewire - rtprio 95</c>.</summary>
-    private string? LimitsGroup()
-    {
-        if (!Directory.Exists(_limitsDir)) return null;
-        foreach (var file in Directory.EnumerateFiles(_limitsDir, "*pw*rlimits*").Order(StringComparer.Ordinal))
-        foreach (var line in SafeLines(file))
-        {
-            var parts = line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length >= 4 && parts[0].StartsWith('@') && parts[2] == "rtprio" && !parts[0].StartsWith('#'))
-                return parts[0][1..];
-        }
-        return null;
-    }
-
     private string? FixCommandFor(string? group)
     {
         if (group is null) return null;
@@ -95,7 +95,7 @@ public sealed class LinuxRealtimeAudioProbe(string procRoot, string limitsDir, s
             var p = l.Split(':');
             return p.Length >= 4 && p[0] == group && p[3].Split(',').Contains(_userName);
         });
-        return listed ? null : $"sudo usermod -aG {group} $USER";
+        return listed ? null : _group.FixCommand(group);
     }
 
     private string? ReadFirstLine(string path)
