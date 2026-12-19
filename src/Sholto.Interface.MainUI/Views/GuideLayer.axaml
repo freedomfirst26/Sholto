@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:guide="using:Sholto.Interface.MainUI.Controls.Guide"
+             x:Class="Sholto.Interface.MainUI.Views.GuideLayer"
+             Focusable="False">
+
+    <!-- The tour over the whole window: the drawn spotlight (dim, amber ring, pointer) and the step's card. The
+         DataContext is the tour view model. Placement is code-behind (GuideLayer.Remeasure): the card is moved on
+         the Canvas and the spotlight is given the target's rect and the pointer line. Neither the Panel nor the
+         Canvas has a background, so only the spotlight (read steps) and the card take clicks. -->
+    <Panel>
+        <guide:GuideSpotlight x:Name="Spotlight"
+                              PointerBrush="{DynamicResource SholtoGuidePointer}"
+                              SpotlightBrush="{DynamicResource SholtoGuideSpotlight}"
+                              Mode="{Binding Mode}"
+                              IsMotionReduced="{Binding IsMotionReduced}"
+                              PulsePeriod="{Binding PulsePeriod}"/>
+
+        <Canvas x:Name="CardCanvas">
+            <Border x:Name="Card"
+                    IsVisible="False"
+                    MaxWidth="340" MinWidth="260"
+                    Padding="16,12,16,12"
+                    CornerRadius="10" BorderThickness="1"
+                    Background="{DynamicResource SholtoSurfaceRaised}"
+                    BorderBrush="{DynamicResource SholtoGuidePointer}"
+                    AutomationProperties.Name="{Binding CurrentStep.Title}">
+                <StackPanel Spacing="8">
+                    <!-- Picture first: the chapter's icon and the eyebrow "CHAPTER · n/m"; × pauses. -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path x:Name="ChapterIcon" Grid.Column="0"
+                              Width="16" Height="16" Stretch="Uniform"
+                              VerticalAlignment="Center" Margin="0,0,8,0"
+                              Fill="{DynamicResource SholtoGuidePointer}"/>
+                        <TextBlock x:Name="Eyebrow" Grid.Column="1"
+                                   FontSize="11" FontWeight="Bold" LetterSpacing="1"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SholtoTextMuted}"/>
+                        <Button x:Name="CloseButton" Grid.Column="2"
+                                Content="×" FontSize="15" Padding="6,0" MinWidth="0"
+                                Background="Transparent" BorderThickness="0"
+                                Foreground="{DynamicResource SholtoTextMuted}"
+                                ToolTip.Tip="Pause the tour (F1 brings it back)"
+                                Click="OnPauseClick"/>
+                    </Grid>
+
+                    <TextBlock x:Name="TitleText"
+                               Text="{Binding CurrentStep.Title}"
+                               FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SholtoTextBright}"/>
+
+                    <TextBlock x:Name="BodyText"
+                               Text="{Binding CurrentStep.Body}"
+                               FontSize="13" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SholtoTextMuted}"/>
+
+                    <ItemsControl x:Name="Keys" ItemsSource="{Binding CurrentStep.Keys}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,6,4" Padding="7,2" CornerRadius="4" BorderThickness="1"
+                                        BorderBrush="{DynamicResource SholtoBorder}"
+                                        Background="{DynamicResource SholtoBgDeep}">
+                                    <TextBlock Text="{Binding}" FontSize="12"
+                                               Foreground="{DynamicResource SholtoTextBright}"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- A try step: "Your turn" while it waits, then the check once the move was seen. -->
+                    <StackPanel x:Name="YourTurn" Orientation="Horizontal" Spacing="6" IsVisible="False">
+                        <Path Data="{StaticResource TourTryGlyph}" Width="14" Height="14" Stretch="Uniform"
+                              VerticalAlignment="Center"
+                              Fill="{DynamicResource SholtoGuidePointer}"/>
+                        <TextBlock Text="Your turn" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SholtoGuidePointer}"/>
+                    </StackPanel>
+                    <StackPanel x:Name="Succeeded" Orientation="Horizontal" Spacing="6" IsVisible="False">
+                        <Path Data="{StaticResource TourDoneGlyph}" Width="14" Height="14" Stretch="Uniform"
+                              VerticalAlignment="Center"
+                              Fill="{DynamicResource SholtoStatusOk}"/>
+                        <TextBlock Text="That's it" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SholtoStatusOk}"/>
+                    </StackPanel>
+
+                    <!-- Progress dots on the left, Back and Next (or Skip) on the right. -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel x:Name="Dots" Grid.Column="0" Orientation="Horizontal" Spacing="5"
+                                    VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button x:Name="BackButton" Content="Back" Padding="10,3" Click="OnBackClick"/>
+                            <Button x:Name="NextButton" Content="Next" Padding="12,3" Click="OnNextClick"
+                                    Foreground="{DynamicResource SholtoTextBright}"
+                                    BorderBrush="{DynamicResource SholtoGuidePointer}" BorderThickness="1"/>
+                            <Button x:Name="SkipButton" Content="Skip" Padding="12,3" Click="OnNextClick"
+                                    IsVisible="False"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Panel>
+</UserControl>
