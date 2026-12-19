@@ -13,8 +13,6 @@ namespace Sholto.App.ExternalTools;
 ///
 /// Search order: <c>~/.local/bin</c>, <c>/usr/local/bin</c>, <c>/usr/bin</c>, then
 /// <c>PATH</c> (on Linux — see <see cref="ExternalToolOptions"/> for Windows).
-/// <c>sholto-deps.sh</c>'s <c>deps_find_binary</c> mirrors this order — the two must
-/// not drift.
 ///
 /// Resolution happens once, at the moment <see cref="Locate"/> is called — not lazily
 /// on every use. A tool installed while Sholto is already running is no longer picked
