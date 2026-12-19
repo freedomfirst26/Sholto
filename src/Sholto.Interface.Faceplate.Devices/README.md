@@ -1,5 +1,7 @@
 # Adding a controller
 
+Architecture: [Interface adapters](../../docs/architecture/interface-adapters.md) · [overview](../../docs/architecture/README.md)
+
 A controller's faceplate lives in this project (`Sholto.Interface.Faceplate.Devices`), in its own
 folder. It needs these files:
 

@@ -12,6 +12,8 @@ Building, reading or changing the source. If you only want to play, start at
 
 ## How the code is laid out
 
+For the layer map, per-layer pages and the diagram, see [architecture/README.md](architecture/README.md).
+
 Only useful if you're reading or building the source. Sholto is one app split into
 ten projects, and the split is deliberate: the projects at the bottom of the list
 know nothing about the ones above them, so you can change the look of the app without

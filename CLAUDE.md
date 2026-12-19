@@ -160,10 +160,9 @@ Beat detection is in process (`Sholto.App.BeatTracking`: an independent C# imple
 
 ### Architecture: Interface / Data / App
 
-Target; migration in progress.
+Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, faceplate) · `Sholto.Data` (the bus) · `Sholto.App.*` (headless core; no Avalonia). Full layer map, per-layer pages and the diagram: [docs/architecture/README.md](docs/architecture/README.md).
 
-- Three layers by package name: `Sholto.Interface.*` (MainUI — the Avalonia UI library, Controller(+Mappings), Faceplate(+Devices), Keyboard; Bench is a tool) · `Sholto.Data` (the bus) · `Sholto.App.*` (headless core; no Avalonia).
-- Dependency rule: `Interface.*` → `Data` only; `App.*` → `Data` + its own sub-projects; `Data` → nothing. Only `Sholto.Host` (the exe and composition root: `SholtoStartup`, `AppStackFactory`) references everything.
+- Dependency rule: `Interface.*` → `Data` only; `App.*` → `Data` + its own sub-projects; `Data` → nothing. Only `Sholto.Host` (the exe and composition root: `SholtoStartup`, `AppStackFactory`) references everything. `tests/Sholto.Architecture.Tests` enforces it.
 - `Sholto.Data` carries exactly three message kinds, all strongly typed `readonly record struct`s: Commands in ("do this", no result); Queries in ("I want to know", typed result to the caller, never changes state); Events out ("this thing happened"; interfaces subscribe opt-in; state events replay their last value to late subscribers, facts don't).
 - Gestures exist only inside an interface: its mapping from buttons/keys (or on-screen buttons) to the Command intended. Modifiers like Shift and platter-touch stay inside the interface.
 - The App is the only source of truth for domain state (incl. cue, master-cue, pad page, Inspect mode). Interfaces may keep transient caches built from Events. Presentation state (overlay open, typed text, hover) stays in MainUI.
