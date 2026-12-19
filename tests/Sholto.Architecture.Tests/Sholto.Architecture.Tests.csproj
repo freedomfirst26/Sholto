@@ -34,6 +34,9 @@
     <ProjectReference Include="..\..\src\Sholto.App.Settings\Sholto.App.Settings.csproj" />
     <ProjectReference Include="..\..\src\Sholto.App.Storage\Sholto.App.Storage.csproj" />
     <ProjectReference Include="..\..\src\Sholto.StemWorker\Sholto.StemWorker.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.App.GpuPack\Sholto.App.GpuPack.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.App.Setup\Sholto.App.Setup.csproj" />
+    <ProjectReference Include="..\..\src\Sholto.Setup\Sholto.Setup.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller\Sholto.Interface.Controller.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller.Mappings\Sholto.Interface.Controller.Mappings.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Faceplate\Sholto.Interface.Faceplate.csproj" />
