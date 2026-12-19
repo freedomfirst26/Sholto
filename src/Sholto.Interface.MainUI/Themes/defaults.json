@@ -26,6 +26,7 @@
   "ring": { "start": "#34F06F", "mid": "#FFD63D", "late": "#FF8C2A", "end": "#FF3D4E" },
   "tags": { "chipBg": "#4C5C8A", "chipFg": "#FFFFFF", "indicatorBg": "#33000000", "indicatorFg": "#C0C7D6", "genreChipBg": "#2F6F6A", "genreChipFg": "#FFFFFF" },
   "faceplate": { "rest": "#FFCE7A", "hover": "#FFD284", "selected": "#FFDC96", "glow": "#FFB040" },
+  "guide": { "pointer": "#FFB040", "spotlight": "#8C000000" },
   "effectChipBg": "#F2000000",
   "scrim": "#A0000000",
   "shadow": "#B0000000",
