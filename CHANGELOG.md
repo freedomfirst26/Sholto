@@ -15,13 +15,15 @@ changed at the decks, not which class moved.
 
 - **Phrase markers no longer land 4 bars late after an odd-length breakdown.** A drop or breakdown now stays on the bar where the music changes (at most 2 bars of nudging to the beat of the phrase), including changes that fall half a phrase off the usual 8-bar lines.
 - **Every popup now closes the same way: Esc, a click outside it, or its close button.** The track actions menu, the tag editor and the audio output picker now share the look of the other popups, with a visible close button. When Sholto itself asks for an output device (first start, or your device is unplugged), a click outside does nothing: pick one or press Cancel.
+- On Windows, the audio thread now gets the system's pro-audio priority, so the decks hold up better when the PC is busy.
+- On Windows, track analysis runs at low priority and pauses while a deck plays, as it already did on Linux.
+- On Windows, the CPU and memory dot in the top bar now shows.
+- On Windows, Sholto now follows the system's Animation effects switch.
 
 ### Housekeeping
 
 - **Windows builds return as a preview.** Each release again ships a Windows download with its PowerShell installers; the DDJ-FLX4 works over Windows MIDI, stems separate on Windows too, and your library lives in your Windows app-data folder. Still being checked on real decks: that the headphone cue stays off the master speakers on Windows.
-  - Turning off animation effects in Windows settings now stills Sholto's animations too, as the desktop setting already does on Linux.
   - When the DDJ-FLX4 opens, Sholto checks how Windows has set up its four output channels and writes to its log whether the headphone cue might leak into the master. If it does, start Sholto with SHOLTO_AUDIO_SHARE_MODE=exclusive to take the controller for Sholto alone. If Windows refuses, Sholto carries on in normal mode, never silence.
-  - Groundwork, not switched on yet: the CPU and memory status dot on Windows, and keeping track analysis and stem separation in the background at low priority, paused while a deck plays, as on Linux.
 - A developer test tool can play a tone on one output channel at a time, to check which socket each channel reaches.
 
 ## v1.4.2 — 2026-12-18
