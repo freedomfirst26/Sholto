@@ -56,7 +56,9 @@ def base(head_start, deck2_run, vocals=False, theme=HERO):
               {"action": "analyse", "deck": n, "seconds": SECONDS[artist], "camelot": key, "bpm": BPM, "vocals": vocals},
               {"action": "play", "deck": n}]
         if wait > 0: a.append({"action": "wait", "seconds": wait})
-    return a
+    # Half a second in frame-sized steps: a long "wait" is one jump of the deck-time clock, and the magnet's centre
+    # snap needs its dwell to pass over several ticks, so this lets it lock before the first frame.
+    return a + [{"action": "wait", "seconds": FRAME}] * 15
 
 class Clip:
     """Frames of one clip: each frame = the steps due on it, then 1/30 s of deck time, then a screenshot."""
@@ -89,16 +91,16 @@ def timeline(name, bars, events, setup, scale=2):
     for f in range(frames(bars)): c.frame(*due.get(f, []))
     write(name, setup, c)
 
-LOCKED = 16 * BAR  # deck 1 is 16 bars in when deck 2 starts: grids on the same downbeat
+LOCKED = 32 * BAR  # deck 1 is 32 bars in when deck 2 starts: grids on the same downbeat
 
 # C1 hook: both decks playing, phase locked. 4 bars + handles.
-timeline("c01-hook", 6, {}, base(LOCKED, 4 * BAR))
+timeline("c01-hook", 6, {}, base(LOCKED, 16 * BAR))
 
 # C2 stems: Shift held, the HI knob (vocal stem level) rides 0.5 -> 0 across the four beats of bar 2; the VOX chip fades.
 # eight steps of 1/16 across the bar (two per beat), so the fade reads as a ride, not a switch
 events = {2: [g("DeckShift", 1, on=True)]}
 for i in range(8): events.setdefault(4 + i * 0.5, []).append(g("EqMoved", 1, band="High", value=round(0.5 - 0.0625 * (i + 1), 4)))
-timeline("c02-stems", 6, events, base(LOCKED, 4 * BAR))
+timeline("c02-stems", 6, events, base(LOCKED, 16 * BAR))
 
 # C3 Magnalock: deck 2 starts 150 ms behind the grid; one bar of drift, then small side-ring nudges each frame
 # pull it in until the magnet engages and snaps (green glow, chain locked, offset +0 ms), then it holds.
@@ -106,23 +108,23 @@ c = Clip("c03-magnalock")
 for _ in range(frames(1)): c.frame()
 for _ in range(16): c.frame(g("JogRotated", 2, delta=3, jogSource="ring"))
 c.run(6 - 1 - 16 / (BAR * FPS))
-write("c03-magnalock", base(LOCKED + 0.150, 4 * BAR), c)
+write("c03-magnalock", base(LOCKED + 0.150, 16 * BAR), c)
 
 # C4 search: database attached, Space opens search, m c e m typed one per beat; ranked rows and fit lights.
-setup = base(LOCKED, 4 * BAR) + [{"action": "database"}]
+setup = base(LOCKED, 16 * BAR) + [{"action": "database"}]
 events = {2: [{"action": "key", "key": "Space"}]}
 for i, ch in enumerate("mcem"): events[4 + i] = [{"action": "type", "text": ch}]
 timeline("c04-search", 5, events, setup)
 
 # C5 faceplate: the on-screen controller guide; JogTouch, CUE, EQ and crossfader one per beat, each lights its control.
-setup = base(LOCKED, 4 * BAR) + [{"action": "click", "target": "FaceplateButton"}, {"action": "wait", "seconds": 1.0}]
+setup = base(LOCKED, 16 * BAR) + [{"action": "click", "target": "FaceplateButton"}, {"action": "wait", "seconds": 1.0}]
 events = {4: [g("JogTouch", 1, on=True)], 5: [g("JogTouch", 1, on=False), g("CueToggle", 2)],
           6: [g("EqMoved", 1, band="Low", value=0.3)], 7: [g("CrossfaderMoved", value=0.3)],
           8: [g("EqMoved", 1, band="Low", value=0.5)], 9: [g("CrossfaderMoved", value=0.5), g("CueToggle", 2)]}
 timeline("c05-faceplate", 5, events, setup)
 
 # C6 section map: both decks playing across a section change on deck 1's overview strip (the edit pans across it).
-timeline("c06-sections", 5, {}, base(46 * BAR, 6 * BAR))
+timeline("c06-sections", 5, {}, base(46 * BAR, 16 * BAR))
 
 # C7 vocal clash: both decks carry a vocal map (24 s of vocal from 20 s, every 40 s). Deck 1 is mid-vocal; deck 2's
 # next vocal starts 8 bars after the first frame, so the badge counts down (amber, red from 3 bars) and the
@@ -136,7 +138,7 @@ events = {2: [g("PadPageSelected", 1, page="PadFx1")],
           4: [g("RollHold", 1, on=True)], 5: [g("RollHold", 1, on=False), g("EchoHold", 1, on=True)],
           6: [g("EchoHold", 1, on=False), g("CrushHold", 1, on=True)], 7: [g("CrushHold", 1, on=False), g("TransHold", 1, on=True)],
           8: [g("TransHold", 1, on=False)]}
-timeline("c08-pad-fx", 5, events, base(LOCKED, 4 * BAR))
+timeline("c08-pad-fx", 5, events, base(LOCKED, 16 * BAR))
 
 # C9 backspin: deck 1's platter touched and whipped back for a second, released, the free spin runs down, play resumes.
 c = Clip("c09-backspin")
@@ -147,22 +149,24 @@ for _ in range(24): c.frame(g("JogRotated", 1, delta=-120), half, g("JogRotated"
 c.frame(g("JogTouch", 1, on=False))
 for d in (-300, -240, -180, -120, -80, -40, -20): c.frame(g("JogRotated", 1, delta=d, jogSource="ring"))
 c.run(5 - 1 - (1 + 24 + 1 + 7) / (BAR * FPS))
-write("c09-backspin", base(LOCKED, 4 * BAR), c)
+write("c09-backspin", base(LOCKED, 16 * BAR), c)
 
 # C10 themes: both decks playing, a theme applied on each bar. No Classic (its bright flash). 1x, the whole window.
 SHOW = ["The Birthday Massacre", "The Prodigy", "Aphex Twin", "Type O Negative", "Dimmu Borgir", "Serato"]
 events = {4 * i: apply_theme(t) for i, t in enumerate(SHOW) if i > 0}
-timeline("c10-themes", len(SHOW), events, base(LOCKED, 4 * BAR), scale=1)
+timeline("c10-themes", len(SHOW), events, base(LOCKED, 16 * BAR), scale=1)
 
-# C11 Track List: search open; Ctrl+L puts the highlighted song in the Track List, then the next one; the count rises.
-setup = base(LOCKED, 4 * BAR) + [{"action": "database"}, {"action": "key", "key": "Space"}, {"action": "wait", "seconds": 1.0}]
-events = {4: [{"action": "key", "key": "L", "ctrl": True}], 6: [{"action": "key", "key": "Down"}],
-          8: [{"action": "key", "key": "L", "ctrl": True}], 10: [{"action": "key", "key": "Down"}],
-          12: [{"action": "key", "key": "L", "ctrl": True}]}
+# C11 Track List: search open; a row is clicked and its Track List key clicked, then the next row, then the next;
+# the Track List count in the rail rises. (Ctrl+L does the same but only with the search keyboard shortcuts on, and
+# they are off by default.)
+setup = base(LOCKED, 16 * BAR) + [{"action": "database"}, {"action": "key", "key": "Space"}, {"action": "wait", "seconds": 1.0}]
+add = [{"action": "click", "target": "SearchRowTrackList"}]
+def row(i): return [{"action": "click", "target": "SearchRow", "index": i}]
+events = {4: add, 6: row(1), 8: add, 10: row(2), 12: add}
 timeline("c11-track-list", 5, events, setup)
 
-# C12 cues and record: HOT CUE pads 1-3 set on deck 1 (FLX4 pad notes, channel 8), a one-bar loop, then the record dot.
-def pad(n): return [{"action": "midi", "midiChannel": 8, "note": n, "isDown": True}, {"action": "midi", "midiChannel": 8, "note": n, "isDown": False}]
-events = {2: [g("PadPageSelected", 1, page="HotCue")], 4: pad(0), 5: pad(1), 6: pad(2),
-          8: [g("BeatLoopToggle", 1, bars=1)], 12: [{"action": "click", "target": "RecordMix"}]}
-timeline("c12-cues-record", 5, events, base(LOCKED, 4 * BAR))
+# C12 record: both decks playing, then the record dot fills and its time shows (the App's state an hour into a
+# recording). Hot cues and a loop are not shown: in the harness the pads set no cue (the deck's hot-cue store is
+# never ready for a harness load) and the deck refuses a loop without stems (the harness's stems are a placeholder).
+# See BLOCKED.md at the repo root.
+timeline("c12-record", 5, {6: [{"action": "click", "target": "RecordMix"}]}, base(LOCKED, 16 * BAR))

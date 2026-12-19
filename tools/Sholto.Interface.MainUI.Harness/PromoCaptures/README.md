@@ -28,13 +28,13 @@ is 1.371 s, 41.1 frames), so a "4 bars" shot is a 6-bar clip.
 | c03-magnalock | 3 Magnalock | deck 2 starts 150 ms off; one bar of drift, then side-ring nudges each frame to 100 ms; the magnet engages and snaps (+0 ms, chain locked) and holds | 6 |
 | c04-search | 4 search | Space opens search, m c e m typed one per beat; ranked rows and fit lights | 5 |
 | c05-faceplate | 6 faceplate | the on-screen controller guide; jog touch, CUE, EQ, crossfader one per beat | 5 |
-| c06-sections | 7 section map | both decks playing 46 bars in, for a pan across deck 1's overview strip | 5 |
+| c06-sections | 7 section map | deck 1 playing 62 bars in, for a pan across deck 1's overview strip | 5 |
 | c07-vocal-clash | 8 vocal clash | both decks with a vocal map; deck 2's vocal 8 bars away; the badge counts down (amber, red from 3 bars), hatched clash span | 6 |
 | c08-pad-fx | 9 pad FX | PAD FX1 page; Roll, Echo, Crush, Trans held one beat each | 5 |
 | c09-backspin | 10 backspin | platter touched, whipped back for 0.8 s, released, free spin runs down, play resumes | 5 |
 | c10-themes | 11 themes | a theme per bar: The Birthday Massacre, The Prodigy, Aphex Twin, Type O Negative, Dimmu Borgir, Serato (no Classic) | 6, 1920x1080 |
-| c11-track-list | 12 Track List | search open; Ctrl+L puts the highlighted song in the Track List, three times; the count rises | 5 |
-| c12-cues-record | 13 cues/record | HOT CUE pads 1-3 set, a one-bar loop, then the record dot and time | 5 |
+| c11-track-list | 12 Track List | search open; the highlighted row's Track List key is clicked on three rows in turn; the count rises | 5 |
+| c12-record | 13 cues/record | both decks playing, then the record dot fills and its time shows. No hot cues or loop: the harness sets neither (see BLOCKED.md) | 5 |
 
 ## Harness steps it relies on
 

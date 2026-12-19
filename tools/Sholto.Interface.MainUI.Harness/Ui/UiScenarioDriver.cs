@@ -477,15 +477,34 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Settle();
             return;
         }
-        if (target.StartsWith("SearchRailPlus:", StringComparison.Ordinal) || target == "SearchRowActions")
+        if (target == "SearchRow")
         {
-            // A real click on the "+" beside a rail heading ("SearchRailPlus:CRATES"), or on the highlighted search row's "..." key.
+            // A real click on search result row <index>, on its artist column (clear of the row's keys): it becomes the highlighted row.
+            Dispatcher.UIThread.RunJobs();
+            var overlay = _window.GetVisualDescendants().OfType<Sholto.Interface.MainUI.Views.SearchOverlay>().First();
+            var results = overlay.FindControl<ListBox>("ResultsList")
+                ?? throw new InvalidOperationException("ResultsList not found in the search overlay.");
+            if (results.ContainerFromIndex(index) is not Control row)
+                throw new InvalidOperationException($"The search results have no row at index {index} (is search open?).");
+            var at = row.TranslatePoint(new Avalonia.Point(row.Bounds.Width * 0.2, row.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The search row is not in the window's visual tree.");
+            _window.MouseDown(at, MouseButton.Left);
+            _window.MouseUp(at, MouseButton.Left);
+            Settle();
+            return;
+        }
+        if (target.StartsWith("SearchRailPlus:", StringComparison.Ordinal) || target is "SearchRowActions" or "SearchRowTrackList")
+        {
+            // A real click on the "+" beside a rail heading ("SearchRailPlus:CRATES"), on the highlighted search row's "..." key,
+            // or on its Track List key (works with the search keyboard shortcuts off, as they are by default).
             Dispatcher.UIThread.RunJobs();
             var overlay = _window.GetVisualDescendants().OfType<Sholto.Interface.MainUI.Views.SearchOverlay>().First();
             var title = target.StartsWith("SearchRailPlus:", StringComparison.Ordinal) ? target["SearchRailPlus:".Length..] : null;
             var button = overlay.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => title is not null
                     ? b.Classes.Contains("railplus") && b.DataContext is Sholto.Interface.MainUI.ViewModels.Glance.GlanceRailHeader h && h.Title == title
-                    : b.Classes.Contains("more") && b.IsEffectivelyVisible)
+                    : target == "SearchRowTrackList"
+                        ? b.Classes.Contains("loadkey") && b.Classes.Contains("list") && b.IsEffectivelyVisible
+                        : b.Classes.Contains("more") && b.IsEffectivelyVisible)
                 ?? throw new InvalidOperationException($"No visible button for {target} in the search overlay.");
             var at = button.TranslatePoint(new Avalonia.Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window)
                 ?? throw new InvalidOperationException("The button is not in the window's visual tree.");
@@ -511,7 +530,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\" and \"RecordMix\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\", \"RecordMix\", \"SearchRow\" and the other search targets are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
