@@ -19,6 +19,8 @@ public sealed class GestureHostFactory(IOptions<ControllerMappingsOptions> contr
 
     public GestureHost CreateForRender() => Build(new ManualFrameClock(_renderStart));
 
+    public GestureHost CreateSteered() => Build(new ManualFrameClock(DateTime.UtcNow));
+
     private GestureHost Build(ManualFrameClock clock) =>
         new(new ScriptedControlSurface(), clock, new DdjFlx4Mapping(_controllers.Value.DdjFlx4));
 }

@@ -65,9 +65,26 @@ public sealed class ScenarioFactoryTests
     [InlineData("""{ "actions": [ { "action": "midi", "midiChannel": 1, "note": 11, "cc": 34 } ] }""")] // both note and cc
     [InlineData("""{ "actions": [ { "action": "midi", "note": 11 } ] }""")]                    // missing midiChannel
     [InlineData("""{ "actions": [ { "action": "midi", "midiChannel": 1, "cc": 34 } ] }""")]    // cc without ccValue
+    [InlineData("""{ "actions": [ { "action": "scale" } ] }""")]                               // missing scale
+    [InlineData("""{ "actions": [ { "action": "scale", "scale": 0 } ] }""")]                   // scale not > 0
+    [InlineData("""{ "actions": [ { "action": "deckTime" } ] }""")]                            // missing on
+    [InlineData("""{ "actions": [ { "action": "analyse", "deck": 1, "seconds": 60, "bpm": 0 } ] }""")] // bpm not > 0
     public void Create_RejectsInvalidAction_BeforeAnyActionWouldRun(string json)
     {
         Assert.Throws<FormatException>(() => _factory.Create(json));
+    }
+
+    [Fact]
+    public void Create_PromoCaptureSteps_AreRead()
+    {
+        var scenario = _factory.Create("""
+            { "actions": [ { "action": "deckTime", "on": true }, { "action": "scale", "scale": 2 },
+                           { "action": "analyse", "deck": 1, "seconds": 372, "bpm": 175 } ] }
+            """);
+
+        Assert.True(scenario.Actions[0].On);
+        Assert.Equal(2, scenario.Actions[1].Scale);
+        Assert.Equal(175, scenario.Actions[2].Bpm);
     }
 
     [Fact]

@@ -84,6 +84,18 @@ bash tools/Sholto.Interface.MainUI.Harness/DocScreenshots/capture.sh
 It needs ffmpeg and python3 with Pillow, writes `pictures/*.webp`, and leaves the raw
 captures in a temporary folder. Look at every image before committing it.
 
+The promo video's screen clips come from the same harness and demo library:
+
+```bash
+bash tools/Sholto.Interface.MainUI.Harness/PromoCaptures/capture.sh /tmp/promo [c03-magnalock ...]
+```
+
+It writes 30 fps H.264 clips (3840×2160, C10 at 1920×1080) and a contact sheet per clip to `/tmp/promo/out`; the clips
+are too big for git. Three scenario steps make frame sequences possible: `analyse` takes a `bpm` (the made-up
+analysis at that tempo, e.g. 175), `scale` keeps the window at 2× between screenshots (switching per shot made 2×
+sequences alternate with 1× frames), and `deckTime` moves the performance clock only with `wait`, so the magnet's
+hold and snap follow deck time, not render time. See `PromoCaptures/README.md`.
+
 ## Checking the phrase markers against your own labels
 
 The song-section markers on the minimap come from `PhraseSectionAnalyzer`. To measure how often they land where a DJ would put them, label some tracks by hand and let the Bench tool score the analyser against your labels. It reads the library file read-only, so the app can stay open.

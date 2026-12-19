@@ -76,6 +76,15 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     private readonly ManualFrameClock _uiClock = uiClock;
     private readonly IDemoLibrary _demoLibrary = demoLibrary;
 
+    /// <summary>True once a "deckTime" step has tied the performance clock to the decks' time.</summary>
+    private bool _deckTime;
+
+    /// <summary>Wall time the performance clock has caught up to (it starts at the wall time the host was built).</summary>
+    private DateTime _wallMark = DateTime.UtcNow;
+
+    /// <summary>The render scale the window rests at between screenshots (a "scale" step sets it; 1 until then).</summary>
+    private double _baseScale = 1;
+
     /// <summary>The concrete Deck1 and Deck2 (index 0 and 1) this driver snapshots.</summary>
     public IReadOnlyList<Deck> Decks { get; } = decks;
 
@@ -98,17 +107,37 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 break;
             case "wait":
                 // The runner has already advanced the decks; this lets posted work land and ticks the clock.
-                Settle((int)(a.Seconds!.Value * 1000));
+                // In deck time the performance clock moves by exactly the same span, and only a short settle follows.
+                if (_deckTime)
+                {
+                    _gestureHost.Clock.Advance(TimeSpan.FromSeconds(a.Seconds!.Value));
+                    Settle(Math.Min((int)(a.Seconds.Value * 1000), SettleMs));
+                }
+                else Settle((int)(a.Seconds!.Value * 1000));
+                break;
+            case "deckTime":
+                // From here the performance clock (magnet, jog recency, platter) moves only with "wait", by the span
+                // the decks move, so time-based behaviour (the magnet's hold, dwell and jog-release windows) follows
+                // deck time frame by frame instead of how long a capture takes to render.
+                _deckTime = a.On!.Value;
+                _wallMark = DateTime.UtcNow;
                 break;
             case "click":
                 int index = a.Index ?? 0;
                 Outcomes.Add(Track("click", $"click {a.Target}[{index}]", () => ClickTarget(a.Target!, index)));
                 break;
+            case "scale":
+                // Every later screenshot renders at this scale with no switch between frames: switching per shot
+                // makes back-to-back captures alternate between the new scale and the old one.
+                _baseScale = a.Scale!.Value;
+                SetRenderScaling(_baseScale);
+                Settle();
+                break;
             case "screenshot":
-                Captures.Add(Screenshot(a.Out!, a.Scale ?? 1, a.Seconds is { } settle ? (int)(settle * 1000) : SettleMs));
+                Captures.Add(Screenshot(a.Out!, a.Scale ?? _baseScale, a.Seconds is { } settle ? (int)(settle * 1000) : SettleMs));
                 break;
             case "analyse":
-                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true)));
+                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Bpm)));
                 break;
             case "controller":
                 Outcomes.Add(Track("controller", $"controller {(a.On!.Value ? "plugged in" : "unplugged")}", () =>
@@ -226,7 +255,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// BPM, stems, and the key if one is given), as if the analysers had finished: the harness has none, so
     /// without this a loaded deck shows no waveform. Goes through the deck's real
     /// <c>TrackAnalysis</c>, so every consumer reacts exactly as it does to real results.</summary>
-    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false)
+    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false, double? bpm = null)
     {
         // A key-press load decodes off the UI thread; the deck swaps in a fresh TrackAnalysis when the
         // samples land, so wait for that before filling it.
@@ -245,7 +274,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException($"analyse: no stored analysis for {realTrack} in {db}");
             analysis.Set(stored);
         }
-        else analysis.Set(_showcase.Create(seconds));
+        else analysis.Set(bpm is { } tempo ? _showcase.Create(seconds, tempo) : _showcase.Create(seconds));
         if (_keys.TryFromCamelot(camelot, out var key)) analysis.Set(new KeyAnalysis(key));
         // Stems "landed" so the stem chips show; nothing reads the files unless a stem is played, and the
         // harness plays no audio.
@@ -271,12 +300,19 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     }
 
     /// <summary>Lets posted work land: pumps the dispatcher and ticks the performance clock for
-    /// <paramref name="ms"/> milliseconds.</summary>
+    /// <paramref name="ms"/> milliseconds (advancing it with real time unless the scenario runs in deck time).</summary>
     private void Settle(int ms = SettleMs)
     {
         var until = DateTime.UtcNow.AddMilliseconds(ms);
         while (DateTime.UtcNow < until)
         {
+            if (!_deckTime)
+            {
+                // Wall time: the performance clock catches up with all the real time that has passed.
+                var now = DateTime.UtcNow;
+                if (now > _wallMark) _gestureHost.Clock.Advance(now - _wallMark);
+                _wallMark = now;
+            }
             _gestureHost.Clock.Tick();
             _uiClock.Tick();
             Dispatcher.UIThread.RunJobs();
@@ -499,7 +535,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// per window pixel — text, waveforms and all — exactly as on a HiDPI screen.</summary>
     public AppearanceCapture Screenshot(string outPath, double scale = 1, int settleMs = SettleMs)
     {
-        if (scale != 1) SetRenderScaling(scale);
+        if (scale != _baseScale) SetRenderScaling(scale);
         try
         {
             Settle(settleMs);
@@ -524,7 +560,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         finally
         {
-            if (scale != 1) SetRenderScaling(1);
+            if (scale != _baseScale) SetRenderScaling(_baseScale);
         }
     }
 

@@ -105,7 +105,7 @@ public sealed class UiHost(
 
         // The window is also the IKeyboard: a "key" scenario step and a "gesture"/"midi" step drive
         // the same performance stack.
-        var gestures = _gestureHostFactory.Create();
+        var gestures = _gestureHostFactory.CreateSteered();
         var stack = _inputStackFactory.Build(gestures.Surface, app.Core, app.Window,
             _options, gestures.Clock, _controllerThread, _masterCueOutput, _lifecycle);
         gestures.Start(stack.Performance);

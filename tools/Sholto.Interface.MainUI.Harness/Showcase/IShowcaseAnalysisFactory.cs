@@ -10,4 +10,8 @@ public interface IShowcaseAnalysisFactory
     /// <summary>An analysis covering <paramref name="seconds"/> of audio: waveform peaks, BPM, every beat
     /// and every downbeat, all on one consistent grid.</summary>
     BasicAnalysis Create(double seconds);
+
+    /// <summary>The same analysis at <paramref name="bpm"/>: the demo arrangement is stretched or squeezed
+    /// onto the new beat length (bar for bar), so the kicks still sit on the grid and the deck reads that BPM.</summary>
+    BasicAnalysis Create(double seconds, double bpm);
 }

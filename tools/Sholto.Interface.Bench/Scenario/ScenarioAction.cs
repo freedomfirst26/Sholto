@@ -9,7 +9,7 @@ namespace Sholto.Interface.Bench.Scenario;
 public sealed class ScenarioAction
 {
     /// <summary>One of: load, gain, play, crossfader, wait, key, click, screenshot,
-    /// scan, gesture, midi, analyse, row, controller, database. See <see cref="ScenarioFactory"/> for the field each
+    /// scan, gesture, midi, analyse, row, controller, database, scale, deckTime. See <see cref="ScenarioFactory"/> for the field each
     /// requires.</summary>
     public required string Action { get; init; }
 
@@ -42,7 +42,8 @@ public sealed class ScenarioAction
     public double? Beats { get; init; }
 
     /// <summary>wait: the tempo Beats is counted against. See Beats. row: the BPM the library row
-    /// shows.</summary>
+    /// shows. analyse (ui host): the made-up analysis's tempo (default the demo's 128); the demo waveform is
+    /// stretched onto that beat length.</summary>
     public double? Bpm { get; init; }
 
     /// <summary>analyse (ui host): also give the deck a made-up vocal map (24 s of vocal from 20 s, repeating every 40 s), so the vocal lane and the vocal-clash warning show.</summary>
@@ -90,7 +91,8 @@ public sealed class ScenarioAction
 
     /// <summary>controller: whether the controller is announced as plugged in.
     /// gesture: generic boolean payload — JogTouch.Touching,
-    /// DeckShift.Pressed, TransportCuePressed.Pressed (false = the CUE release).</summary>
+    /// DeckShift.Pressed, TransportCuePressed.Pressed (false = the CUE release). deckTime (ui host): true ties the
+    /// performance clock to the decks' time, so it moves only with "wait" steps, by their span.</summary>
     public bool? On { get; init; }
 
     /// <summary>gesture (StemToggle): 0=Drums, 1=Vocals, 2=Instrumental.</summary>
@@ -140,6 +142,7 @@ public sealed class ScenarioAction
     public string? Db { get; init; }
 
     /// <summary>screenshot: render scale (2 = twice the window's size in pixels, for crisp images).
-    /// Optional, defaults to the window's own scale. ui-only.</summary>
+    /// Optional, defaults to the window's own scale. scale: the render scale the window keeps from then on, so
+    /// back-to-back screenshots at that scale need no switch (switching per shot makes a 2x sequence alternate). ui-only.</summary>
     public double? Scale { get; init; }
 }
