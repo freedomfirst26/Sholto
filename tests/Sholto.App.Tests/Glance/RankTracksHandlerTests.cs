@@ -138,6 +138,7 @@ public class RankTracksHandlerTests(ITestOutputHelper output)
         Assert.Equal(0, spy.Reference!.Value.Deck);
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public async Task Ranking_a_synthetic_ten_thousand_track_library_is_timed()
     {

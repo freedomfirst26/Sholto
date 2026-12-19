@@ -282,6 +282,7 @@ public class RankTracksScopeTests(ITestOutputHelper output)
         Assert.Equal(2, spy.RowCount);
     }
 
+    [Trait("Category", "Timing")]
     [Fact]
     public async Task Ten_thousand_tracks_with_crate_and_tag_chips_cold_and_warm_are_timed()
     {
