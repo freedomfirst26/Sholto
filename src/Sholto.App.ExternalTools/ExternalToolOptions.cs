@@ -39,4 +39,9 @@ public sealed class ExternalToolOptions
     /// const in <see cref="ExternalToolNames"/> plus one entry in
     /// <see cref="ExternalToolCatalog.All"/> — nothing here needs to change.</summary>
     public required IReadOnlyList<string> Tools { get; init; }
+
+    /// <summary>What a user runs in the Sholto folder to install or repair the tools above:
+    /// <c>./sholto-setup</c> on Linux, <c>.\sholto-setup.exe</c> on Windows. <see cref="ToolSet.Check"/>
+    /// hands it to every catalog tool as its install command; empty means none is known.</summary>
+    public string SetupCommand { get; init; } = "";
 }
