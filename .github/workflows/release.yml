@@ -31,6 +31,21 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # A final tag (no "-rc") must sit on main: fail unless the tagged commit is an ancestor of origin/main.
+      - name: Guard final tags are on main
+        run: |
+          case "${{ github.ref_name }}" in
+            *-rc*) echo "Release candidate; no main check." ;;
+            *)
+              git fetch origin main
+              if ! git merge-base --is-ancestor "${{ github.sha }}" origin/main; then
+                echo "::error::Final tag ${{ github.ref_name }} is not on origin/main. Promote the release branch to main first."
+                exit 1
+              fi ;;
+          esac
 
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
@@ -89,7 +104,9 @@ jobs:
       - name: Extract release notes from CHANGELOG.md
         id: notes
         run: |
-          awk -v tag="${{ github.ref_name }}" '
+          # RC tags (vX.Y.Z-rc.N) reuse the "## vX.Y.Z" section.
+          NOTES_TAG=$(echo "${{ github.ref_name }}" | sed -E 's/-rc[.0-9]*$//')
+          awk -v tag="$NOTES_TAG" '
             $0 ~ "^## " { inside = ($2 == tag) ; next }
             inside { print }
           ' CHANGELOG.md > release-notes.md

@@ -1,96 +1,90 @@
 ---
-description: Cut a Sholto release — checks, version bump, changelog, and the exact commands to run
+description: Sholto release — cut a release candidate, or promote a tested RC to main
 ---
 
-Cut a release. Work it out yourself; do not ask the user what version to use.
+Two procedures. Work out the version yourself; do not ask the user. Agents never push to `main` or tag a final release: print the promote commands for the user.
 
-## 1. Gather facts
+# Cut a release candidate
+
+## 1. Gather facts (on `develop`, clean and up to date)
 
 ```bash
-git describe --tags --abbrev=0                      # last tag
-git log --oneline $(git describe --tags --abbrev=0)..HEAD
+git fetch origin && git switch develop && git pull --ff-only
+git describe --tags --abbrev=0 --exclude '*-rc*'      # last final tag
+git log --oneline $(git describe --tags --abbrev=0 --exclude '*-rc*')..HEAD
 git status --porcelain
 sed -n '/^## Unreleased/,/^## v/p' CHANGELOG.md
 ```
 
-## 2. Run the checks. Report every failure before doing anything else.
+## 2. Checks. Report every failure before doing anything else.
 
-- **Uncommitted changes?** List them. A release must be cut from a clean tree — say so and stop.
-- **Is `## Unreleased` empty?** Then there is nothing to release. Stop.
+- **Uncommitted changes?** Stop; a release is cut from a clean tree.
+- **Is `## Unreleased` empty?** Nothing to release. Stop.
 - **Controller behaviour changed without the guide following?**
   ```bash
-  LAST=$(git describe --tags --abbrev=0)
+  LAST=$(git describe --tags --abbrev=0 --exclude '*-rc*')
   git diff --name-only $LAST..HEAD -- src/Sholto.Interface.Controller/Gestures/ src/Sholto.Interface.Controller.Mappings/ src/Sholto.App/
   git diff --name-only $LAST..HEAD -- src/Sholto.Interface.Faceplate.Devices/
   ```
   First list non-empty and second empty means a gesture probably changed and the in-app
   guide did not follow. Gestures are recognised in `GestureRecognizer` and turned into
   commands in `GestureCommandTranslator` (both in `src/Sholto.Interface.Controller/Gestures/`);
-  the device mappings live in `src/Sholto.Interface.Controller.Mappings/`. Check the
-  gesture's arm in the translator, and the command handlers in `src/Sholto.App` it
-  dispatches to, against its sentence in `ddj-flx4.guide.json` (under
-  `src/Sholto.Interface.Faceplate.Devices/DdjFlx4/`) before continuing — the translator
-  plus those handlers are the only authority on what a gesture does, and comments about
-  it have been stale before.
-- **Does the changelog still tell the truth?** Read every line under `## Unreleased`.
-  Each one claims something about the shipped app. Spot-check the doubtful ones against
-  the code. A changelog line that was true when written and false now is worse than no
-  line — it is the release notes users read.
+  device mappings live in `src/Sholto.Interface.Controller.Mappings/`. Check the gesture's arm in
+  the translator, and the handlers in `src/Sholto.App` it dispatches to, against its sentence in
+  `ddj-flx4.guide.json` (under `src/Sholto.Interface.Faceplate.Devices/DdjFlx4/`). The translator
+  plus those handlers are the only authority on what a gesture does.
+- **Does the changelog still tell the truth?** Read every line under `## Unreleased` and
+  spot-check the doubtful ones against the code.
 - **Does it build and test?**
   ```bash
-  pkill -9 -f "[S]holto\.dll"    # bracket keeps the pattern from matching its own shell
+  pkill -9 -f "[S]holto\.dll"
   dotnet build Sholto.slnx -nologo
-  # test projects are detached from the slnx, so run every one
   for p in tests/*/*.csproj; do dotnet test "$p" -nologo -nodeReuse:false; done
   ```
   Known failures that do not block a release:
   `GestureRecognizerTests.Every_declared_id_is_reachable_from_some_event` (`pad.padfx1.roll`),
   `FaceplateDocTests.Every_control_in_the_data_file_has_a_shape_in_the_layout` and
   `FaceplateDocTests.Every_gesture_the_recognizer_can_emit_has_a_description`.
-  Any other failure stops the release.
 
-## 3. Decide the version yourself
+## 3. Decide the version
 
-Semver from `v1.0.0` on, from the last tag (`v1.0.0` was the first major: the
-Interface / Data / App rebuild):
-- A breaking change or major rewrite → bump the **major** (`v1.4.2` → `v2.0.0`).
-- Anything under `### New` → bump the **minor** (`v1.0.0` → `v1.1.0`).
-- Only `### Fixed` / `### Improved` / `### Housekeeping` → bump the **patch**.
+Semver from the last final tag: breaking change or major rewrite -> major; anything under `### New` -> minor;
+only Fixed/Improved/Housekeeping -> patch. State the version and the one-line reason.
+Licence statements are GPL-3.0-or-later from v1.4.0; leave them alone for later releases.
 
-State the version and the one-line reason.
-
-Licence statements in README, docs/license.md, THIRD-PARTY-NOTICES.md, Directory.Build.props and the changelog say Sholto is GPL-3.0-or-later from v1.4.0. Leave them alone for later releases.
-
-## 4. Edit the changelog
-
-Rename `## Unreleased` to `## vX.Y.Z` and insert a fresh empty block above it:
-
-```markdown
-## Unreleased
-
-## vX.Y.Z
-```
-
-Change nothing else. Do not reword entries at this point — if one is wrong, that is a
-check failure from step 2, not a silent edit here.
-
-## 5. Stop, and hand over
-
-**Never run `git add`, `git commit`, `git tag` or `git push`.** Print the exact commands
-for the user to run:
+## 4. Cut the branch and the RC
 
 ```bash
+git switch -c release/vX.Y.Z develop
+# CHANGELOG.md: rename "## Unreleased" to "## vX.Y.Z", add a fresh empty "## Unreleased" above it. Change nothing else.
 git add CHANGELOG.md && git commit -m "changelog: cut vX.Y.Z"
-git tag -a vX.Y.Z -m "vX.Y.Z"
-git push origin main vX.Y.Z
+git push -u origin release/vX.Y.Z
+git tag -a vX.Y.Z-rc.1 -m "vX.Y.Z-rc.1"
+git push origin vX.Y.Z-rc.1
 ```
 
-Then say what happens next: pushing the tag fires `.github/workflows/release.yml`, which
-builds a self-contained linux-x64 single-file binary, bundles README, LICENSE, THIRD-PARTY-NOTICES, docs/license.md and
-install-deps.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`, takes the `## vX.Y.Z` section of
-the changelog as the release body, and creates the GitHub Release.
+`release.yml` builds `vX.Y.Z-rc.1` as a prerelease using the `## vX.Y.Z` changelog section.
+Sebastian tests it on his decks. For each fix: commit on `release/vX.Y.Z`, push, tag `vX.Y.Z-rc.N+1`, push the tag, then merge the release branch into `develop` (PR `--base develop`).
+
+# Promote a release candidate
+
+Only after Sebastian has tested the latest RC (`vX.Y.Z-rc.N`) and approved it. The user runs these; agents print them and stop.
+
+```bash
+gh pr create --base main --head release/vX.Y.Z --title "release: vX.Y.Z" --body "Promote vX.Y.Z-rc.N"
+gh pr merge release/vX.Y.Z --merge            # MERGE COMMIT, never --squash or --rebase
+git fetch origin && git switch main && git pull --ff-only
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z                        # release.yml rejects a final tag not on origin/main
+git diff vX.Y.Z-rc.N vX.Y.Z                   # must be empty: the final is the tested RC
+git switch develop && git pull --ff-only
+git merge --no-ff origin/main                 # merge back (via PR --base develop if develop is protected)
+git push origin develop
+git push origin --delete release/vX.Y.Z && git branch -d release/vX.Y.Z
+```
+
+Hotfix: `git switch -c hotfix/vX.Y.Z main`, fix, PR into `main` with a merge commit, tag `vX.Y.Z`, merge `main` into `develop`.
 
 ## Report format
 
-Keep it short. Checks that passed get one line total, not one line each. Spend the words
-on anything that failed, the version you chose and why, and the commands to run.
+Short. Passed checks get one line total. Spend the words on failures, the version and why, and the commands to run.

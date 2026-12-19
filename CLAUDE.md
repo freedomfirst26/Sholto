@@ -184,8 +184,13 @@ Three layers by package name: `Sholto.Interface.*` (UI, controller, keyboard, fa
 - Remote `origin` = `git@github-freedomfirst26:freedomfirst26/sholto.git` (SSH host
   alias `github-freedomfirst26`); commit identity `freedomfirst26`.
 - **Do NOT add a Claude co-author trailer to commits.**
-- **Do NOT `git push`** unless explicitly told to in the current turn. Commit only when
-  asked.
+- Branch model (git-flow release branches):
+  - `main` = released code only. `develop` = integration branch and the default branch.
+  - Work branches (`<type>/<topic>`) are cut from `develop` and land on it by PR with CI green.
+  - `release/vX.Y.Z` is cut from `develop`; `hotfix/vX.Y.Z` is cut from `main` for urgent fixes only.
+- **Agents never push to `main` or tag a final release.** Agents push their work branch
+  and open a PR into `develop` (`gh pr create --base develop`, or `gh api`). Agents may
+  commit and push work branches.
 
 ## Keep the README and docs in sync
 
@@ -258,28 +263,33 @@ commit subjects: `feat`, `fix`, `refactor`, `docs`.
 
 ## Releases and the changelog
 
-A release is a `v*` tag; it contains every commit since the previous tag. Notes
-for it are hand-written in `CHANGELOG.md` (Keep a Changelog style), not
-auto-generated from commits.
+A release is a `v*` tag on `main`; it contains every commit since the previous final tag.
+Notes are hand-written in `CHANGELOG.md` (Keep a Changelog style), not auto-generated.
 
 **Every user-visible change updates `CHANGELOG.md` in the same change**, under
 `## Unreleased`, in one of `### New`, `### Improved`, `### Fixed`,
 `### Housekeeping`. Write for a DJ, not a developer: what changed at the decks,
-one or two lines, no class or file names. Same rule as the README: it is part of
-the change, not an afterthought. Internal-only refactors don't get a line.
+one or two lines, no class or file names. Internal-only refactors don't get a line.
 
-**Cutting a release** (the user runs these; never tag or push on their behalf):
+**Release flow** (the user runs the tag and promote steps; agents never do). Details: `.claude/commands/release.md`.
 
-1. Rename `## Unreleased` to `## vX.Y.Z` in `CHANGELOG.md` and add a fresh empty
-   `## Unreleased` above it. Commit.
-2. `git tag -a vX.Y.Z -m "vX.Y.Z"` then `git push origin main vX.Y.Z`.
-3. `.github/workflows/release.yml` fires on the tag: it publishes a
-   self-contained single-file linux-x64 build (README + LICENSE + THIRD-PARTY-NOTICES +
-   docs/license.md + install-deps.sh, sholto-deps.sh, get-sholto.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a
-   version-less alias (`sholto-linux-x64.tar.gz`), extracts the
-   `## vX.Y.Z` section from `CHANGELOG.md` as the release body, and creates the
-   GitHub Release with both archives attached. If the changelog section is
-   missing it warns and falls back to GitHub's auto-generated commit list.
+1. **Cut RC:** branch `release/vX.Y.Z` from `develop`. There, rename `## Unreleased` to
+   `## vX.Y.Z` (fresh empty `## Unreleased` above), commit, push, tag `vX.Y.Z-rc.1`.
+   `release.yml` builds it as a prerelease (pages skips it); it reuses the `## vX.Y.Z` notes.
+2. **Test the RC on Sebastian's decks.** Fixes go on the release branch only; each fix gets a new tag
+   (`-rc.2`, ...) and is merged back to `develop`.
+3. **Promote:** PR `release/vX.Y.Z` -> `main` merged with a **merge commit** (never squash). Tag
+   `vX.Y.Z` on the merge commit and push it; check `git diff vX.Y.Z-rc.N vX.Y.Z` is empty (the final
+   tag must be the tested RC). `release.yml` rejects a final tag not on `origin/main`.
+4. **Merge back:** merge `main` into `develop`, delete `release/vX.Y.Z`.
+5. **Hotfix:** `hotfix/vX.Y.Z` from `main`, PR to `main` (merge commit), tag, then merge into `develop`.
+
+`.github/workflows/release.yml` fires on the tag: it publishes a self-contained single-file
+linux-x64 build (README + LICENSE + THIRD-PARTY-NOTICES + docs/license.md + install-deps.sh,
+sholto-deps.sh, get-sholto.sh into `sholto-vX.Y.Z-linux-x64.tar.gz`), also as a version-less alias
+(`sholto-linux-x64.tar.gz`), extracts the `## vX.Y.Z` section from `CHANGELOG.md` as the release
+body, and creates the GitHub Release with both archives attached. If the section is missing it warns
+and falls back to GitHub's auto-generated commit list.
 
 Versioning: pre-1.0 semver. Bump the minor for new features, the patch for a
 fixes-only release. Nothing else in the repo carries the version — the tag is
