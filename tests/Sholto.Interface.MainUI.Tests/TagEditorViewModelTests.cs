@@ -12,7 +12,7 @@ public class TagEditorViewModelTests
         var rig = new F9FixTagEditorRig();
         var vm = rig.Vm;
         int closeCount = 0;
-        vm.RequestClose += () => closeCount++;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(TagEditorViewModel.IsOpen) && !vm.IsOpen) closeCount++; };
         await vm.OpenForAsync(rig.TrackId, "Artist", "Title");
 
         vm.Input = "deep house";
@@ -36,7 +36,7 @@ public class TagEditorViewModelTests
         var rig = new F9FixTagEditorRig();
         var vm = rig.Vm;
         int closeCount = 0;
-        vm.RequestClose += () => closeCount++;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(TagEditorViewModel.IsOpen) && !vm.IsOpen) closeCount++; };
         await vm.OpenForAsync(rig.TrackId, "Artist", "Title");
 
         vm.Input = "techno";
@@ -66,12 +66,12 @@ public class TagEditorViewModelTests
     }
 
     [Fact]
-    public async Task Close_fires_RequestClose_without_committing()
+    public async Task Close_closes_without_committing()
     {
         var rig = new F9FixTagEditorRig();
         var vm = rig.Vm;
         int closeCount = 0;
-        vm.RequestClose += () => closeCount++;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(TagEditorViewModel.IsOpen) && !vm.IsOpen) closeCount++; };
         await vm.OpenForAsync(rig.TrackId, "Artist", "Title");
 
         vm.Input = "uncommitted";

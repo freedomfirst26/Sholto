@@ -17,7 +17,6 @@ public sealed class CratePickerViewModel(IQueryAsker asker, ICommandSender sende
     private readonly IAppThread _appThread = appThread;
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    public event Action? RequestClose;
 
     private bool _isOpen;
     public bool IsOpen
@@ -136,11 +135,7 @@ public sealed class CratePickerViewModel(IQueryAsker asker, ICommandSender sende
         return Task.CompletedTask;
     }
 
-    public void Close()
-    {
-        IsOpen = false;
-        RequestClose?.Invoke();
-    }
+    public void Close() => IsOpen = false;
 
     private void Notify([CallerMemberName] string? n = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));

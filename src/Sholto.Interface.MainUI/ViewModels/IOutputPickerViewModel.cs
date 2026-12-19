@@ -1,15 +1,13 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using Sholto.Data;
+using Sholto.Interface.MainUI.Controls.Modal;
 
 namespace Sholto.Interface.MainUI.ViewModels;
 
-/// <summary>The in-window "Choose Audio Output" picker: <see cref="AskAsync"/> opens it and the task
-/// completes with the chosen device name, or null if the user cancelled.</summary>
-public interface IOutputPickerViewModel : INotifyPropertyChanged
+/// <summary>The in-window "Choose Audio Output" picker, hosted in a <see cref="ModalShell"/>: <see cref="AskAsync"/>
+/// opens it and the task completes with the chosen device name, or null if the user cancelled.</summary>
+public interface IOutputPickerViewModel : IModalContent
 {
-    event Action? Opened;
-    event Action? RequestClose;
     ObservableCollection<OutputDeviceRow> Devices { get; }
     string Headline { get; }
     string Subtext { get; }

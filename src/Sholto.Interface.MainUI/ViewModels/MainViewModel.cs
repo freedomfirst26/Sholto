@@ -87,12 +87,8 @@ public sealed class MainViewModel :
     public Naming.INewNameEntry NewName => _trackActions.NewName;
     public IOutputPickerViewModel OutputPicker { get; }
 
-    private bool _isOutputPickerOpen;
-    public bool IsOutputPickerOpen
-    {
-        get => _isOutputPickerOpen;
-        private set { if (_isOutputPickerOpen == value) return; _isOutputPickerOpen = value; Notify(); }
-    }
+    /// <summary>Whether the output picker is showing (a pass-through to <see cref="OutputPicker"/>).</summary>
+    public bool IsOutputPickerOpen => OutputPicker.IsOpen;
     public CratePickerViewModel? CratePicker => _trackActions.CratePicker;
     public bool IsTrackActionsOpen => _trackActions.IsTrackActionsOpen;
 
@@ -129,11 +125,11 @@ public sealed class MainViewModel :
     public string? Toast => _toast.Toast;
     public bool HasToast => _toast.HasToast;
 
-    private void WireOutputPicker()
-    {
-        OutputPicker.Opened += () => IsOutputPickerOpen = true;
-        OutputPicker.RequestClose += () => IsOutputPickerOpen = false;
-    }
+    private void WireOutputPicker() =>
+        OutputPicker.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IModal.IsOpen)) Notify(nameof(IsOutputPickerOpen));
+        };
 
     /// <summary>Enter on a library row opens the action menu for it.</summary>
     public void OpenTrackActions(TrackRow row, bool fromSearch = false) => _trackActions.OpenTrackActions(row, fromSearch);
@@ -300,19 +296,21 @@ public sealed class MainViewModel :
     /// <summary>The Folders panel (Settings ▸ Folders…, first run, upgrade, drive missing): the music and analysis folders.</summary>
     public IFoldersViewModel Folders { get; }
 
-    /// <summary>The shell modals in key priority order (first open one gets the key): crate picker, system report,
-    /// layout wizard, settings, folders. The crate picker is built lazily with the library, so it is skipped until then.
-    /// Built on each read.</summary>
+    /// <summary>Every modal, in key priority order (first open one gets the key): output picker, tag editor, crate
+    /// picker, system report, layout wizard, settings, folders, track actions. The tag editor and crate picker are
+    /// built lazily with the library, so they are skipped until then. Built on each read.</summary>
     public IReadOnlyList<IModal> Modals
     {
         get
         {
-            var modals = new List<IModal>(5);
+            var modals = new List<IModal>(8) { OutputPicker };
+            if (TagEditor is not null) modals.Add(TagEditor);
             if (CratePicker is not null) modals.Add(CratePicker);
             modals.Add(SystemReportModal);
             modals.Add(LayoutWizard);
             modals.Add(Settings);
             modals.Add(Folders);
+            modals.Add(TrackActions);
             return modals;
         }
     }
@@ -393,6 +391,7 @@ public sealed class MainViewModel :
         {
             if (kind == TrackActionKind.AddAllResults) Glance.AddAllToTrackList();
         };
+        _trackActions.TrackActions.Rated += RateActionsRow;
         LoadFeedback = loadFeedback;
         Glance.PropertyChanged += (_, e) =>
         {

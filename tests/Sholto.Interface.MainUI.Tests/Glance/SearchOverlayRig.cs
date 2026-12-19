@@ -36,16 +36,17 @@ internal sealed class SearchOverlayRig
             Options.Create(new DeckViewOptions()), Options.Create(new WaveformStyleOptions()), new NoPeaksFactory(), new DiscBloomFactory(new ManualFrameClock()), new ManualFrameClock()).Create(1);
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(Options.Create(new WaveformStyleOptions())).Create(), bus);
         var themeViewModel = new ThemeViewModel(themes.Context, themes.Catalog, bus, new RecordingLogFactory());
+        var overlays = new OverlayViewModelFactory(new TagRecency(), bus, bus, bus, appThread);
         Vm = new MainViewModelFactory(
             themeViewModel,
-            new OverlayViewModelFactory(new TagRecency(), bus, bus, bus, appThread),
+            overlays,
             Rig.Library,
             bus,
             bus,
             appThread,
             Rig.Glance,
             new LoadFeedbackViewModel(bus, bus),
-            new TrackActionsViewModel(),
+            new TrackActionsViewModel(overlays.NewName()),
             new OutputPickerViewModel(),
             deck1,
             deck2,

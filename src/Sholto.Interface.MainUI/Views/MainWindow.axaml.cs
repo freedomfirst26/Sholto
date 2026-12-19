@@ -122,61 +122,10 @@ public partial class MainWindow : Window, IKeyboard
         if (DataContext is not MainViewModel vm) return;
         bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
 
-        // Output picker open → it owns the keyboard; nothing else may act underneath.
-        if (vm.IsOutputPickerOpen)
-        {
-            switch (e.Key)
-            {
-                case Key.Up:     vm.OutputPicker.Move(-1); break;
-                case Key.Down:   vm.OutputPicker.Move(+1); break;
-                case Key.Enter:  vm.OutputPicker.Commit(); break;
-                case Key.Escape: vm.OutputPicker.Cancel(); break;
-            }
-            e.Handled = true;
-            return;
-        }
-
-        // Tag editor open → let it own input. The InputBox handles
-        // Tab/Enter/Esc/Backspace/Up/Down via its own KeyDown; we only need to
-        // suppress global shortcuts (space, 1, 2, P, etc.) from firing
-        // underneath when the user is typing a tag. Esc is a backstop in case
-        // focus isn't actually on the InputBox yet.
-        if (vm.IsTagEditorOpen)
-        {
-            // Own navigation/commit here so it works regardless of focus — the tag
-            // editor is shown by toggling a parent Panel's IsVisible, so the InputBox
-            // doesn't reliably receive focus and can't be relied on to catch keys.
-            // Letters fall through to the focused InputBox for typing.
-            var te = vm.TagEditor;
-            if (te is not null)
-            {
-                switch (e.Key)
-                {
-                    case Key.Escape: te.Close();                    e.Handled = true; break;
-                    case Key.Enter:  _ = te.CommitAndCloseAsync();  e.Handled = true; break;
-                    case Key.Tab:    _ = te.CommitAsync();          e.Handled = true; break;
-                    case Key.Down:   te.MoveSuggestion(+1);         e.Handled = true; break;
-                    case Key.Up:     te.MoveSuggestion(-1);         e.Handled = true; break;
-                    case Key.Back when string.IsNullOrEmpty(te.Input):
-                                     _ = te.RemoveLastChipAsync();  e.Handled = true; break;
-                }
-            }
-            return;
-        }
-
-        // Controller guide open → swallow the app's own shortcuts, same isolation as
-        // the tag editor above (Space would otherwise open search underneath, 1 / 2
-        // would load decks). Esc is the only key it answers to; the drawing itself
-        // handles clicks via pointer events, not key events.
-        if (vm.IsFaceplateOpen)
-        {
-            if (e.Key == Key.Escape) { vm.IsFaceplateOpen = false; e.Handled = true; }
-            return;
-        }
-
-        // Shell modals, in priority order (crate picker, system report, layout wizard, settings, folders): the first open
-        // one owns the keyboard. Each modal's own keys come from its view model's HandleKey; the router adds
-        // Esc, Enter, Backspace and the swallow-or-pass-through rule for text.
+        // Every modal, in priority order (output picker, tag editor, crate picker, system report, layout wizard,
+        // settings, folders, track actions): the first open one owns the keyboard, so nothing acts underneath. Each
+        // modal's own keys come from its view model's HandleKey; the router adds Esc, Enter, Backspace and the
+        // swallow-or-pass-through rule for text (letters reach a focused text box, everything else is swallowed).
         foreach (var modal in vm.Modals)
         {
             if (!modal.IsOpen) continue;
@@ -184,31 +133,12 @@ public partial class MainWindow : Window, IKeyboard
             return;
         }
 
-        // Enter-mode action menu: arrows move + Enter fires, plus direct shortcuts
-        // (C crate, T tag), Esc closes.
-        if (vm.IsTrackActionsOpen)
+        // Controller guide open → swallow the app's own shortcuts (Space would otherwise open search underneath,
+        // 1 / 2 would load decks). Esc is the only key it answers to; the drawing itself handles clicks via
+        // pointer events, not key events.
+        if (vm.IsFaceplateOpen)
         {
-            // The name field of "New crate…" / "New tag…" owns the keyboard: it handles Enter and Esc itself.
-            if (vm.NewName.IsOpen) return;
-            var shifted = e.KeyModifiers == KeyModifiers.Shift;
-            switch (e.Key)
-            {
-                case Key.Up:     vm.TrackActions.Move(-1); e.Handled = true; break;
-                case Key.Down:   vm.TrackActions.Move(+1); e.Handled = true; break;
-                case Key.Enter:  vm.TrackActions.Commit();  e.Handled = true; break;
-                case Key.Escape: vm.TrackActions.Close();   e.Handled = true; break;
-                case Key.C: vm.TrackActions.Invoke(shifted ? TrackActionKind.NewCrate : TrackActionKind.AddToCrate); e.Handled = true; break;
-                case Key.T: vm.TrackActions.Invoke(shifted ? TrackActionKind.NewTag : TrackActionKind.Tag); e.Handled = true; break;
-                case Key.A: vm.TrackActions.Invoke(TrackActionKind.AddAllResults); e.Handled = true; break;
-                case Key.R: vm.TrackActions.Invoke(TrackActionKind.Rate); e.Handled = true; break;
-                case var k when k.Stars() is { } stars && e.KeyModifiers == KeyModifiers.None:
-                    vm.RateActionsRow(stars);
-                    vm.TrackActions.Close();
-                    e.Handled = true;
-                    break;
-            }
-            // Over the search overlay its box still has focus: no other key may type into it.
-            if (vm.IsSearchOpen) e.Handled = true;
+            if (e.Key == Key.Escape) { vm.IsFaceplateOpen = false; e.Handled = true; }
             return;
         }
 

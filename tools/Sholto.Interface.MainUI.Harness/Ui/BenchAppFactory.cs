@@ -69,16 +69,17 @@ public sealed class BenchAppFactory(IBenchHeadlessApp headlessApp, IHeadlessCore
             new GlanceHeaderViewModel(deckClocks, uiClock, subscriber, new DeckSlotFactory(deckClocks, motion, options.GlanceView)), motion, options.GlanceView, _logs).Create();
         var waveformStyle = new WaveformStyleViewModel(new WaveformStylesFactory(options.WaveformStyle).Create(), sender);
         var themeViewModel = new ThemeViewModel(themeContext, themeCatalog, sender, _logs);
+        var overlays = new OverlayViewModelFactory(tagRecency, asker, sender, subscriber, appThread);
         var vm = new MainViewModelFactory(
             themeViewModel,
-            new OverlayViewModelFactory(tagRecency, asker, sender, subscriber, appThread),
+            overlays,
             rows,
             sender,
             subscriber,
             appThread,
             glance,
             new LoadFeedbackViewModel(sender, subscriber),
-            new TrackActionsViewModel(),
+            new TrackActionsViewModel(overlays.NewName()),
             new OutputPickerViewModel(),
             deck1ViewModel,
             deck2ViewModel,

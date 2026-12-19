@@ -84,7 +84,7 @@ public class OutputPickerViewModelTests
     public async Task Commit_returns_the_selected_name_and_closes()
     {
         bool closed = false;
-        _vm.RequestClose += () => closed = true;
+        _vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(OutputPickerViewModel.IsOpen) && !_vm.IsOpen) closed = true; };
         var ask = _vm.AskAsync(Devices, null);
         _vm.Move(+1);
 
@@ -155,7 +155,7 @@ public class OutputPickerViewModelTests
     public async Task Cancel_returns_null_and_closes()
     {
         bool closed = false;
-        _vm.RequestClose += () => closed = true;
+        _vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(OutputPickerViewModel.IsOpen) && !_vm.IsOpen) closed = true; };
         var ask = _vm.AskAsync(Devices, "Speakers");
 
         _vm.Cancel();
@@ -168,7 +168,7 @@ public class OutputPickerViewModelTests
     public async Task An_empty_list_returns_null_without_opening()
     {
         bool opened = false;
-        _vm.Opened += () => opened = true;
+        _vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(OutputPickerViewModel.IsOpen) && _vm.IsOpen) opened = true; };
 
         Assert.Null(await _vm.AskAsync([], null));
         Assert.False(opened);
