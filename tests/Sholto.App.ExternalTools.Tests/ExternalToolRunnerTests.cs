@@ -213,6 +213,23 @@ public class ExternalToolRunnerTests
         Assert.Equal(AnalysisState.Failed, step.State);
     }
 
+    [Fact]
+    public async Task Confines_the_tool_before_tracking_it_and_releases_it_last()
+    {
+        if (!_shAvailable) return;
+
+        var events = new List<string>();
+        var runner = new ExternalToolRunner(
+            _outcomes, pauser: new RecordingBatchPauser(events), confiner: new RecordingProcessConfiner(events));
+        var tool = new ShTool(_outcomes) { Script = "echo hello" };
+
+        var outcome = await runner.RunAsync(
+            tool, _shPath, new ToolInput("/music/track.mp3", "/tmp"), new AnalysisReporter(Array.Empty<string>()));
+
+        Assert.True(outcome.IsSuccess);
+        Assert.Equal(["confine", "track", "release-track", "release-confine"], events);
+    }
+
     private sealed class MissingBinaryTool(IToolOutcomeFactory outcomes) : IToolDefinition<string>
     {
         private readonly IToolOutcomeFactory _outcomes = outcomes;

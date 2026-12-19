@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Sholto.App.Analysis.Scheduling;
 using Xunit;
 
 namespace Sholto.App.Audio.Tests;
@@ -95,6 +96,30 @@ public class FfmpegDecodeStrategyTests
 
             // 440 Hz sine => ~880 zero crossings per second.
             Assert.InRange(crossings, 880 * 0.95, 880 * 1.05);
+        }
+        finally
+        {
+            File.Delete(fixturePath);
+        }
+    }
+
+    [Fact]
+    public void Ffmpeg_is_confined_only_inside_a_batch()
+    {
+        if (!FfmpegAvailable) return;
+
+        string fixturePath = CreateSineM4aFixture();
+        try
+        {
+            var batch = new BatchRunContext();
+            var confiner = new RecordingProcessConfiner([]);
+            var strategy = new FfmpegDecodeStrategy("ffmpeg", new DirectCommandFactory(), batch, confiner);
+
+            using (batch.Enter()) strategy.Decode(fixturePath);
+            Assert.Equal(1, confiner.Count);
+
+            strategy.Decode(fixturePath);
+            Assert.Equal(1, confiner.Count);
         }
         finally
         {
