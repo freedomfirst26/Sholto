@@ -15,26 +15,16 @@ Building, reading or changing the source. If you only want to play, start at
 For the layer map, per-layer pages and the diagram, see [architecture/README.md](architecture/README.md).
 
 Only useful if you're reading or building the source. Sholto is one app split into
-ten projects, and the split is deliberate: the projects at the bottom of the list
+eighteen projects under `src/` (plus two development tools under `tools/` and the test projects
+under `tests/`), and the split is deliberate: the projects at the bottom of the layer map
 know nothing about the ones above them, so you can change the look of the app without
 touching how it sounds, and change how it sounds without touching what it knows about
-a track.
-
-The direction dependencies run — each project only sees the ones to its right:
-
-```
-Sholto.App  ->  Analysis, Audio, Controller, ExternalTools, Faceplate, Library, Storage
-Sholto.Audio      ->  Analysis, Dsp
-Sholto.Storage    ->  Analysis
-Sholto.ExternalTools -> Analysis
-Sholto.Analysis   ->  Dsp
-Sholto.Faceplate  ->  Controller
-Sholto.Dsp, Sholto.Controller, Sholto.Library  ->  nothing
-```
+a track. The dependency rules and the layer map are in
+[architecture/README.md](architecture/README.md).
 
 | Project | What lives there |
 |---|---|
-| `src/Sholto.Interface.MainUI` | Everything you see, and the one place everything is wired together. Views and view models, the custom-drawn waveform and minimap, themes, keyboard handling, and the routing that turns a gesture into a deck action. It is the only composition root — every other project is constructed here and handed its collaborators; none of them reach for each other. No audio processing and no analysis maths lives here. |
+| `src/Sholto.Interface.MainUI` | Everything you see, and the one place everything is wired together. Views and view models, the custom-drawn waveform and minimap, themes, keyboard handling, and the routing that turns a gesture into a deck action. The composition root is `Sholto.Host`, not this project. No audio processing and no analysis maths lives here. |
 | `src/Sholto.App.Audio` | Everything you hear. The decks, the mixer, EQ, filter, echo and beat-repeat, loops, tempo and pitch, stem muting, headphone cue routing, and the file decoders that turn mp3/FLAC/WAV/AIFF/M4A into 48 kHz stereo samples. It owns the audio engine and the audio thread, and knows nothing about windows, view models or themes. |
 | `src/Sholto.App.Analysis` | What a track *is*: waveform peaks, beatgrid and BPM, musical key, song sections, vocal regions, stem descriptions — plus the interfaces through which those results get cached, stored and computed. Pure computation and plain types. It never plays audio, never draws, and never opens the database itself. |
 | `src/Sholto.App.Storage` | The database. SQLite and EF Core: the schema, its migrations, and the tables behind analysed tracks, crates, tags, markers, BPM and grid overrides, and settings. This is the disk — the saved copy of everything — not the music collection. |
@@ -43,6 +33,15 @@ Sholto.Dsp, Sholto.Controller, Sholto.Library  ->  nothing
 | `src/Sholto.Interface.Faceplate` | The controller guide drawn on screen — the picture of the device, the chips, and the JSON that describes what every control does. It describes; it never decides. Pressing something on the real unit is resolved by `Sholto.Interface.Controller`, and the two are joined only by the gesture's name. |
 | `src/Sholto.App.Dsp` | Signal-processing primitives shared by analysis and playback: the low/mid/high crossover frequencies, and the constant-power crossfade curve used when mixing between decks. The crossover frequencies live here so the colours on the waveform can never drift away from what the EQ knobs actually cut. |
 | `src/Sholto.App.ExternalTools` | The arm's-length boundary to the separate programs — finding the stem worker (shipped beside Sholto) and ffmpeg, starting them, reading their output, following their progress, and reporting what came back. It is the only place in Sholto that starts another process. |
+| `src/Sholto.Host` | The exe (assembly `Sholto`) and the composition root: startup, the stack factories that build and wire every other project once, options and crash logging. The only project that knows all the others. |
+| `src/Sholto.App` | The headless core: decks, command handlers, mixer, library session, Glance search, cue routing and lifecycle. The source of truth for domain state; it uses no UI toolkit. |
+| `src/Sholto.Data` | The bus: Commands, Queries, Events, `DataBus` and the contracts for the app thread, frame clock and logging. Records, enums and interfaces only; it references nothing. |
+| `src/Sholto.App.Settings` | The settings store interface and keys. It is implemented in `Sholto.App.Storage`. |
+| `src/Sholto.App.BeatTracking` | The in-process beat tracker: a C# implementation of the Beat This! network, using ONNX Runtime on CUDA when the GPU pack loads. |
+| `src/Sholto.Interface.Keyboard` | Keyboard input: key gestures and their translation to Commands. |
+| `src/Sholto.Interface.Controller.Mappings` | The gesture-to-Command mapping tables for the controller, including the DDJ-FLX4 mapping. |
+| `src/Sholto.Interface.Faceplate.Devices` | One folder per supported controller: its guide JSON, its on-screen layout and its faceplate class. |
+| `src/Sholto.StemWorker` | The `sholto-stems` executable: htdemucs stem separation through ONNX Runtime, run as its own process. |
 | `tools/Sholto.Interface.Bench` | **A development tool, not part of the app you install.** It renders the decks to a WAV file with no sound card and scripts a controller with no window, so things you could previously only judge by ear — audio dropping out, a backspin jolting — become numbers a test can check. |
 | `tools/Sholto.Interface.MainUI.Harness` | **A development tool, not part of the app you install.** It drives the real window with no screen (keys, clicks, screenshots), so things you could previously only judge by eye become something a test can check. |
 
