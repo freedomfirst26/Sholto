@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\src\Sholto.Data\Sholto.Data.csproj" />
     <ProjectReference Include="..\..\src\Sholto.Interface.Controller\Sholto.Interface.Controller.csproj" />
     <ProjectReference Include="..\Sholto.TestSupport\Sholto.TestSupport.csproj" />
+    <ProjectReference Include="..\Sholto.TestSupport.Platform\Sholto.TestSupport.Platform.csproj" />
   </ItemGroup>
 
 </Project>
