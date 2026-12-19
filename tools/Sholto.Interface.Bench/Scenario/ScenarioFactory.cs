@@ -85,6 +85,7 @@ public sealed class ScenarioFactory : IScenarioFactory
             case "analyse":
                 Require(a.Deck is 1 or 2, "requires \"deck\": 1 or 2");
                 Require(a.Seconds is > 0, "requires \"seconds\" > 0, the loaded track's length (ui host only)");
+                Require(a.Bpm is null or > 0, "\"bpm\" must be > 0");
                 break;
             case "controller":
                 Require(a.On is not null, "requires \"on\": true or false (ui host only)");

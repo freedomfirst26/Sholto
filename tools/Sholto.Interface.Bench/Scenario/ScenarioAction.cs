@@ -42,7 +42,8 @@ public sealed class ScenarioAction
     public double? Beats { get; init; }
 
     /// <summary>wait: the tempo Beats is counted against. See Beats. row: the BPM the library row
-    /// shows.</summary>
+    /// shows. analyse (ui host): the made-up analysis's tempo (default: the demo's 128); the demo
+    /// waveform is stretched onto it so its kicks stay on the beats.</summary>
     public double? Bpm { get; init; }
 
     /// <summary>analyse (ui host): also give the deck a made-up vocal map (24 s of vocal from 20 s, repeating every 40 s), so the vocal lane and the vocal-clash warning show.</summary>

@@ -17,6 +17,14 @@ public sealed class ScenarioFactoryTests
     }
 
     [Fact]
+    public void Create_AnalyseWithBpm_ReadsTheTempo()
+    {
+        var scenario = _factory.Create("""{ "actions": [ { "action": "analyse", "deck": 2, "seconds": 360, "bpm": 175 } ] }""");
+
+        Assert.Equal(175, scenario.Actions[0].Bpm);
+    }
+
+    [Fact]
     public void Create_ValidScenario_CreatesEveryActionKind()
     {
         var scenario = _factory.Create("""
@@ -55,6 +63,7 @@ public sealed class ScenarioFactoryTests
     [InlineData("""{ "actions": [ { "action": "wait" } ] }""")]                                // neither seconds nor beats
     [InlineData("""{ "actions": [ { "action": "wait", "seconds": 1, "beats": 4, "bpm": 120 } ] }""")] // both
     [InlineData("""{ "actions": [ { "action": "wait", "beats": 4 } ] }""")]                    // beats without bpm
+    [InlineData("""{ "actions": [ { "action": "analyse", "deck": 1, "seconds": 60, "bpm": 0 } ] }""")] // tempo not > 0
     [InlineData("""{ "actions": [ { "action": "type" } ] }""")]                                // missing text
     [InlineData("""{ "actions": [ { "action": "key" } ] }""")]                                 // missing key
     [InlineData("""{ "actions": [ { "action": "click" } ] }""")]                               // missing target

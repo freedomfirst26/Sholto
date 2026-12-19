@@ -108,7 +108,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 Captures.Add(Screenshot(a.Out!, a.Scale ?? 1, a.Seconds is { } settle ? (int)(settle * 1000) : SettleMs));
                 break;
             case "analyse":
-                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true)));
+                Outcomes.Add(Track("analyse", $"analyse deck {a.Deck}", () => Analyse(a.Deck!.Value, a.Seconds!.Value, a.Camelot, a.Db, a.Track, a.Vocals == true, a.Bpm)));
                 break;
             case "controller":
                 Outcomes.Add(Track("controller", $"controller {(a.On!.Value ? "plugged in" : "unplugged")}", () =>
@@ -226,7 +226,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
     /// BPM, stems, and the key if one is given), as if the analysers had finished: the harness has none, so
     /// without this a loaded deck shows no waveform. Goes through the deck's real
     /// <c>TrackAnalysis</c>, so every consumer reacts exactly as it does to real results.</summary>
-    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false)
+    private void Analyse(int deck, double seconds, string? camelot, string? db = null, string? realTrack = null, bool vocals = false, double? bpm = null)
     {
         // A key-press load decodes off the UI thread; the deck swaps in a fresh TrackAnalysis when the
         // samples land, so wait for that before filling it.
@@ -245,7 +245,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
                 ?? throw new InvalidOperationException($"analyse: no stored analysis for {realTrack} in {db}");
             analysis.Set(stored);
         }
-        else analysis.Set(_showcase.Create(seconds));
+        else analysis.Set(_showcase.Create(seconds, bpm));
         if (_keys.TryFromCamelot(camelot, out var key)) analysis.Set(new KeyAnalysis(key));
         // Stems "landed" so the stem chips show; nothing reads the files unless a stem is played, and the
         // harness plays no audio.
@@ -459,6 +459,24 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
             Settle();
             return;
         }
+        if (target == "SearchRowList")
+        {
+            // A real click on the Track List key of search row <index> (counted among the rows on screen), as a
+            // person adds a song from search to the Track List.
+            Dispatcher.UIThread.RunJobs();
+            var overlay = _window.GetVisualDescendants().OfType<Sholto.Interface.MainUI.Views.SearchOverlay>().First();
+            var button = overlay.GetVisualDescendants().OfType<Button>()
+                    .Where(b => b.Classes.Contains("loadkey") && b.Classes.Contains("list") && b.IsEffectivelyVisible)
+                    .ElementAtOrDefault(index)
+                ?? throw new InvalidOperationException($"No visible Track List key on search row {index}.");
+            var at = button.TranslatePoint(new Avalonia.Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window)
+                ?? throw new InvalidOperationException("The Track List key is not in the window's visual tree.");
+            _window.MouseMove(at);
+            _window.MouseDown(at, MouseButton.Left);
+            _window.MouseUp(at, MouseButton.Left);
+            Settle();
+            return;
+        }
         if (target == "FaceplateButton")
         {
             Dispatcher.UIThread.RunJobs();
@@ -476,7 +494,7 @@ public sealed class UiScenarioDriver(MainWindow window, MainViewModel vm, Gestur
         }
         if (target != "TrackList")
             throw new NotSupportedException(
-                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\" and \"RecordMix\" are.");
+                $"click target \"{target}\" isn't wired — only \"TrackList\", \"FaceplateButton\", \"SearchRowList\", \"LayoutWizard\", \"Settings\", \"Folders\", \"SystemReport\" and \"RecordMix\" are.");
 
         Dispatcher.UIThread.RunJobs();
         var listBox = _window.FindControl<ListBox>("TrackList")
