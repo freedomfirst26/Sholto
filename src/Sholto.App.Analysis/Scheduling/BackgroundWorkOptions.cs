@@ -27,4 +27,11 @@ public sealed class BackgroundWorkOptions
 
     /// <summary>The scope's <c>IOWeight</c> (1 to 10000; the default share is 100).</summary>
     public int IoWeight { get; set; } = 1;
+
+    /// <summary>Windows: the CPU weight of the job object each analysis tool runs in (1 to 9; the default share is 5).</summary>
+    public int JobCpuWeight { get; set; } = 1;
+
+    /// <summary>Windows: the hard CPU cap a tool's job object gets while a deck plays, in cycles per 10,000
+    /// (1 = 0.01%), standing in for SIGSTOP. Lifted back to <see cref="JobCpuWeight"/> when every deck has stopped.</summary>
+    public int PausedJobCpuRate { get; set; } = 1;
 }
