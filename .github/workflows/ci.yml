@@ -1,8 +1,9 @@
 name: CI
 
-# Build and test on Linux, but only before code reaches main: PRs into main, pushes to release/**
-# (release candidates), and by hand (gh workflow run ci.yml --ref <branch>). No runs for develop or
-# feature branches. release.yml keeps its own v* tag trigger for releases.
+# Build and test on Linux and Windows, but only before code reaches main: PRs into main, pushes to
+# release/** (release candidates), and by hand (gh workflow run ci.yml --ref <branch>). No runs for
+# develop or feature branches. The windows job also proves a win-x64 self-contained publish succeeds.
+# release.yml keeps its own v* tag trigger for releases.
 on:
   pull_request:
     branches: [main]
@@ -93,3 +94,49 @@ jobs:
           name: test-results-trx
           path: TestResults/*.trx
           if-no-files-found: ignore
+
+  # The Windows leg: same triggers as the Linux job (the workflow-level `on:` above), so it runs only on
+  # PRs into main, pushes to release/** and by hand. Build and test only, without the Linux job's
+  # parallel/Timing split; then prove a win-x64 self-contained publish produces Sholto.exe.
+  windows:
+    timeout-minutes: 30
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # Saved where the locator looks on Windows (%LOCALAPPDATA%/sholto/models).
+      - name: Fetch the beat model
+        shell: bash
+        run: |
+          dir="$LOCALAPPDATA/sholto/models"
+          mkdir -p "$dir"
+          curl -fL --retry 3 -o "$dir/beat-this-final0.sbm" https://github.com/freedomfirst26/sholto/releases/download/models-v1/beat-this-final0.sbm
+          echo "a26f6d9bf7c1269062eaafc7b37515f6eae7923e09647a0c991696bdd951cf5e  $dir/beat-this-final0.sbm" | sha256sum -c -
+
+      - name: Build
+        run: dotnet build Sholto.slnx -c Release -nologo
+
+      - name: Test
+        run: dotnet test Sholto.slnx -c Release --no-build --nologo --blame-hang-timeout 5m
+
+      # Plain self-contained publish (not single-file): this only proves the win-x64 publish succeeds.
+      - name: Publish win-x64 self-contained
+        shell: bash
+        run: |
+          dotnet publish src/Sholto.Host/Sholto.Host.csproj \
+            -c Release -r win-x64 --self-contained true \
+            -o "$RUNNER_TEMP/publish-smoke"
+          test -f "$RUNNER_TEMP/publish-smoke/Sholto.exe" \
+            || { echo "::error::Sholto.exe missing from the win-x64 publish"; exit 1; }

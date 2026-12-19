@@ -10,6 +10,23 @@ DJ software for mixing your own music — a free alternative to Rekordbox and Se
 
 [![Sholto in The Birthday Massacre theme — two real tracks loaded on two decks, with section maps, 3-BAND waveforms and spinning discs](pictures/sholto-hero.webp)](https://freedomfirst26.github.io/sholto/)
 
+## Features
+
+| Feature | What it does |
+|---|---|
+| **3-BAND waveform** | Bass blue, mids amber, highs white, so every kick and drop stands out. |
+| **Section map** | The whole song as coloured blocks (intro, build, drop, breakdown) with phrase lines every 8, 16 and 32 bars. |
+| **Beat, tempo and key** | Finds the BPM, downbeats and key (with Camelot code) of every track, on your own computer. |
+| **Magnalock and BEAT SYNC** | Bring two tracks close and the beats snap together, or press BEAT SYNC to lock them. |
+| **Stems, built in** | Splits each track into vocals, instrumental and drums; hold SHIFT and the EQ knobs fade them. |
+| **DDJ-FLX4, drawn on screen** | Plug in a Pioneer DDJ-FLX4 and it works; the on-screen guide explains every control. |
+| **Search, crates and tags** | Find a track by name, initials, BPM, key, tag or crate; group tracks into crates and label them with tags. |
+| **Mixing** | Beat loops, 3-band EQ, a filter knob and headphone cue on each deck. |
+| **Themes** | Eleven colour themes, tried on the whole app in the Layout Wizard before you keep one. |
+| **Your files** | Plays mp3, FLAC, WAV, AIFF and M4A. |
+
+**[Everything Sholto does →](docs/features.md)**
+
 ## Install
 
 **You need:** 64-bit Linux (Ubuntu, Mint, Pop!_OS or Debian).
@@ -107,7 +124,7 @@ Beat, tempo and key detection · stem separation, built in (drop the vocal, keep
 [search](docs/search.md) by name, initials, BPM, key, tag or crate · loops, EQ, filter, headphone cue · mp3, FLAC,
 WAV, AIFF and M4A. **[Everything Sholto does →](docs/features.md)**
 
-Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. More controllers are planned.
+Runs on **Linux** (64-bit) with the **DDJ-FLX4** today. Other controllers are not supported yet; Windows and more controllers are planned.
 
 ## Documentation
 

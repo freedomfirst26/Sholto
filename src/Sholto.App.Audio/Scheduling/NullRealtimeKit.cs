@@ -1,6 +1,6 @@
 namespace Sholto.App.Audio.Scheduling;
 
-/// <summary>No RealtimeKit (a machine without it): nothing is ever granted.</summary>
+/// <summary>No RealtimeKit (Windows, or a machine without it): nothing is ever granted.</summary>
 public sealed class NullRealtimeKit : IRealtimeKit
 {
     public int TryMakeRealtime(int processId, int threadId, int priority) => 0;

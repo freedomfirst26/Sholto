@@ -1,7 +1,7 @@
 # Installing Sholto
 
 Sholto runs on **64-bit Linux**. The
-installers support **Ubuntu, Mint, Pop!_OS and Debian**. More controllers are on the way.
+installers support **Ubuntu, Mint, Pop!_OS and Debian**. Windows is on the way, along with more controllers.
 
 - [Linux](#linux) — three ways to get it. Pick one.
 - [Run it](#run-it) — how to start Sholto after it is installed.
