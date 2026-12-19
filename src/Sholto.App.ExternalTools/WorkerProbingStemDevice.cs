@@ -19,10 +19,17 @@ public sealed class WorkerProbingStemDevice : IStemDevice
     private readonly ILog _log;
 
     private readonly IBackgroundCommandFactory _commands;
+    private readonly IProcessConfiner _confiner;
 
-    public WorkerProbingStemDevice(string workerBinaryPath, TimeSpan timeout, ILogFactory logs, IBackgroundCommandFactory? commands = null)
+    public WorkerProbingStemDevice(
+        string workerBinaryPath,
+        TimeSpan timeout,
+        ILogFactory logs,
+        IBackgroundCommandFactory? commands = null,
+        IProcessConfiner? confiner = null)
     {
         _commands = commands ?? new DirectCommandFactory();
+        _confiner = confiner ?? new NoProcessConfiner();
         _log = logs.Create("Stems");
         _device = new Lazy<Task<StemDevice>>(
             () => Task.Run(() => Probe(workerBinaryPath, timeout)), LazyThreadSafetyMode.ExecutionAndPublication);
@@ -41,6 +48,7 @@ public sealed class WorkerProbingStemDevice : IStemDevice
 
             using var process = Process.Start(psi);
             if (process is null) return StemDevice.Cpu;
+            using var confinement = _confiner.Confine(process);
             var stdout = process.StandardOutput.ReadToEndAsync();
             process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(timeout))

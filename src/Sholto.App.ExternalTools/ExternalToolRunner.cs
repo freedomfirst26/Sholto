@@ -28,12 +28,15 @@ namespace Sholto.App.ExternalTools;
 public sealed class ExternalToolRunner(
     IToolOutcomeFactory outcomes,
     IBackgroundCommandFactory? background = null,
-    IBatchProcessPauser? pauser = null) : IExternalToolRunner
+    IBatchProcessPauser? pauser = null,
+    IProcessConfiner? confiner = null) : IExternalToolRunner
 {
     private readonly IToolOutcomeFactory _outcomes = outcomes;
     // Every analysis tool runs at idle priority; a harness that hands in nothing starts them as they are.
     private readonly IBackgroundCommandFactory _background = background ?? new DirectCommandFactory();
     private readonly IBatchProcessPauser? _pauser = pauser;
+    // On Windows a tool is lowered after it starts; Linux's exec wrappers already lowered it.
+    private readonly IProcessConfiner _confiner = confiner ?? new NoProcessConfiner();
 
     public async Task<ToolOutcome<TResult>> RunAsync<TResult>(
         IToolDefinition<TResult> tool,
@@ -102,6 +105,9 @@ public sealed class ExternalToolRunner(
             return _outcomes.Failure<TResult>(reason);
         }
 
+        // Confined before it is tracked, so a pause that arrives while the tool starts finds its job; declared first,
+        // so it is released after the tracking.
+        using var confinement = _confiner.Confine(proc);
         // Inside a whole-library analysis the process is frozen while a deck plays; a deck's own track is not.
         using var tracking = _pauser?.Track(proc.Id);
 
