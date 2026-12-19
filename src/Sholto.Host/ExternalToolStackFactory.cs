@@ -33,8 +33,11 @@ public sealed class ExternalToolStackFactory(
     IAnalysisFolder analysisFolder,
     ILogFactory logs,
     IBackgroundCommandFactory? backgroundCommands = null,
-    IBatchProcessPauser? pauser = null) : IExternalToolStackFactory
+    IBatchProcessPauser? pauser = null,
+    IProcessConfiner? confiner = null) : IExternalToolStackFactory
 {
+    // Lowers each tool after it starts (Windows' job group); Linux's exec wrappers already did, so it composes none.
+    private readonly IProcessConfiner _confiner = confiner ?? new NoProcessConfiner();
     private readonly IBackgroundCommandFactory? _backgroundCommands = backgroundCommands;
     private readonly IBatchProcessPauser? _pauser = pauser;
     private readonly ILogFactory _logs = logs;
@@ -52,7 +55,7 @@ public sealed class ExternalToolStackFactory(
     {
         var catalog = new ExternalToolCatalog();
         var toolOptions = new ExternalToolOptionsFactory(catalog).FromEnvironment();
-        var toolRunner = new ExternalToolRunner(_outcomes, _backgroundCommands, _pauser);
+        var toolRunner = new ExternalToolRunner(_outcomes, _backgroundCommands, _pauser, _confiner);
         // ToolSet (Sholto.App.ExternalTools) resolves every tool's binary path once.
         // It knows nothing about per-tool output/cache layout any more — that
         // policy lives with whoever needs a deterministic work directory. The stem worker
@@ -96,7 +99,7 @@ public sealed class ExternalToolStackFactory(
         // at startup, gets the bare StemCache instead.
         var stemCache = new StemFilePresence(StemWorkspaceFor);
         // Confirmed once, cached; shared by the step (the -d flag) and the stage (overlap decision).
-        var stemDevice = new WorkerProbingStemDevice(tools.PathOrName(ExternalToolNames.StemWorker), _stemOptions.CudaProbeTimeout, _logs, _backgroundCommands);
+        var stemDevice = new WorkerProbingStemDevice(tools.PathOrName(ExternalToolNames.StemWorker), _stemOptions.CudaProbeTimeout, _logs, _backgroundCommands, _confiner);
         var stemRaw = new ToolStemAnalysisStep(tools.For(ExternalToolNames.StemWorker), StemWorkspaceFor, stemDevice, _outcomes);
         var stems = new CachingStemAnalysisStep(stemRaw, stemCache);
         // Names the boot probe ToolSet's constructor already ran (see its own doc)

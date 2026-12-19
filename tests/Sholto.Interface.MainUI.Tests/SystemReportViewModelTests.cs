@@ -94,10 +94,10 @@ public class SystemReportViewModelTests
         new("beat-model", ToolCapabilities.Beats, true, present ? "/models/beat-this-final0.sbm" : null, "just beat-model");
 
     private ToolStatus StemTool(bool present) =>
-        new(ExternalToolNames.StemWorker, ToolCapabilities.Stems, false, present ? "/bin/sholto-stems" : null, null);
+        new(ExternalToolNames.StemWorker, ToolCapabilities.Stems, false, present ? "/bin/sholto-stems" : null, "./sholto-setup");
 
     private ToolStatus Ffmpeg(bool present) =>
-        new(ExternalToolNames.Ffmpeg, ToolCapabilities.Transcode, false, present ? "/bin/ffmpeg" : null, null);
+        new(ExternalToolNames.Ffmpeg, ToolCapabilities.Transcode, false, present ? "/bin/ffmpeg" : null, "./sholto-setup");
 
     [Fact]
     public void Starts_closed_and_empty_with_the_healthy_headline()
@@ -157,7 +157,7 @@ public class SystemReportViewModelTests
     }
 
     [Fact]
-    public void Stem_worker_missing_points_at_the_installer_and_says_what_is_lost()
+    public void Stem_worker_missing_points_at_sholto_setup_and_says_what_is_lost()
     {
         _vm.Report(Check(SystemHealth.Degraded, StemTool(false), Ffmpeg(false)));
 
@@ -165,9 +165,24 @@ public class SystemReportViewModelTests
         Assert.Equal(SystemReportCapabilityState.Missing, stems.State);
         Assert.Equal("Stem separation", stems.Name);
         Assert.Equal("No stem separation — no stem EQ, stem mutes or vocal regions.", stems.Detail);
-        Assert.Equal("./install.sh", stems.FixCommand);
-        Assert.Equal("To fix: run the installer from the Sholto folder.", stems.FixLabel);
+        Assert.Equal("./sholto-setup", stems.FixCommand);
+        Assert.Equal("To fix: run this in the Sholto folder.", stems.FixLabel);
         Assert.Equal("No M4A/AAC playback (MP3, FLAC and WAV still work).", _vm.Capabilities[1].Detail);
+        Assert.Equal("./sholto-setup", _vm.Capabilities[1].FixCommand);
+        Assert.Equal("To fix: run this in the Sholto folder.", _vm.Capabilities[1].FixLabel);
+    }
+
+    [Fact]
+    public void A_missing_tool_with_no_install_command_has_no_fix_box()
+    {
+        _vm.Report(Check(SystemHealth.Degraded,
+            new ToolStatus(ExternalToolNames.StemWorker, ToolCapabilities.Stems, false, null, null)));
+
+        var stems = _vm.Capabilities.Single();
+        Assert.Equal(SystemReportCapabilityState.Missing, stems.State);
+        Assert.Equal("", stems.FixCommand);
+        Assert.Equal("", stems.FixLabel);
+        Assert.False(stems.HasFix);
     }
 
     [Fact]

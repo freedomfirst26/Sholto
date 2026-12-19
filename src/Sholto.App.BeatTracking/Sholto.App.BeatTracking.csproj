@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Managed only: the native core and CUDA provider come from the GPU pack (version must equal SHOLTO_GPU_PACK_ID's ONNX Runtime, 1.32.0). -->
+    <!-- Managed only: the native core and CUDA provider come from the GPU pack, installed by sholto-setup; the version must equal onnxRuntimeVersion in src/Sholto.App.GpuPack/gpu-pack.json (GpuPackPinsTests checks it). -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="1.32.0" />
     <None Include="..\..\tools\beat-model\beat-this-final0.onnx" Link="models\beat-this-final0.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Sholto.App.Analysis\Sholto.App.Analysis.csproj" />
     <ProjectReference Include="..\Sholto.Data\Sholto.Data.csproj" />
+    <ProjectReference Include="..\Sholto.App.GpuPack\Sholto.App.GpuPack.csproj" />
   </ItemGroup>
 
 </Project>

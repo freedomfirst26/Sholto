@@ -1,11 +1,12 @@
 using System.Runtime.InteropServices;
 using Microsoft.ML.OnnxRuntime;
+using Sholto.App.GpuPack;
 
 namespace Sholto.StemWorker.Inference;
 
-public sealed class OnnxRuntimeLoader(IGpuPackLocator pack) : IOnnxRuntimeLoader
+public sealed class OnnxRuntimeLoader(IGpuPackFolder pack) : IOnnxRuntimeLoader
 {
-    private readonly IGpuPackLocator _pack = pack;
+    private readonly IGpuPackFolder _pack = pack;
     private bool _prepared;
 
     public void Prepare()

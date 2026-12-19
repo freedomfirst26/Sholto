@@ -31,6 +31,11 @@ public sealed class PipeWireRouter(PipeWireOwnPorts ownPorts, int processId, boo
     private readonly bool _isLinux = isLinux;
     private readonly ILog _log = logs.Create("PipeWire");
 
+    /// <inheritdoc/>
+    public string UnavailableReason => _isLinux
+        ? "pw-link not available (not on PipeWire?)"
+        : "a separate master speaker needs PipeWire, which is Linux only";
+
     /// <summary>True if this is Linux and <c>pw-link</c> is on PATH. Everything else
     /// here no-ops (returns null/false/empty) when this is false.</summary>
     public bool IsAvailable()

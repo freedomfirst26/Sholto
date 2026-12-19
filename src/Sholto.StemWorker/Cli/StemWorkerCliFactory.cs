@@ -1,3 +1,4 @@
+using Sholto.App.GpuPack;
 using Sholto.StemWorker.Dsp;
 using Sholto.StemWorker.Dsp.Kernels;
 using Sholto.StemWorker.Inference;
@@ -18,8 +19,8 @@ public sealed class StemWorkerCliFactory : IStemWorkerCliFactory
         var locator = new StemModelLocator(options, AppContext.BaseDirectory, userData);
         var http = new HttpClient { Timeout = options.DownloadTimeout };
         var model = new StemModelPreparer(options, locator, new StemManifestFactory(), new StemModelDownloader(http), new StemWeightsWriter());
-        var gpuFolder = Environment.GetEnvironmentVariable(options.GpuPackVariable);
-        var pack = new GpuPackLocator(gpuFolder, Path.Combine(userData, "gpu"));
+        // The pack folder is the one sholto-setup installs to and the beat tracker reads (SHOLTO_GPU_DIR overrides it).
+        var pack = new GpuPackFolderFactory().Create(new GpuPackManifestFactory().Create(new GpuPackManifestResource().Read()));
         var sessions = new StemSessionFactory(options, pack, new OnnxRuntimeLoader(pack));
         var fft = new RealFft(HtdemucsShape.NFft);
         var planner = new SegmentPlanner();

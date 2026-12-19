@@ -204,7 +204,7 @@ public sealed class AudioEngine : IAudioOutput
     private MasterRoute ApplyPipeWireMasterRoute(string controllerName, string masterSpeakerName)
     {
         if (!_pipeWireRouter.IsAvailable())
-            return StayedOnController("pw-link not available (not on PipeWire?)");
+            return StayedOnController(_pipeWireRouter.UnavailableReason);
         var controllerNode = _pipeWireRouter.FindControllerSink(_controllerCard);
         if (controllerNode is null)
             return StayedOnController("controller not found via pactl");

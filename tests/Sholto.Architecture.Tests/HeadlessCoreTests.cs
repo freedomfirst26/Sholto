@@ -13,8 +13,10 @@ public sealed class HeadlessCoreTests
     [InlineData("Sholto.App.BeatTracking")]
     [InlineData("Sholto.App.Dsp")]
     [InlineData("Sholto.App.ExternalTools")]
+    [InlineData("Sholto.App.GpuPack")]
     [InlineData("Sholto.App.Library")]
     [InlineData("Sholto.App.Settings")]
+    [InlineData("Sholto.App.Setup")]
     [InlineData("Sholto.App.Storage")]
     public void AppAssemblyReferencesNoAvaloniaAndNoInterface(string assembly)
     {

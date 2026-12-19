@@ -126,13 +126,14 @@ Tracks without markers or without a cached analysis are listed as skipped. The y
 - `just test-project <name>` runs one test project by folder name, e.g. `just test-project Sholto.App.Audio.Tests`.
 - `just test-fast` runs every test project except the slow Golden and BeatTracking ones, and leaves out tests tagged `[Trait("Category", "Timing")]` (they assert wall-clock time, so CI runs them alone in their own step).
 
-## Audio priority and timing (Linux)
+## Audio priority and timing (Linux and Windows)
 
 Glitches under CPU load come from who gets the CPU, not from how much mixing there is. Sholto ranks its threads:
 
 - The audio callback thread is named `sholto-audio` and asked of RealtimeKit (rtkit) for real-time priority (SCHED_RR 20), falling back to nice -15. One log line (`[AudioPriority]`) says which it got. Check it with `ps -L -o tid,cls,rtprio,ni,comm -p <pid>`.
 - Analysis runs last: the stem worker and the batch ffmpeg decode start inside `systemd-run --user --scope` (minimal CPU and IO weight) with `chrt --idle 0` and `ionice -c 3`, with `OMP_NUM_THREADS` capped; the in-process peaks, key and decode work runs on three idle-priority threads (`sholto-bg-N`).
 - While any deck plays, "Analyse library" starts no new track and its running tools are stopped (SIGSTOP) until every deck stops. The track just loaded onto a deck is still analysed, at idle priority.
+- On Windows the same ranking comes from other OS services: the audio thread joins the MMCSS "Pro Audio" task (`[AudioPriority]` says whether it did); each analysis tool goes into its own job object at idle priority with a minimal CPU weight, and while a deck plays the job's CPU is capped to a trickle instead of SIGSTOP. `PlatformServicesFactory` (`src/Sholto.Host/Platform/`) is the one place these per-OS services are chosen.
 - Debug builds run the audio path about six times slower than Release: use `dotnet run -c Release` for a real set.
 
 Switches (environment variables, read once at startup): `SHOLTO_AUDIO_PRIORITY=0` and `SHOLTO_BACKGROUND_PRIORITY=0` turn the two rankings off (for A/B tests); `SHOLTO_AUDIO_PERIOD_MS=<5-200>` sets the device period (default 20). On PipeWire the server runs its graph at about a quarter of the period: 20 ms gives a 128-frame (2.7 ms) cycle, 22 to 42 ms gives 256, 43 ms or more gives 512, at the cost of that much more output latency. Another app already on the graph at a smaller quantum keeps the cycle small.
