@@ -26,8 +26,8 @@ plan argues from it and does not repeat its tables.
 - Builders work in **cloud sessions**, never on the desktop.
 - **Tests: per-task red/green only.** Run only the new test with `dotnet test <project> --filter "FullyQualifiedName~<Class>"`.
   Never run the full suite, `just test` or `dotnet test Sholto.slnx` between tasks. There is **one** full CI run, in Task 17.
-- Do not touch `TrackActionsOverlay.*`, `OutputPickerOverlay.*`, `TagEditorView.*` or `Controls/Modal/ModalShell.*`: other
-  branches own them.
+- Do not change `Controls/Modal/ModalShell.*` or any existing modal's content. The tour adds one more ModalShell (its menu)
+  and nothing else to the modal family.
 - **No statics.** The exceptions are `const`, extension methods, and Avalonia property registrations with their
   `Get`/`Set` accessors (`GuideTarget` is one, like `DeviceLayout`).
 - Collaborators come in through constructors as interfaces we own; the one exception is `FaceplateViewModel`, the sealed type
@@ -50,8 +50,8 @@ plan argues from it and does not repeat its tables.
 - **Branches:** each task branches `feat/tour-tNN-<topic>` from the tip of `feat/first-run-tutorial` at its wave's start
   and merges back at the wave's end. Files are disjoint within a wave, so the merges do not conflict. Task 17 opens the
   PR into `develop`.
-- **Wave 2 waits for `refactor/overlays-on-modalshell` to merge into `develop`,** then rebases `feat/first-run-tutorial` on it.
-  That branch edits `MainWindow.axaml(.cs)`, `MainViewModel.cs`, `LiveEntities.cs`, `BenchAppFactory.cs` and the MainUI test rigs.
+- **Base.** Written against `develop` at `f8518230`, which already has `refactor/overlays-on-modalshell` (PR #11). If `develop`
+  has moved when a wave starts, rebase `feat/first-run-tutorial` on it first.
 
 ## Review Focus
 
@@ -77,7 +77,7 @@ plan argues from it and does not repeat its tables.
 |---|---|---|---|
 | 0 | 1-2 | 2 | none |
 | 1 | 3-11 | 9 | wave 0 merged |
-| 2 | 12-14 | 3 | wave 1 merged, overlays branch on develop |
+| 2 | 12-14 | 3 | wave 1 merged |
 | 3 | 15-16 | 2 | wave 2 merged |
 | 4 | 17 | 1 | wave 3 merged |
 
@@ -715,8 +715,7 @@ Copy and buttons. Every mood has Tone `Accent`, Width `Regular`, ScrimClick `Dis
 
 ## Wave 2: views, targets and composition
 
-**Gate:** wave 1 is merged into `feat/first-run-tutorial`, `refactor/overlays-on-modalshell` is merged into `develop`, and
-`feat/first-run-tutorial` has been rebased on `develop`.
+**Gate:** wave 1 is merged into `feat/first-run-tutorial`.
 
 ### Task 12: The guide layer, the menu view and the tour icons
 
@@ -840,16 +839,16 @@ takes the visible one.
 - Modify: `MainUI/ViewModels/MainViewModel.cs`:
   - `public ITutorialViewModel? Tutorial { get; init; }`;
   - `Modals` appends `Tutorial.Menu` last when `Tutorial` is set;
-  - `public bool IsGuideBlocked`: any modal in `Modals` open, or the output picker, tag editor, track actions or crate picker
-    open (the Faceplate does not block);
+  - `public bool IsGuideBlocked`: any modal in `Modals` is open. Since PR #11 that list also holds the output picker, tag
+    editor, crate picker and track actions. The Faceplate is not a modal and does not block;
   - `public bool ShowGuide => Tutorial is { IsShowing: true } && !IsGuideBlocked`.
 
-  Raise both names whenever `Tutorial.IsShowing`, any modal's `IsOpen`, or one of those four open flags changes.
+  Raise both names whenever `Tutorial.IsShowing` or any modal's `IsOpen` changes.
 - Modify: `src/Sholto.Host/LiveEntities.cs` (`BuildApplication`): build a `TutorialViewModelFactory` from
   `new TutorialScriptLoader(new TutorialScriptFactory())`, the bus (sender, asker, subscriber), the app thread, the frame
-  clock, the motion preference already built for the Faceplate dock, `options.Tutorial`, `options.Guide` and
+  clock, `motion` (`LiveEntities.cs:117`), `options.Tutorial`, `options.Guide` and
   `new TourMenuViewModelFactory()`. Pass it as `tutorial:`.
-- Modify: `tools/Sholto.Interface.MainUI.Harness/Ui/BenchAppFactory.cs`: the same, with its `ManualFrameClock` and motion preference.
+- Modify: `tools/Sholto.Interface.MainUI.Harness/Ui/BenchAppFactory.cs`: the same, with `uiClock` and `motion` (`BenchAppFactory.cs:61,63`).
 - Modify: `tests/Sholto.Interface.MainUI.Tests/TestMainViewModelFactory.cs`: an optional `ITutorialViewModelFactory? tutorial = null` passed through.
 - Test: `tests/Sholto.Interface.MainUI.Tests/Tutorial/MainViewModelTutorialTests.cs`, `tests/Sholto.Host.Tests/TutorialOptionsRegistrationTests.cs`
 
@@ -912,13 +911,13 @@ takes the visible one.
 - Set `guide:GuideTarget.Deck="0"` on the first `DeckView` and `"1"` on the second.
 - Add `<MenuItem Header="Tour…" InputGesture="F1" Click="OnTourClick"/>` as the Settings menu's first item.
 - Add `<modal:ModalShell Modal="{Binding Tutorial.Menu}"><modal:ModalShell.Body><v:TourMenuOverlay/></modal:ModalShell.Body></modal:ModalShell>`
-  after the Folders shell.
+  after the OutputPicker shell (`MainWindow.axaml:780-782`).
 - Add the **last child of the root Grid**, after the toast: `<Panel x:Name="GuideHost" IsVisible="{Binding ShowGuide}">`
-  containing `<v:GuideLayer DataContext="{Binding Tutorial}" IsVisible="{Binding #GuideHost.IsVisible}"/>`. This is the same
-  hidden-parent pattern as `TagEditorHost` (`MainWindow.axaml:737-743`).
+  containing `<v:GuideLayer DataContext="{Binding Tutorial}" IsVisible="{Binding #GuideHost.IsVisible}"/>`. This is the
+  hidden-parent rule in the comment above `FaceplateHost` (`MainWindow.axaml:741-743`).
 
 `MainWindow.axaml.cs`:
-- In `OnGlobalKeyDown`, directly after the F11 block:
+- In `OnGlobalKeyDown`, directly after the F11 block and before the `foreach (var modal in vm.Modals)` loop (`MainWindow.axaml.cs:129`):
   `if (vm.Tutorial is { } tour && !vm.IsGuideBlocked && tour.HandleKey(e.Key, e.KeyModifiers)) { e.Handled = true; return; }`
 - `OnTourClick` calls `vm.Tutorial?.OpenMenu()`.
 
@@ -1004,17 +1003,18 @@ New scenario `tour` in `scenarios.py`. Every shot is at 2× unless noted, built 
 
   Fix the task's code if a shot is wrong.
 - [ ] **Step 2:** Write the three doc edits and the changelog line.
-- [ ] **Step 3: The one full run.** Push `feat/first-run-tutorial` and open the PR into `develop`
-  (`gh pr create -R freedomfirst26/sholto --base develop`), then `gh pr checks --watch`. Fix every failure (expect the
-  architecture tests: one type per file, namespaces, no statics, factory interfaces) and push until green.
-- [ ] **Step 4:** Merge per the repo's `CLAUDE.md` › Git conventions, and remove the worktrees.
+- [ ] **Step 3: The one full run.** In the cloud session run `dotnet test Sholto.slnx` once and fix every failure. Expect the
+  architecture tests to catch things: one type per file, namespaces, no statics, factory interfaces. CI no longer runs
+  for `develop`, so confirm once by hand: `gh workflow run ci.yml --ref feat/first-run-tutorial`, then `gh run watch`.
+- [ ] **Step 4:** Open the PR into `develop` (`gh pr create -R freedomfirst26/sholto --base develop`) and merge it straight
+  away (`gh pr merge --merge --delete-branch`), as the repo's `CLAUDE.md` › Git conventions say. Remove the worktrees.
 
 ---
 
 ## Acceptance for the whole plan
 
-- [ ] CI green on the PR, including `Sholto.Architecture.Tests`.
+- [ ] The full suite passes once in the cloud session and once in the by-hand CI run, including `Sholto.Architecture.Tests`.
 - [ ] All 59 steps load from the bundled script, and every target is set in a view (`TutorialTargetsTests`).
 - [ ] The 10 `tour-*` harness shots exist, and each one was looked at.
 - [ ] `docs/features.md`, `docs/README.md` and `CHANGELOG.md` are updated in the same PR.
-- [ ] `git diff --stat develop -- src/Sholto.Interface.MainUI/Controls/Modal src/Sholto.Interface.MainUI/Views/TrackActionsOverlay* src/Sholto.Interface.MainUI/Views/OutputPickerOverlay* src/Sholto.Interface.MainUI/Views/TagEditorView*` is empty.
+- [ ] `git diff --stat develop -- src/Sholto.Interface.MainUI/Controls/Modal` is empty.

@@ -204,12 +204,13 @@ Avalonia's `AdornerLayer` is in the window template but nothing uses it.
 Detail on the ones that bite:
 
 - **7, z-order and clicks.** Grid does not clip and paints in declaration order, so the layer must be the root
-  Grid's last child (after the toast, `MainWindow.axaml:795-803`); `SearchOverlay`, `FaceplateHost`, every
-  `ModalShell` and `OutputPickerOverlay` are earlier siblings. A read step swallows clicks outside the hole and
+  Grid's last child (after the toast, `MainWindow.axaml:795-804`); `SearchOverlay`, `FaceplateHost` and every
+  `ModalShell` (output picker, tag editor and track actions included) are earlier siblings. A read step swallows clicks outside the hole and
   lets clicks in the hole through; a try step lets every click through except on the card. That is one
   `ICustomHitTest` with a mode, not a second layer.
-- **8, keys.** `OnGlobalKeyDown` (`MainWindow.axaml.cs:113-322`) routes F11 → output picker → tag editor →
-  Faceplate → shell modals → track actions → search → text box → app keys. The tour hook goes right after F11.
+- **8, keys.** `OnGlobalKeyDown` (`MainWindow.axaml.cs:113-252`) routes F11 → every open modal (line 129; the output
+  picker, tag editor and track actions are ModalShell modals since PR #11) → Faceplate → search → text box → app keys.
+  The tour hook goes right after F11 and steps aside while any modal is open.
   F1 is unbound anywhere in `src/`. On a read step the tour takes Enter (next), Backspace (back) and Esc (pause)
   and lets every other key through; on a try step it takes only F1.
 - **13, null tasks.** `DataBus.Ask` with no handler reports and returns `default!` (`Sholto.Data/DataBus.cs`, the
@@ -222,7 +223,7 @@ Detail on the ones that bite:
 
 Also found, not fixed here: `ModalShell.axaml:58` reads `<Style Selector="">` where the neighbours (lines 63 and
 68) are `Button.modalbtn.primary:pointerover` / `:disabled`, so the primary button's own style has probably lost
-its selector (by reading). The overlays branch owns that file.
+its selector (by reading). Still there on `develop` `f8518230`; out of scope for this planning branch.
 
 ---
 
@@ -233,9 +234,11 @@ its selector (by reading). The overlays branch owns that file.
 ```
 MainWindow root Grid (z-order = declaration order)
   DockPanel: top bar, library, decks, sync strip    <- controls carry GuideTarget.Id / GuideTarget.Deck
-  SearchOverlay, TagEditorHost, FaceplateHost, TrackActionsOverlay
-  ModalShell x5  + NEW ModalShell for the tour menu
-  OutputPickerOverlay, load warning, toast
+  SearchOverlay, FaceplateHost
+  ModalShell x8: tag editor, track actions, crate picker, system report,
+                 layout wizard, settings, folders, output picker
+  NEW ModalShell for the tour menu
+  load warning, toast
   NEW GuideLayer                                     <- last child: spotlight, ring, pointer, card
 ```
 
@@ -361,16 +364,15 @@ Decided here; Sebastian can override any of them.
 
 ## 5. Not in scope
 
-- A keyboard Faceplate (parked in TODO.md; this tour teaches keys in context plus one keycap card).
-- Sub-menu items (menu popups are separate windows), and anything inside TrackActions, the output picker and the
-  tag editor, which `refactor/overlays-on-modalshell` is moving onto ModalShell.
+- A keyboard Faceplate (dropped from TODO.md on 2026-12-19; this tour teaches keys in context plus one keycap card).
+- Sub-menu items (menu popups are separate windows), and anything inside a modal (track actions, tag editor, output
+  picker and the rest): the tour points at the screen, not into dialogs.
 - **Settings ▸ Settings…**: its backspin knobs no longer do anything (`docs/features.md:109`).
 - Fixing `ModalShell.axaml:58`.
 - Translations.
 
-## 6. Coordination with the overlays branch
+## 6. Base
 
-`refactor/overlays-on-modalshell` has uncommitted changes (2026-12-19) to `MainWindow.axaml`,
-`MainWindow.axaml.cs`, `MainViewModel.cs`, `LiveEntities.cs`, `BenchAppFactory.cs` and the MainUI test rigs. Waves
-0 and 1 of the plan touch none of those. Wave 2 edits them, so it starts from a `develop` that already has that
-branch merged.
+Written against `develop` at `f8518230`. That commit already contains `refactor/overlays-on-modalshell` (PR #11), so the
+tag editor, track actions and output picker are ModalShell modals listed in `MainViewModel.Modals`. Every file:line
+reference here is from that commit.
