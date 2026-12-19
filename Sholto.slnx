@@ -18,6 +18,9 @@
     <Project Path="src/Sholto.App.Settings/Sholto.App.Settings.csproj" />
     <Project Path="src/Sholto.App.Storage/Sholto.App.Storage.csproj" />
     <Project Path="src/Sholto.StemWorker/Sholto.StemWorker.csproj" />
+    <Project Path="src/Sholto.App.GpuPack/Sholto.App.GpuPack.csproj" />
+    <Project Path="src/Sholto.App.Setup/Sholto.App.Setup.csproj" />
+    <Project Path="src/Sholto.Setup/Sholto.Setup.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sholto.App.Analysis.Tests/Sholto.App.Analysis.Tests.csproj" />
@@ -25,6 +28,8 @@
     <Project Path="tests/Sholto.App.Audio.Tests/Sholto.App.Audio.Tests.csproj" />
     <Project Path="tests/Sholto.App.BeatTracking.Tests/Sholto.App.BeatTracking.Tests.csproj" />
     <Project Path="tests/Sholto.App.ExternalTools.Tests/Sholto.App.ExternalTools.Tests.csproj" />
+    <Project Path="tests/Sholto.App.GpuPack.Tests/Sholto.App.GpuPack.Tests.csproj" />
+    <Project Path="tests/Sholto.App.Setup.Tests/Sholto.App.Setup.Tests.csproj" />
     <Project Path="tests/Sholto.App.Library.Tests/Sholto.App.Library.Tests.csproj" />
     <Project Path="tests/Sholto.App.Storage.Tests/Sholto.App.Storage.Tests.csproj" />
     <Project Path="tests/Sholto.App.Tests/Sholto.App.Tests.csproj" />
